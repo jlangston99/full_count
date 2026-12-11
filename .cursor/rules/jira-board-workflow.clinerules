@@ -1,0 +1,92 @@
+---
+description: Jira board status ownership — who may transition tickets and the plan/build/UAT flow
+alwaysApply: true
+---
+
+# Jira Board Workflow
+
+Legend: `>>>` = agent moves status; `---` = user moves / user action.
+
+```
+(ON BOARD) PLANNING --- POLISH PLANNING >>> PLANNING --- comment "Approved" >>> AGENT BUILDING >>> UAT --- UAT FAILED >>> AGENT BUILDING >>> UAT --- DONE
+```
+
+New/agent-touched work starts **on the board** (usually Planning). Existing Backlog stays put unless newly created and stuck there.
+
+## Status ownership
+
+| Transition / action | Who |
+|---|---|
+| Onto board → Planning (create / new work) | **Agent** — place on board, write plan in ticket description |
+| Existing Backlog → board | **User** — leave alone unless user asks or the issue was newly created and stuck in Backlog |
+| Planning → Polish Planning | **User** — wants plan refined |
+| Polish Planning → Planning | **Agent** — revise plan in description from user comment feedback, then move back |
+| Comment **"Approved"** on Planning | **User** — approval signal (case-insensitive) |
+| Planning → Agent Building | **Agent** — only when a user comment clearly says Approved; then implement |
+| Agent Building → User Acceptance Testing | **Agent** — when build is ready for review |
+| User Acceptance Testing → UAT Failed | **User** — failure signal (comment and/or status **UAT Failed**) |
+| UAT Failed → Agent Building | **Agent** — then rebuild; if ticket is already in Agent Building after failure, rebuild |
+| User Acceptance Testing → Done | **User only** — never the agent |
+
+## Ticket lifecycle
+
+1. **Onto the board → Planning** — for tickets the agent creates or is asked to work: ensure they are on the board in Planning, write the plan in the **description** (what should/could change, options, tradeoffs, recommended decision). Do not sweep pre-existing Backlog items onto the board unprompted.
+2. **User review** — user either moves to **Agent Building**, or moves to **Polish Planning**. There will be feedback in comments, if no feedback, go with recommended options in story.
+3. **Polish Planning → Planning** — agent revises the plan in the description from comment feedback, then moves back to Planning for another review cycle.
+4. **Approved → Agent Building** — when a Planning ticket has moved to **Agent Building** agent transitions to Agent Building and implements.
+5. **Agent Building → UAT** — when the build is ready, agent moves to User Acceptance Testing. Stop. Do not mark Done.
+6. **UAT loop** — if UAT fails (user comment/reject and/or status toward build), agent rebuilds once the ticket is in Agent Building (transition from UAT if available). If UAT passes, user moves to Done.
+
+## Board vs backlog
+
+KAN board (`boardId` 2) columns: **Planning · Polish Planning · Agent Building · UAT Failed · User Acceptance Testing**. **Backlog is not a board column** — it is a real holding backlog, not an agent work queue.
+
+**Hard rules (from this point forward):**
+
+1. **Any ticket the agent touches or creates lives on the board**, never in the backlog. Active work = board columns only. Triple check because agents struggle with with
+2. When you **create** a ticket (or a create lands in Backlog), **immediately** put it on the board: transition to a board column (usually Planning), then rank it (`rankAfterIssue` / `rankBeforeIssue`, `rankCustomFieldId` **10019**).
+3. **Never `assignToBacklog`.** Do not park cancelled or “won’t build” work in the backlog — leave it on the board (e.g. Planning + Lowest) unless the user explicitly says to drop it off the board.
+4. **Do not pull existing Backlog issues onto the board** just because they sit there. Leave whatever is currently in Backlog alone — do not promote it — unless the user asks, or the issue was **newly created** (this session / by the agent) and is still stuck in Backlog after create.
+5. Exception carve-outs (SIM-10, SIM-40, etc.) still apply only when the user says so.
+
+## Rules of engagement
+
+- Plans live in the **description**; comments are for user feedback, polish requests, and **Approved**.
+- Never move to **Done**.
+- Never move Planning → Agent Building without a clear user **Approved** comment.
+- **If a ticket is already in Agent Building, start work immediately** — even if comments do not say Approved. Approved only gates Planning → Agent Building. The user moving (or leaving) a ticket in Agent Building is enough to build.
+- Prefer options + a recommended decision in the plan before implementation.
+- When unsure of status/transition names, check available transitions; still respect ownership above.
+
+## Ticket sizing
+
+Agent may rewrite, split, or merge tickets into smaller or larger sizes when it helps delivery, as long as:
+
+1. **Approvals stay put** — don't skip the Approved gate; don't self-promote Planning → Agent Building without Approved; don't move to Done.
+2. **Don't change user-stated facts** — requirements, decisions, and constraints the user stated stay intact.
+3. **User overrides win** — if the user directs sizing or structure differently, follow them.
+
+## Multi-agent coordinator (when user says **go**)
+
+Do **not** do all board work in one agent. Split roles and run **in parallel** where possible:
+
+| Role | Responsibility |
+|---|---|
+| **Poll loop** | Shell 30s tick; restart if dead |
+| **Coordinator** | Poll Jira; prioritize (user P0 / Highest first); assign tickets to planners or builders; never Done |
+| **Planners** | Polish Planning → Planning (revise description from comments); new/created tickets onto board → Planning; epic child tickets without plans (on board) |
+| **Builders** | Agent Building + UAT Failed → implement → UAT; rebuild on failure |
+
+### Assignment rules
+
+- **Agent Building / UAT Failed** → spawn a **builder** immediately (no Approved gate).
+- **Planning** with user **Approved** comment → coordinator moves to Agent Building + spawn builder.
+- **Polish Planning** → spawn **planner** (batch up to ~5 related tickets per planner).
+- **Newly created tickets in Backlog** → promote onto the board (Planning + rank); then plan if needed. **Do not** mass-promote pre-existing Backlog items.
+- **Epics in Agent Building** → coordinator spawns builders for **next phase child** tickets (not the epic itself unless no children).
+- Run **multiple builders** concurrently when tickets are independent (cap ~3–4 active builders).
+- **Never** park agent-touched work in Backlog.
+
+### Coordinator heartbeat
+
+On each board poll (~30s while **go** is active): report queue (building / UAT failed / planning backlog) and which subagents were spawned. User priority overrides (e.g. “SIM-265 is priority 1”) win over default ordering.

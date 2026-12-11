@@ -1,0 +1,257 @@
+﻿id,continent_id,name,name_korean,short_korean,pop,etid,capid,gender,bbqual,abbr,abbr_korean,dem,dem_korean,time_zone,observes_dst
+1,2,Afghanistan,아프가니스탄,아프가니스탄,29863010,89,36236,0,0,AFG,AFG,Afghan,아프가니스탄인,4,
+2,3,Albania,알바니아,알바니아,3195000,21,80119,0,0,ALB,ALB,Albanian,알바니아,1,1
+3,1,Algeria,알제리,알제리,34895000,53,1581,0,0,ALG,ALG,Algerian,알제리,1,
+4,5,American Samoa,미국령 사모아,미국령 사모아,67000,105,62067,0,0,ASA,ASA,American Samoan,미국령 사모아인,-11,
+5,3,Andorra,안도라,안도라,86000,70,2953,0,0,AND,AND,Andorran,안도라인,1,1
+6,1,Angola,앙골라,앙골라,18498000,156,41583,0,0,ANG,ANG,Angolan,앙골라인,1,
+7,4,Anguilla,앵귈라,앵귈라,15000,211,79568,0,0,AIA,AIA,Anguillan,앵귈라인,-4,
+8,4,Antigua & Barbuda,앤티가 바부다,앤티가 바부다,88000,210,69076,0,0,ATG,ATG,Antiguan,앤티가인,-4,
+9,6,Argentina,아르헨티나,아르헨티나,40091359,70,12296,0,0,ARG,ARG,Argentine,애전틴,-3,
+10,3,Armenia,아르메니아,아르메니아,3230100,26,88682,0,0,ARM,ARM,Armenian,아르메니아,4,
+11,4,Aruba,아루바,아루바,107000,219,57516,0,0,ARU,ARU,Aruban,아루바인,-4,
+12,5,Australia,오스트레일리아,오스트레일리아,22577728,185,17031,0,0,AUS,AUS,Australian,호주,9,1
+13,3,Austria,오스트리아,오스트리아,8372930,182,85386,0,0,AUT,AUT,Austrian,오스트리아,1,1
+14,3,Azerbaijan,아제르바이잔,아제르바이잔,8896900,56,6356,0,0,AZE,AZE,Azeri,아제르바이잔인,4,1
+15,4,Bahamas,바하마,바하마,342000,214,54308,0,0,BAH,BAH,Bahamian,바하마인,-5,
+16,2,Bahrain,바레인,바레인,791000,88,47492,0,0,BHR,BHR,Bahraini,바레인인,3,
+17,2,Bangladesh,방글라데시,방글라데시,162221000,82,20405,0,0,BAN,BAN,Bangladeshi,방글라데시인,6,1
+18,4,Barbados,바베이도스,바베이도스,256000,199,11679,0,0,BRB,BRB,Barbadian,바베이도스인,-4,
+19,3,Belarus,벨라루스,벨라루스,9755106,49,50557,0,0,BLR,BLR,Belarusian,벨라루스인,2,
+20,3,Belgium,벨기에,벨기에,10827519,117,12042,0,0,BEL,BEL,Belgian,벨기에인,1,1
+21,4,Belize,벨리즈,벨리즈,322100,113,8423,0,0,BLZ,BLZ,Belizean,벨리즈인,-6,
+22,1,Bénin,베냉,베냉,8935000,129,15299,0,0,BEN,BEN,Béninois,베냉인,1,
+23,4,Bermuda,버뮤다,버뮤다,65000,217,92368,0,0,BER,BER,Bermudan,버뮤다인,-4,
+24,2,Bhutan,부탄,부탄,2162546,66,79648,0,0,BHU,BHU,Bhutanese,부탄인,6,
+25,6,Bolivia,볼리비아,볼리비아,9879000,193,42537,0,0,BOL,BOL,Bolivian,볼리비아인,-4,
+26,3,Bosnia & Herzegovina,보스니아 헤르체고비나,보스니아 헤르체고비나,3781000,45,71580,0,0,BIH,BIH,Bosnian,보스니아인,1,1
+27,1,Botswana,보츠와나,보츠와나,1950000,170,27413,0,0,BOT,BOT,Motswana,츠와나인,2,
+28,6,Brazil,브라질,브라질,194116780,80,11404,0,0,BRA,BRA,Brazilian,브라질인,-3,1
+29,4,British Virgin Islands,영국령 버진아일랜드,영국령 버진아일랜드,23000,198,66577,0,0,VGB,VGB,British Virgin Islander,영국령 버진아일랜드인,-4,
+30,2,Brunei,브루나이,브루나이,400000,61,6807,0,0,BRU,BRU,Bruneian,브루나이인,8,
+31,3,Bulgaria,불가리아,불가리아,7576751,55,74811,0,0,BUL,BUL,Bulgarian,불가리아인,2,1
+32,1,Burkina Faso,부르키나파소,부르키나파소,15757000,131,58026,0,0,BFA,BFA,Burkinabé,부르키나파소인,0,
+33,1,Burundi,부룬디,부룬디,8303000,155,12397,0,0,BDI,BDI,Burundian,부룬디인,2,
+34,2,Cambodia,캄보디아,캄보디아,14805000,63,58735,0,0,CAM,CAM,Cambodian,캄보디아인,7,
+35,1,Cameroon,카메룬,카메룬,19522000,147,88603,0,0,CMR,CMR,Cameroonian,카메룬인,1,
+36,4,Canada,캐나다,캐나다,35151728,222,57981,0,0,CAN,CAN,Canadian,캐나다인,-5,
+37,1,Cape Verde,카보베르데,카보베르데,506807,144,60796,0,0,CPV,CPV,Cape Verdean,카보베르데인,-1,
+38,4,Cayman Islands,케이맨 제도,케이맨 제도,56000,215,28178,0,0,CAY,CAY,Caymanian,케이맨 제도인,-5,
+39,1,Central African Republic,중앙아프리카공화국,중앙아프리카공화국,4422000,150,6903,0,0,CTA,CTA,Central African,중앙아프리카인,1,
+40,1,Chad,채드,채드,11274106,121,54523,0,0,CHA,CHA,Chadian,차드인,-1,
+41,6,Chile,칠레,칠레,17180010,70,71387,0,0,CHI,CHI,Chilean,칠레인,-4,1
+42,2,China,중국,중국,1339302805,4,63480,0,0,CHN,CHN,Chinese,중국,8,
+43,2,Taiwan,대만,대만,23069345,77,78044,0,0,TPE,TPE,Taiwanese,대만인,8,
+44,6,Colombia,콜롬비아,콜롬비아,45789824,1,10334,0,0,COL,COL,Colombian,콜롬비아인,-5,
+45,1,Comoros,코모로,코모로,676000,159,51890,0,0,COM,COM,Comoran,코모로인,3,
+46,5,Cook Islands,쿡 제도,쿡 제도,20000,108,5040,0,0,COK,COK,Cook Islander,쿡 제도인,-10,
+47,4,Costa Rica,코스타리카,코스타리카,4579000,70,70174,0,0,CRC,CRC,Costa Rican,코스타리카인,-6,
+48,3,Croatia,크로아티아,크로아티아,4443000,183,89029,0,0,CRO,CRO,Croatian,크로아티아인,1,1
+49,4,Cuba,쿠바,쿠바,11239363,187,31031,0,0,CUB,CUB,Cuban,쿠바인,-5,1
+50,3,Cyprus,키프로스,키프로스,801851,23,55461,0,0,CYP,CYP,Cypriot,키프로스인,2,1
+51,3,Czechia,체코공화국,체코공화국,10476543,14,60791,0,0,CZE,CZE,Czech,체흐,1,1
+53,3,Denmark,덴마크,덴마크,5532531,25,14982,0,0,DEN,DEN,Danish,대니시,1,1
+54,1,Djibouti,지부티,지부티,864000,122,34666,0,0,DJI,DJI,Djiboutian,지부티인,3,
+55,4,Dominica,도미니카,도미니카,78940,209,65464,0,0,DMA,DMA,Dominican (Dominica),도미니카인(도미니카),-4,
+56,4,Dominican Republic,도미니카 공화국,도미니카 공화국,10090000,71,71432,0,0,DOM,DOM,Dominican,도미니카인,-4,
+57,2,East Timor,동티모르,동티모르,1134000,114,20666,0,0,TMP,TMP,East Timorese,동티모르인,9,
+58,6,Ecuador,에콰도르,에콰도르,14312302,1,64121,0,0,ECU,ECU,Ecuadoran,에콰도르인,-5,
+59,1,Egypt,이집트,이집트,79274038,115,16495,0,0,EGY,EGY,Egyptian,이집트인,2,
+60,4,El Salvador,엘살바도르,엘살바도르,6163000,1,70643,0,0,SLV,SLV,Salvadoran,살바도란,-6,
+61,3,England,잉글랜드,잉글랜드,49138831,20,41733,0,0,ENG,ENG,English,잉글리시,0,1
+62,1,Equatorial Guinea,적도기니,적도기니,676000,149,47119,0,0,EQG,EQG,Equatoguinean,적도기니인,1,
+63,1,Eritrea,에리트레아,에리트레아,5073000,125,174,0,0,ERI,ERI,Eritrean,에리트레아인,3,
+64,3,Estonia,에스토니아,에스토니아,1340021,50,78233,0,0,EST,EST,Estonian,에스토니아인,2,1
+65,1,Ethiopia,에티오피아,에티오피아,79221000,124,127,0,0,ETH,ETH,Ethiopian,에티오피아인,3,
+66,3,North Macedonia,북마케도니아,마케도니아,2114550,44,74533,0,0,MKD,MKD,Macedonian,마케도니아인,1,1
+67,3,Faroe Islands,페로제도,페로제도,49006,58,77777,0,0,FRO,FRO,Faroese,페로인,0,1
+68,5,Fiji,피지,피지,849000,103,77110,0,0,FIJ,FIJ,Fijian,피지인,11,1
+69,3,Finland,핀란드,핀란드,5349068,11,31358,0,0,FIN,FIN,Finnish,핀란드,2,1
+70,3,France,프랜스,프랜스,62793432,8,62877,0,0,FRA,FRA,French,프렌치,1,1
+71,4,French Guiana,프랑스령 기아나,프랑스령 기아나,187056,42,18057,0,0,GUF,GUF,French Guianese,프랑스령 기아나인,-3,
+72,1,Gabon,가봉,가봉,1475000,148,45299,0,0,GAB,GAB,Gabonese,가봉인,1,
+73,3,Georgia,조지아,조지아,4465000,29,78889,0,0,GEO,GEO,Georgian,조지아인,4,
+74,3,Germany,저머니,저머니,81757600,7,8808,0,0,GER,GER,German,저먼,1,1
+75,1,Ghana,가나,가나,23837000,141,2099,0,0,GHA,GHA,Ghanaian,가나인,0,
+76,3,Greece,그리스,그리스,11306183,23,4659,0,0,GRE,GRE,Greek,그릭,2,1
+77,4,Grenada,그레나다,그레나다,104000,206,69052,0,0,GRN,GRN,Grenadan,그레나다인,-4,
+78,4,Guadeloupe,과들루프,과들루프,405000,42,7485,0,0,GLP,GLP,Guadeloupian,과들루프인,-4,
+79,2,Guam,괌,괌,178000,93,399,0,0,GUM,GUM,Guamanian,괌인,10,
+80,4,Guatemala,과테말라,과테말라,14027000,1,26910,0,0,GUA,GUA,Guatemalan,과테말라인,-6,
+81,1,Guinea,기니,기니,10069000,133,14726,0,0,GUI,GUI,Guinean,기니인,0,
+82,1,Guinea-Bissau,기니비사우,기니비사우,1611000,145,9786,0,0,GNB,GNB,Bissau-Guinean,기니비사우인,0,
+83,4,Guyana,가이아나,가이아나,762000,204,28193,0,0,GUY,GUY,Guyanese,가이아나인,-4,
+84,4,Haiti,아이티,아이티,10033000,221,60350,0,0,HAI,HAI,Haitian,아이티인,-5,
+85,3,The Netherlands,네덜란드,네덜란드,16640000,6,2783,0,0,NED,NED,Dutch,네덜란드인,1,1
+86,4,Honduras,온두라스,온두라스,7466000,1,78977,0,0,HON,HON,Honduran,온두라스인,-6,
+88,3,Hungary,헝가리,헝가리,10013628,28,12217,0,0,HUN,HUN,Hungarian,헝가리인,1,1
+89,3,Iceland,아이슬란드,아이슬란드,317900,33,67002,0,0,ISL,ISL,Icelandic,아이슬란드인,0,
+90,2,India,인도,인도,1192830000,27,92369,0,0,IND,IND,Indian,인도,5.5,
+91,2,Indonesia,인도네시아,인도네시아,231369500,36,34866,0,0,IDN,IDN,Indonesian,인도네시아,8,
+92,2,Iran,이란,이란,74196000,31,78983,0,0,IRN,IRN,Iranian,이란인,3,1
+93,2,Iraq,이라크,이라크,30747000,176,6093,0,0,IRQ,IRQ,Iraqi,이라크인,3,
+94,2,Israel,이스라엘,이스라엘,7587000,40,35283,0,0,ISR,ISR,Israeli,이스라엘,2,1
+95,3,Italy,이탈리아,이탈리아,60200060,9,66219,0,0,ITA,ITA,Italian,이탈리아,1,1
+96,1,Côte d'Ivoire,코트디부아르,코트디부아르,21075000,134,1965,0,0,CIV,CIV,Ivorian,코트디부아르인,0,
+97,4,Jamaica,하마이카,하마이카,2719000,205,38612,0,0,JAM,JAM,Jamaican,자메이카인,-5,
+98,2,Japan,일본,일본,127380000,2,77661,0,0,JPN,JPN,Japanese,일본,9,
+99,2,Jordan,조던,조던,6316000,174,5232,0,0,JOR,JOR,Jordanian,요르단인,2,1
+100,3,Kazakhstan,카자흐스탄,카자흐스탄,15776492,56,4552,0,0,KAZ,KAZ,Kazakh,카자흐인,6,
+101,1,Kenya,케냐,케냐,39802000,127,53928,0,0,KEN,KEN,Kenyan,케냐인,3,
+102,2,Kuwait,쿠웨이트,쿠웨이트,2985000,88,34885,0,0,KUW,KUW,Kuwaiti,쿠웨이트인,3,
+103,2,Kyrgyzstan,키르기스스탄,키르기스스탄,5482000,56,9282,0,0,KGZ,KGZ,Kyrgyz,키르기스스탄인,6,
+104,2,Laos,라오스,라오스,6320000,64,85109,0,0,LAO,LAO,Lao,라오,7,
+105,3,Latvia,라트비아,라트비아,2248961,51,64543,0,0,LVA,LVA,Latvian,라트비아인,2,1
+106,2,Lebanon,레바논,레바논,4224000,177,7798,0,0,LIB,LIB,Lebanese,레바논인,2,1
+107,1,Lesotho,레소토,레소토,2067000,172,48684,0,0,LES,LES,Mosotho,레소토인,2,
+108,1,Liberia,라이베리아,라이베리아,3476608,142,51288,0,0,LBR,LBR,Liberian,라이베리아인,0,
+109,1,Libya,리비아,리비아,6420000,53,81163,0,0,LBY,LBY,Libyan,리비아인,2,
+110,3,Liechtenstein,리히텐슈타인,리히텐슈타인,35981,116,83755,0,0,LIE,LIE,Liechtensteiner,리히텐슈타이너,1,1
+111,3,Lithuania,리투아니아,리투아니아,3329227,52,83144,0,0,LTU,LTU,Lithuanian,리투아니아인,2,1
+112,3,Luxembourg,룩셈부르크,룩셈부르크,502207,223,41194,0,0,LUX,LUX,Luxembourger,룩셈부르크인,1,1
+114,1,Madagascar,마다가스카르,마다가스카르,20653556,158,3225,0,0,MAD,MAD,Malagasy,마다가스카르인,3,
+115,1,Malawi,말라위,말라위,15263000,165,45439,0,0,MWI,MWI,Malawian,말라위인,2,
+116,2,Malaysia,말레이시아,말레이시아,28306700,61,40245,0,0,MAS,MAS,Malaysian,말레이시아인,8,
+117,2,Maldives,몰디브,몰디브,309000,162,47110,0,0,MDV,MDV,Maldivian,몰디브인,5,
+118,1,Mali,말리,말리,14517176,130,6680,0,0,MLI,MLI,Malian,말리인,0,
+119,3,Malta,말타,말타,416333,57,83998,0,0,MLT,MLT,Maltese,몰티즈,1,1
+120,4,Martinique,마르티니크,마르티니크,402000,42,25248,0,0,MTQ,MTQ,Martiniquais,마르티니크인,-4,
+121,1,Mauritania,모리타니,모리타니,3291000,119,56372,0,0,MTN,MTN,Mauritanian,모리타니인,0,
+122,1,Mauritius,모리셔스,모리셔스,1288000,161,60417,0,0,MRI,MRI,Mauritian,모리셔스인,4,
+123,1,Mayotte,마요테,마요테,186452,159,47450,0,0,MAY,MAY,Mahorais,마호라이스,3,
+124,4,Mexico,멕시코,멕시코,107550697,186,49935,0,0,MEX,MEX,Mexican,멕시코인,-7,1
+125,3,Moldova,몰도바,몰도바,3567500,196,13170,0,0,MDA,MDA,Moldovan,몰도번,2,1
+126,2,Mongolia,몽골,몽골,2671000,74,82140,0,0,MGL,MGL,Mongolian,몽골인,8,
+128,1,Morocco,모로코,모로코,32034572,53,64654,0,0,MAR,MAR,Moroccan,모로코인,0,1
+129,1,Mozambique,모잠비크,모잠비크,22894000,157,47951,0,0,MOZ,MOZ,Mozambican,모잠비크인,2,
+130,2,Myanmar,미얀마,미얀마,50020000,68,89998,0,0,MYA,MYA,Burman,버먼,6,
+131,1,Namibia,나미비아,나미비아,2171000,171,86924,0,0,NAM,NAM,Namibian,나미비아인,1,1
+132,2,Nepal,네팔,네팔,29331000,65,37393,0,0,NEP,NEP,Nepali,네팔인,5,
+134,5,New Caledonia,뉴칼레도니아,뉴칼레도니아,244410,101,56375,0,0,NCL,NCL,New Caledonian,뉴칼레도니아인,11,
+135,5,New Zealand,뉴질랜드,뉴질랜드,4315800,191,86078,0,0,NZL,NZL,New Zealander,뉴질랜드인,12,1
+136,4,Nicaragua,니카라과,니카라과,5743000,1,47484,0,0,NCA,NCA,Nicaraguan,니카라관,-6,
+137,1,Niger,니제르,니제르,15290000,120,55420,0,0,NIG,NIG,Nigerien,니제르인,1,
+138,1,Nigeria,나이지리아,나이지리아,154729000,140,2050,0,0,NGA,NGA,Nigerian,나이지리아인,1,
+139,2,North Korea,북한,북한,24051706,3,61662,0,0,PRK,PRK,North Korean,북한인,9,
+140,3,Northern Ireland,북아일랜드,북아일랜드,1685267,195,8253,0,0,NIR,NIR,Northern Irish,북아일랜드인,0,1
+141,3,Norway,노르웨이,노르웨이,4907175,10,57818,0,0,NOR,NOR,Norwegian,노르웨이인,1,1
+142,2,Oman,오먼,오먼,2845000,83,4317,0,0,OMA,OMA,Omani,오마니,4,
+143,2,Pakistan,파키스탄,파키스탄,171590000,37,33632,0,0,PAK,PAK,Pakistani,파키스탄,5,
+144,2,Palestine,팔레스타인,팔레스타인,4013126,174,26476,0,0,PAL,PAL,Palestinian,팔레스타인인,2,1
+145,4,Panama,파나마,파나마,3454000,1,62478,0,0,PAN,PAN,Panamanian,파나마인,-5,
+146,5,Papua New Guinea,파푸아뉴기니,파푸아뉴기니,6732000,95,60424,0,0,PNG,PNG,Papuan,파푸아인,10,
+147,6,Paraguay,파라과이,파라과이,6349000,1,4587,0,0,PAR,PAR,Paraguayan,파라과이인,-4,1
+148,6,Peru,페루,페루,29461933,188,45449,0,0,PER,PER,Peruvian,페루인,-5,
+149,3,Poland,폴런드,폴런드,38163895,15,87793,0,0,POL,POL,Polish,폴란드,1,1
+150,3,Portugal,포르투갈,포르투갈,10154115,5,45751,0,0,POR,POR,Portuguese,포르투갈인,0,1
+151,4,Puerto Rico,푸에르토리코,푸에르토리코,3982000,180,70279,0,0,PUR,PUR,Puerto Rican,푸에르토리코인,-4,
+152,2,Qatar,카타르,카타르,1409000,88,21010,0,0,QAT,QAT,Qatari,카타르인,3,
+153,3,Ireland,아일랜드,아일랜드,4450878,18,19826,0,0,IRL,IRL,Irish,아이리시,0,1
+154,1,Réunion,레위니옹,레위니옹,785139,160,68151,0,0,REU,REU,Réunionnais,레위니옹인,4,
+155,3,Romania,루마니아,루마니아,21466174,35,12152,0,0,ROM,ROM,Romanian,루마니아,2,1
+156,3,Russia,러시아,러시아,141927297,13,51979,0,0,RUS,RUS,Russian,러시안,7,
+157,1,Rwanda,르완다,르완다,9998000,154,38381,0,0,RWA,RWA,Rwandan,르완다인,2,
+158,4,St. Lucia,세인트루시아,세인트루시아,172000,208,17883,0,0,LCA,LCA,St. Lucian,세인트루시아인,-4,
+160,4,Saint-Pierre & Miquelon,생피에르 미클롱,생피에르 미클롱,6125,8,68786,0,0,SPM,SPM,Saint-Pierrais,생피에르인,-3,1
+161,5,Samoa,사모아,사모아,184984,105,3556,0,0,SAM,SAM,Samoan,사모아인,-11,1
+162,3,San Marino,산마리노,산마리노,30800,9,70371,0,0,SMR,SMR,Sammarinese,삼마리네세,1,1
+163,2,Saudi Arabia,사우디아라비아,사우디아라비아,28146658,83,66605,0,0,KSA,KSA,Saudi,사우디아라비아인,3,
+164,3,Scotland,스코틀랜드,스코틀랜드,5062011,16,22779,0,0,SCO,SCO,Scottish,스코트랜드,0,1
+165,1,Senegal,세네갈,세네갈,12534000,132,21715,0,0,SEN,SEN,Senegalais,세네갈인,0,
+166,3,Serbia,세르비아,세르비아,7800000,22,8266,0,0,SER,SER,Serbian,세르비아,1,1
+167,1,Seychelles,세이셸,세이셸,84000,160,85328,0,0,SEY,SEY,Seychellois,세이셸인,4,
+168,1,Sierra Leone,시에라리온,시에라리온,5696000,143,24844,0,0,SLE,SLE,Sierra Leonean,시에라리온인,0,
+169,2,Singapore,싱가포르,싱가포르,5076700,62,74222,0,0,SIN,SIN,Singaporean,싱가포르인,8,
+171,3,Slovakia,슬로바키아,슬로바키아,5424057,184,11426,0,0,SVK,SVK,Slovak,슬로박,1,1
+172,3,Slovenia,슬로베니아,슬로베니아,2069504,43,40792,0,0,SVN,SVN,Slovene,슬로벤인,1,1
+173,1,São Tomé & Principe,상투메 프린시페,상투메 프린시페,206178,144,67496,0,0,STP,STP,Santomean,상투메인,0,
+174,5,Solomon Islands,솔로몬 제도,솔로몬 제도,523000,95,32448,0,0,SOL,SOL,Solomon Islander,솔로몬 제도인,11,
+175,1,Somalia,소말리아,소말리아,9133000,126,50967,0,0,SOM,SOM,Somalian,소말리아인,3,
+176,1,South Africa,남아프리카공화국,남아프리카공화국,49320500,20,17246,0,0,RSA,RSA,South African,남아프리카인,2,
+177,2,South Korea,한국,대한민국,49780000,3,67203,0,0,KOR,KOR,South Korean,한국인,9,
+178,3,Spain,스페인,스페인,43988577,70,46575,0,0,ESP,ESP,Spanish,스페인인,1,1
+179,2,Sri Lanka,스리랑카,스리랑카,20238000,76,14512,0,0,SRI,SRI,Sri Lankan,스리랑카인,5,
+180,4,St. Kitts & Nevis,세인트키츠 네비스,세인트키츠 네비스,52000,213,7492,0,0,SKN,SKN,Kittitian,세인트키츠인,-4,
+181,4,St. Vincent & The Grenadines,세인트빈센트 그레나딘,세인트빈센트 그레나딘,109000,207,38615,0,0,VIN,VIN,Vincentian,세인트빈센트인,-4,
+182,1,Sudan,수단,수단,30894000,123,38130,0,0,SUD,SUD,Sudanese,수단인,3,
+183,6,Suriname,수리남,수리남,520000,220,62784,0,0,SUR,SUR,Surinamer,수리남인,-3,
+184,1,Eswatini,에스와티니,에스와티니,1185000,173,49190,0,0,ESW,ESW,Swazi,스와지인,2,
+185,3,Sweden,스웨덴,스웨덴,9366092,12,76292,0,0,SWE,SWE,Swedish,스웨딘,1,1
+186,3,Switzerland,스위스,스위스,7761800,97,8823,0,0,SUI,SUI,Swiss,스위스인,1,1
+187,2,Syria,시리아,시리아,21906000,175,21834,0,0,SYR,SYR,Syrian,시리아인,2,1
+188,5,Tahiti & French Polynesia,타히티 프랑스령 폴리네시아,타히티 프랑스령 폴리네시아,256603,109,26148,0,0,TAH,TAH,Tahitian,타히티인,-10,
+189,2,Tajikistan,타지키스탄,타지키스탄,6952000,56,19480,0,0,TJK,TJK,Tajik,타지키스탄인,5,
+190,1,Tanzania,탄자니아,탄자니아,43227579,128,21989,0,0,TAN,TAN,Tanzanian,탄자니아인,3,
+191,2,Thailand,태국,태국,64232760,32,6887,0,0,THA,THA,Thai,태국인,7,
+192,1,Congo,콩고민주공화국,콩고민주공화국,3998904,151,11461,0,0,CGO,CGO,Congolese,콩고인,1,
+193,1,Gambia,감비아,감비아,1705000,135,1196,0,0,GAM,GAM,Gambian,감비아인,0,
+194,2,Philippines,필리핀,필리핀,92226600,34,47715,0,0,PHI,PHI,Filipino,필리핀,8,
+195,1,Togo,토고,토고,6619000,138,41073,0,0,TOG,TOG,Togolese,토고인,0,
+196,5,Tonga,통가,통가,104000,106,53033,0,0,TGA,TGA,Tongan,통가인,,
+197,4,Trinidad & Tobago,트리니다드 토바고,트리니다드 토바고,1339000,203,60428,0,0,TRI,TRI,Trinidadian,트리니다드인,-4,
+198,1,Tunisia,튀니지,튀니지,10327800,53,81629,0,0,TUN,TUN,Tunisian,튀니지인,1,
+199,3,Türkiye,터키,터키,72561312,24,3103,0,0,TUR,TUR,Turkish,터키,2,1
+200,2,Turkmenistan,투르크메니스탄,투르크메니스탄,5110000,79,286,0,0,TKM,TKM,Turkmen,투르크메니스탄인,5,
+202,4,US Virgin Islands,미국령 버진아일랜드,미국령 버진아일랜드,110000,46,18946,0,0,VIR,VIR,Virgin Islander,버진아일랜드인,-4,
+203,1,Uganda,우간다,우간다,32710000,153,36759,0,0,UGA,UGA,Ugandan,우간다인,3,
+204,3,Ukraine,우크라이나,우크라이나,46936000,48,38376,0,0,UKR,UKR,Ukrainian,우크라이나인,2,1
+205,2,United Arab Emirates,아랍에미리트연방,아랍에미리트연방,9400000,88,19835,0,0,UAE,UAE,Emirati,아랍에미리트인,4,
+206,4,USA,미합중국,미국,311900000,0,87845,0,0,USA,USA,American,미국인,-5,1
+207,6,Uruguay,우루과이,우루과이,3463197,70,51516,0,0,URU,URU,Uruguayan,우루과이인,-3,1
+208,2,Uzbekistan,우즈베키스탄,우즈베키스탄,27488000,56,78705,0,0,UZB,UZB,Uzbek,우즈베키스탄인,5,
+209,5,Vanuatu,바누아투,바누아투,240000,102,82957,0,0,VAN,VAN,Ni-Vanuatu,니바누아투,11,
+210,6,Venezuela,베네수엘라,베네수엘라,29075954,224,17321,0,0,VEN,VEN,Venezuelan,베네수엘라인,-4.5,
+211,2,Vietnam,베트남,베트남,85789573,39,30005,0,0,VIE,VIE,Vietnamese,베트남,7,
+212,3,Wales,웨일스,웨일스,2903085,85,17392,0,0,WAL,WAL,Welsh,웰시,0,1
+213,5,Wallis & Futuna,월리스 푸투나,월리스 푸투나,15480,112,48797,0,0,WFI,WFI,Wallisian,월리스인,12,
+214,2,Yemen,예멘,예멘,23580000,83,70798,0,0,YEM,YEM,Yemeni,예멘인,3,
+215,1,Zambia,잠비아,잠비아,12935000,163,41244,0,0,ZAM,ZAM,Zambian,잠비아인,2,1
+216,1,Zimbabwe,짐바브웨,짐바브웨,13009530,164,30642,0,0,ZIM,ZIM,Zimbabwean,짐바브웨인,2,
+217,5,Kiribati,키리바티,키리바티,99350,99,95634,0,0,KIR,KIR,I-Kiribati,이키리바티,12,1
+218,1,Western Sahara,서사하라,서사하라,513000,53,964,0,0,WSH,WSH,Sahrawi,사하라인,0,
+219,5,Palau,팔라우,팔라우,20000,90,92370,0,0,PAU,PAU,Palauan,팔라우,9,
+220,5,Marshall Islands,마셜 제도,마셜 제도,62000,94,66699,0,0,MIS,MIS,Marshallean,마셜 제도인,11,
+221,5,Tuvalu,투발루,투발루,10441,100,95632,0,0,TUV,TUV,Tuvalean,투발루인,12,
+222,5,Micronesia,미크로네시아,미크로네시아,111000,92,62275,0,0,MIC,MIC,Micronesian,미크로네시아인,11,
+223,3,Monaco,모나코,모나코,33000,8,51419,0,0,MSR,MSR,Monégasque,모나코인,1,1
+225,3,Vatican City,바티칸시티,바티칸시티,826,9,89999,0,0,VCY,VCY,Vatican,바티칸,1,1
+226,5,Nauru,나우루,나우루,10000,98,88467,0,0,NAU,NAU,Nauruan,나우루인,11,
+227,3,Montenegro,몬테네그로,몬테네그로,630548,22,59825,0,0,MON,MON,Montenegrin,몬테네그로인,1,1
+228,1,DR Congo,콩고민주공화국,콩고민주공화국,68692542,152,38640,0,0,COD,COD,Zairean,자이레인,1,
+229,5,Northern Marianas,북마리아나 제도,북마리아나 제도,86616,93,36353,0,0,NMI,NMI,Northern Marianan,북마리아나 제도인,10,
+230,3,Kosovo,코소보,코소보,2100000,21,60933,0,0,KSV,KSV,Kosovar,코소보인,1,1
+231,4,Curaçao,퀴라소,퀴라소,141766,226,87084,0,0,CUR,CUR,Curaçaoan,퀴라소인,-4,
+232,4,Sint Maarten,신트마르턴,신트마르턴,37429,41,61012,0,0,SIM,SIM,Sint Maartener,신트마르턴인,-4,
+233,1,South Sudan,남수단,남수단,8260490,153,34665,0,0,SSU,SSU,South Sudanese,남수단인,3,
+234,3,Gibraltar,지브롤터,지브롤터,31000,20,28425,0,0,GBR,GBR,Gibraltarian,지브롤터인,1,1
+235,4,Montserrat,몬트세랫,몬트세랫,5900,212,89939,0,0,MST,MST,Montserratian,몬트세랫인,-4,
+236,4,Turks & Caicos,터크스 케이커스,터크스 케이커스,33000,216,14279,0,0,TCI,TCI,Turks & Caicos Islander,터크스 케이커스 제도인,-5,
+237,2,Hong Kong,홍콩,홍콩,7003700,96,35493,0,0,HKG,HKG,Hongkonger,홍콩인,8,
+238,2,Macau,마카오,마카오,541200,96,3496,0,0,MCU,MCU,Macanese,마카오인,8,
+239,5,Rapa Nui,라파누이,라파누이,4888,111,89938,0,0,RPN,RPN,Easter Islander,이스터섬,-6,1
+240,3,Azores,아조르스,아조르스,235374,5,60197,0,0,AZR,AZR,Azorean,아조레앙,-1,1
+241,3,Madeira,마데이라,마데이라,247399,5,24556,0,0,MDR,MDR,Madeiran,마데이랑,0,1
+242,6,Falkland Islands,포클랜드 제도,포클랜드 제도,3140,20,60448,0,0,FLK,FLK,Falkland Islander,포클랜드 제도인,-4,1
+243,4,Saint-Barthélemy,생바르텔레미,생바르텔레미,8450,42,68036,0,0,STB,STB,Saint-Barthais,생바르텔레미인,-4,
+244,4,Saint-Martin,생마르탱,생마르탱,35263,42,48254,0,0,STM,STM,Saint-Martinnais,생마르탱인,-4,
+245,3,Guernsey,건지,건지,65573,59,69132,0,0,GSY,GSY,Channel Islander (Guernsey),채널 제도인(건지),0,1
+246,3,Jersey,저지,저지,92500,20,69058,0,0,JSY,JSY,Channel Islander (Jersey),채널 제도인(저지),0,1
+247,3,Isle of Man,아일오브맨,아일오브맨,80085,20,21385,0,0,IOM,IOM,Manx,맹크스,0,1
+248,3,Åland,올란드,올란드,27700,12,46232,0,0,ALD,ALD,Ålander,올란드,1,1
+249,1,St. Helena,세인트헬레나,세인트헬레나,4918,20,89940,0,0,STH,STH,St. Helenian,세인트헬레니안,0,
+250,4,Greenland,그린랜드,그린랜드,57000,69,52988,0,0,GRL,GRL,Greenlander,그린란드인,-3,1
+251,5,Niue,니우에섬,니우에섬,1400,107,89941,0,0,NIU,NIU,Niuean,니우에인,-11,
+252,5,Tokelau,토켈라우 제도,토켈라우 제도,1400,99,89942,0,0,TOK,TOK,Tokelauan,토켈라우인,-10,
+253,2,Tibet,티베트,티베트,2477195,65,43948,0,0,TIB,TIB,Tibetan,티베트인,8,
+254,4,First Nations,퍼스트 네이션,퍼스트 네이션,10100000,67,95479,0,0,FNS,FNS,First Nations,퍼스트 네이션,-6,
+255,1,Somaliland,소말릴란드,소말릴란드,5700000,126,95499,0,0,SML,SML,Somalilander,소말릴란드인,3,
+256,1,Zanzibar,잔지바르,잔지바르,511421,128,88808,0,0,ZAN,ZAN,Zanzibari,잔지바르인,3,
+257,3,Svalbard,스발바르,스발바르,2600,10,95500,0,0,SVA,SVA,Svalbardian,스발바르인,1,
+258,3,Catalonia,카탈루냐,카탈루냐,7800000,70,95501,0,0,CAT,CAT,Catalan,카탈루냐인,1,1
+259,2,Kurdistan,쿠르디스탄,쿠르디스탄,6000000,73,95502,0,0,KUR,KUR,Kurdish,쿠르드인,3,
+260,5,Hawai'i,하와이,하와이,1360301,30,95529,0,0,HAW,HAW,Hawaiian,하와이인,-10,
+261,4,Bonaire,보네러,보네러,15800,218,39891,0,0,BOE,BOE,Bonairean,보네러인,-4,
+262,4,Saba,사바,사바,1900,41,95611,0,0,SAB,SAB,Saban,사바인,-4,
+263,4,Sint Eustatius,신트외스타티위스,신트외스타티위스,3100,41,57515,0,0,EUX,EUX,Statian,스타티아인,-4,
+264,3,Transnistria,트란스니스트리아,트란스니스트리아,465000,13,95612,0,0,PMR,PMR,Transnistrian,트란스니스트리아인,2,1
+265,5,Māori,마오리,마오리,900000,190,95613,0,0,MAO,MAO,Māori,마오리인,12,1

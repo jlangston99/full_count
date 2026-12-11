@@ -1,0 +1,3404 @@
+﻿id,nation_id,name,name_korean,pop,abbr,abbr_korean
+69,3,Algiers,알제,2590974,ALG,ALG
+70,3,Wahran,오랑,1114626,WAH,WAH
+71,3,Constantine,콩스탄틴,716835,CON,CON
+72,3,Batnah,배트나,642964,BAT,BAT
+73,3,Satif,세티프,606274,SAT,SAT
+74,3,al-Jilfah,알지파흐,719798,AL-,AL-
+75,3,Annabah,애나바,560682,ANN,ANN
+76,3,Biskrah,비스크라,459109,BIS,BIS
+77,3,Sidi balabbas,시디 발라바스,288563,SID,SID
+78,3,Tibissah,티비사,448926,TIB,TIB
+79,3,Tiyarat,티야라트,474377,TIY,TIY
+80,3,as-Salif,아스사리프,560577,AS-,AS-
+81,3,Bijayah,베자이아,513483,BIJ,BIJ
+82,3,Sakikdah,사키크다,446195,SAK,SAK
+83,3,Blidah,블리다,949615,BLI,BLI
+84,3,Burj Bu Arririj,부르즈 부 아리리즈,325595,BUR,BUR
+85,3,Warqla,우아르글라,451836,WAR,WAR
+86,3,Medea,메데이아,342490,MED,MED
+87,3,Tizi Wazu,티지 와즈,1033112,TIZ,TIZ
+88,3,Bassar,바사르,143382,BAS,BAS
+89,3,Suq Ahras,수카하라스,223950,SUQ,SUQ
+90,3,Jijili,지지리,338767,JIJ,JIJ
+91,3,H_ansalah,한살라,227937,H_A,H_A
+92,3,Saidah,사이다,140493,SAI,SAI
+93,3,al-Wad,알와드,612141,AL-,AL-
+94,3,Mostaghanem,모스타가넴,173547,MOS,MOS
+95,3,Qalmah,칼마,221384,QAL,QAL
+96,3,Tilimsan,틀렘센,644062,TIL,TIL
+97,3,al-Masilah,알마실라,543593,AL-,AL-
+98,3,Galizan,가리잔,295928,GAL,GAL
+99,3,al-Agwat,알아그와트,198555,AL-,AL-
+100,3,Umm-al-Bawagi,움엘보우아기,408382,UMM,UMM
+101,3,Adrar,아드라,231205,ADR,ADR
+102,3,Muaskar,마스카라,312747,MUA,MUA
+103,3,al-Buirah,알부이라,264677,AL-,AL-
+104,3,Gardayah,가르다이아,361218,GAR,GAR
+105,3,Ayn ad-Dafla,아인앗다프라,257796,AYN,AYN
+106,3,Tamanrasat,타만라세트,184427,TAM,TAM
+107,3,Milah,밀라,478325,MIL,MIL
+108,3,al-Bayad,알바야드,129871,AL-,AL-
+109,3,Tisamsilt,티셈실트,98000,TIS,TIS
+110,3,at-Tarif,에타르프,282122,AT-,AT-
+111,3,an-Naamah,안나마,132041,AN-,AN-
+112,3,Ayn Timusanat,아인티무사나트,185454,AYN,AYN
+113,3,Bumardas,부메르데스,447747,BUM,BUM
+114,3,Tinduf,틴두프,41669,TIN,TIN
+115,3,Tibazah,티파자,249965,TIB,TIB
+116,3,Algeria,알제리,24288,ALG,ALG
+117,3,Ilizi,일리지,6629,ILI,ILI
+182,6,Luanda,루안다,2776168,LUA,LUA
+183,6,Huambo,우암부,280480,HUA,HUA
+184,6,Benguela,벵겔라,359158,BEN,BEN
+185,6,Bié,비에,176283,BIé,BIé
+186,6,Huíla,우일라,143390,HUí,HUí
+187,6,Malanje,말란즈,87046,MAL,MAL
+188,6,Namibe,나미브,80149,NAM,NAM
+189,6,Zaire,자이르,110063,ZAI,ZAI
+190,6,Cabinda,카빈다,66020,CAB,CAB
+191,6,Uíge,우이즈,72845,UíG,UíG
+192,6,Lunda Sul,룬다술,40498,LUN,LUN
+193,6,Kwanza Sul,쿠안자술,53162,KWA,KWA
+194,6,Bengo,벵구,28224,BEN,BEN
+195,6,Kwanza Norte,쿠안자노르트,21236,KWA,KWA
+196,6,Moxico,모시쿠,64484,MOX,MOX
+197,6,Lunda Norte,룬다노르트,20115,LUN,LUN
+198,6,Kuando-Kubango,쿠안두쿠방구,19141,KUA,KUA
+199,6,Cunene,쿠네느,10169,CUN,CUN
+445,22,Littoral,리토럴,2790101,LIT,LIT
+446,22,Atlantique,아틀랑티크,509185,ATL,ATL
+447,22,Ouémé,우에메,234168,OUé,OUé
+448,22,Donga,동가,226426,DON,DON
+449,22,Borgou,보르구,277864,BOR,BOR
+450,22,Zou,주,245812,ZOU,ZOU
+451,22,Alibori,알리보리,183892,ALI,ALI
+452,22,Mono,모노,139611,MON,MON
+453,22,Atacora,아타코라,118442,ATA,ATA
+454,22,Collines,콜린스,127829,COL,COL
+455,22,Couffo,쿠포,61174,COU,COU
+456,22,Plateau,플라토,1066042,PLA,PLA
+457,22,Benin,베냉,28816,BEN,BEN
+487,27,Gaborone,가보로네,208411,GAB,GAB
+488,27,Francistown,프랜시스타운,89979,FRA,FRA
+489,27,Kweneng,크웨넹,209885,KWE,KWE
+490,27,Selibe Phikwe,셀레비피크웨,53727,SEL,SEL
+491,27,Okavango,오카방고,72829,OKA,OKA
+492,27,Serowe-Palapye,세로웨팔라폐,131901,SER,SER
+493,27,Ngwaketse,방와케트인,120798,NGW,NGW
+494,27,Mahalapye,마할라피에,92601,MAH,MAH
+495,27,Kgatleng,크가틀렝,68552,KGA,KGA
+496,27,Lobatse,로바체,30883,LOB,LOB
+497,27,South East,사우스이스트,60904,SOU,SOU
+498,27,Boteti,보테티,19376,BOT,BOT
+499,27,Bobonong,보보농,64553,BOB,BOB
+500,27,Tutume,투투메,102737,TUT,TUT
+501,27,Jwaneng,좌넹,16853,JWA,JWA
+502,27,Ghanzi,간지,19403,GHA,GHA
+503,27,Chobe,초베,12750,CHO,CHO
+504,27,Orapa,오라파,9189,ORA,ORA
+505,27,Kgalagadi South,크갈라가디사우스,15502,KGA,KGA
+506,27,Ngamiland,가미란드,10994,NGA,NGA
+507,27,North East,노스이스트,35966,NOR,NOR
+508,27,Kgalagadi North,크갈라가디노스,12047,KGA,KGA
+509,27,Sowa,소바,3141,SOW,SOW
+570,32,Kadiogo,카디오고,1086505,KAD,KAD
+571,32,Houet,우에,360106,HOU,HOU
+572,32,Boulkiemdé,불키엠데,139247,BOU,BOU
+573,32,Yatenga,야텐가,61096,YAT,YAT
+574,32,Comoé,코모에,60288,COM,COM
+575,32,Mouhoun,무운,45341,MOU,MOU
+576,32,Burkina Faso,부르키나파소,215429,BUR,BUR
+577,32,Sanmatenga,산마텐가,39229,SAN,SAN
+578,32,Boulgou,불구,66734,BOU,BOU
+579,32,Gourma,구르마,33910,GOU,GOU
+580,32,Koulpélogo,쿨펠로고,29913,KOU,KOU
+581,32,Séno,세노,27380,SéN,SéN
+582,32,Bam,밤,26338,BAM,BAM
+583,32,Sanguié,상기에,24461,SAN,SAN
+584,32,Tapoa,타포아,24149,TAP,TAP
+585,32,Tuy,투이,23468,TUY,TUY
+586,32,Passoré,파소레,22904,PAS,PAS
+587,32,Soum,솜,22678,SOU,SOU
+588,32,Sissili,시실리,21018,SIS,SIS
+589,32,Nahouri,나우리,20870,NAH,NAH
+590,32,Kossi,코시,20698,KOS,KOS
+591,32,Kouritenga,쿠리텡가,19726,KOU,KOU
+592,32,Ganzourgou,간주르구,19665,GAN,GAN
+593,32,Bazéga,바제가,19060,BAZ,BAZ
+594,32,Kénédougou,케네두구,18518,KéN,KéN
+595,32,Zondoma,존도마,17867,ZON,ZON
+596,32,Sourou,수루,17590,SOU,SOU
+597,32,Namentenga,나멘텡가,17489,NAM,NAM
+598,32,Loroum,로롬,15772,LOR,LOR
+599,32,Zoundwéogo,준드웨오고,15173,ZOU,ZOU
+600,32,Kompienga,콤피엥가,13653,KOM,KOM
+601,32,Balé,발레,13157,BAL,BAL
+602,32,Bougouriba,부구리바,12732,BOU,BOU
+603,32,Oubritenga,우브리텡가,12703,OUB,OUB
+604,32,Ioba,이오바,11153,IOB,IOB
+605,32,Kourwéogo,쿠르웨오고,11022,KOU,KOU
+606,32,Banwa,반와,10385,BAN,BAN
+607,32,Nayala,나얄라,9863,NAY,NAY
+608,32,Gnagna,그나그나,9854,GNA,GNA
+609,32,Poni,포니,7254,PON,PON
+610,32,Oudalan,우달란,6691,OUD,OUD
+611,32,Noumbiel,눔비엘,6483,NOU,NOU
+612,32,Yagha,야가,4864,YAG,YAG
+613,32,Léraba,레라바,3917,LéR,LéR
+614,32,Ziro,지로,3837,ZIR,ZIR
+615,32,Komandjari,코몽자리,1958,KOM,KOM
+629,33,Bujumbura,부줌부라,330504,BUJ,BUJ
+630,33,Muyinga,무이잉가,71076,MUY,MUY
+631,33,Ruyigi,루위기,38458,RUY,RUY
+632,33,Gitega,기테가,28091,GIT,GIT
+633,33,Ngozi,응고지,21506,NGO,NGO
+634,33,Rutana,루타나,20893,RUT,RUT
+635,33,Bururi,부루리,25814,BUR,BUR
+636,33,Makamba,마캄바,19642,MAK,MAK
+637,33,Kayanza,카얀자,19443,KAY,KAY
+638,33,Muramvya,무람비야,18041,MUR,MUR
+639,33,Cibitoke,치비토케,14220,CIB,CIB
+640,33,Bubanza,부반자,12728,BUB,BUB
+641,33,Karuzi,카루지,10705,KAR,KAR
+642,33,Cankuzo,칸쿠조,6585,CAN,CAN
+643,33,Kirundo,키룬도,6083,KIR,KIR
+670,35,Nord (Cameroon),북(카메룬),934398,NOR,NOR
+671,35,Nord Extrème,극북부,1255063,NOR,NOR
+672,35,Nordouest,북서부,650256,NOR,NOR
+673,35,Ouest (Cameroon),서부(카메룬),3233429,OUE,OUE
+674,35,Adamaoua,아다마오우아,416253,ADA,ADA
+675,35,Est,동부,391248,EST,EST
+676,35,Sudouest,남서부,530149,SUD,SUD
+677,35,Sud (Cameroon),남부(카메룬),470497,SUD,SUD
+3333,35,Centre (Cameroon),중앙(카메룬),3956879,CEN,CEN
+691,37,São Tiago,산티아고,145683,SãO,SãO
+692,37,São Vicente,상비센치,70611,SãO,SãO
+693,37,Sal,샐,17231,SAL,SAL
+694,37,Fogo,포고,8189,FOG,FOG
+695,37,Santo Antão,상투안탕,11462,SAN,SAN
+696,37,São Nicolau,상니콜라우,5324,SãO,SãO
+697,37,Maio,마이오,3009,MAI,MAI
+698,37,Boavista,보아비스타,2122,BOA,BOA
+699,37,Brava,브라바,1873,BRA,BRA
+702,39,Bangui,방기,542393,BAN,BAN
+703,39,Ombella Mpoko,옴벨라음포코,166258,OMB,OMB
+704,39,Lobaye,로바예,94672,LOB,LOB
+705,39,Mambéré-Kadéï,멤베르카데,107532,MAM,MAM
+706,39,Nana-Gribizi,나나그레비지,56520,NAN,NAN
+707,39,Ouham-Pendé,오우햄팬드,58642,OUH,OUH
+708,39,Kémo,케모,34267,KéM,KéM
+709,39,Ouaka,와과,56647,OUA,OUA
+710,39,Haute-Kotto,오트코토,34461,HAU,HAU
+711,39,Nana-Mambéré,나나멤베레,34900,NAN,NAN
+712,39,Ouham,오우햄,69625,OUH,OUH
+713,39,Sangha-Mbaéré,상가음바에레,26809,SAN,SAN
+714,39,Mbomou,음보무,47156,MBO,MBO
+715,39,Basse-Kotto,바세코토,45178,BAS,BAS
+716,39,Haut-Mbomou,오트므보모우,12887,HAU,HAU
+717,39,Bamingui-Bangoran,바밍기방고란,11764,BAM,BAM
+718,39,Vakaga,바카가,10178,VAK,VAK
+719,40,Chari-Baguirmi,챠리바귀르미,812791,CHA,CHA
+720,40,Logone Occidental,로곤옥시당탈,142612,LOG,LOG
+721,40,Moyen-Chari,모옌차리,176284,MOY,MOY
+722,40,Ouaddaï,와우드다이,86116,OUA,OUA
+723,40,Tandjilé,탄질레,92298,TAN,TAN
+724,40,Mayo-Kébbi,마요케비,114709,MAY,MAY
+725,40,Salamat,살라마트,28885,SAL,SAL
+726,40,Guéra,게라,52042,GUé,GUé
+727,40,Logone Oriental,로곤오리앙탈,49349,LOG,LOG
+728,40,Batha,바타,43345,BAT,BAT
+729,40,Kanem,카넴,33221,KAN,KAN
+730,40,Bourkou-Ennedi-Tibesti,보르쿠엔네디티베스티,15280,BOU,BOU
+731,40,Biltine,빌틴,11000,BIL,BIL
+732,40,Lac,라크,10551,LAC,LAC
+810,45,Ngazidja,가지자,259023,NGA,NGA
+811,45,Ndzouani,느조우아니,280697,NDZ,NDZ
+812,45,Mwali,므와리,34124,MWA,MWA
+927,54,Jibuti,지부티,623891,JIB,JIB
+928,54,Ali Sabih,알리사비,40074,ALI,ALI
+929,54,Tajurah,타주라,22193,TAJ,TAJ
+930,54,Awbuk,아브북,17776,AWB,AWB
+931,54,Dih_il,디일,12043,DIH,DIH
+1017,59,Cairo,카이로,7734614,CAI,CAI
+1018,59,Alexandria,알렉산드리아,3811516,ALE,ALE
+1019,59,Gizeh,기자,2819020,GIZ,GIZ
+1020,59,al-Qalyubiyah,알칼리우비야,1502532,AL-,AL-
+1021,59,Port Said,포트사이드,538378,POR,POR
+1022,59,Suez,수에즈,488125,SUE,SUE
+1023,59,Gharbia,가르비야,1136690,GHA,GHA
+1024,59,Luxor,룩소르,422407,LUX,LUX
+1025,59,Asyut,아슈트,849130,ASY,ASY
+1026,59,ad-Daqahliyah,앗다칼리야,1395596,AD-,AD-
+1027,59,El Faiyum,엘파이움,530918,EL ,EL 
+1028,59,Sharkia,샤르키야,1131985,SHA,SHA
+1029,59,Ismailia,이스마일리아,304001,ISM,ISM
+1030,59,Behera,베헤라,1029395,BEH,BEH
+1031,59,Aswan,아스완,336629,ASW,ASW
+1032,59,Qena,퀴나,757864,QEN,QEN
+1033,59,Menia,메니아,784534,MEN,MEN
+1034,59,Sohag,소하그,822002,SOH,SOH
+1035,59,Beni Suef,베니수에프,512871,BEN,BEN
+1036,59,Menufia,무누피아,614822,MEN,MEN
+1037,59,Kafr el Sheikh,카프르엘셰이크,569546,KAF,KAF
+1038,59,North Sinai,노스시나이,159534,NOR,NOR
+1039,59,al-Bahr-al-Ahmar,알바알아마르,714980,AL-,AL-
+1040,59,Damietta,다미에타,262644,DAM,DAM
+1041,59,Matruh,마트루,89170,MAT,MAT
+1042,59,al-Wadi al-Jadid,알와디알자디드,59183,AL-,AL-
+1043,59,Janub Sina,야눕시나,14972,JAN,JAN
+1076,62,Litoral,리토랄,189808,LIT,LIT
+1077,62,Bioko Norte,비오크노르테,163778,BIO,BIO
+1078,62,Kié-Ntem,끼엔템,44067,KIé,KIé
+1079,62,Wele-Nzas,웰레은자스,40974,WEL,WEL
+1080,62,Bioko Sur,비오코술,8655,BIO,BIO
+1081,62,Centro Sur,센트로술,21687,CEN,CEN
+1082,62,Annobón,안노본,4433,ANN,ANN
+1083,63,Maekel,마아켈,575490,MAE,MAE
+1084,63,Debub-Keih-Bahri,데부바위케이바리,83373,DEB,DEB
+1085,63,Anseba,안세바,57604,ANS,ANS
+1086,63,Semien-Keih-Bahri,세메나위키이바르,67102,SEM,SEM
+1087,63,Debub,디버브,24537,DEB,DEB
+1088,63,Gash-Barka,가시바카,28501,GAS,GAS
+1104,65,Addis Ababa,아디스아바바,2757729,ADD,ADD
+1105,65,Diredawa,디레다와,252279,DIR,DIR
+1106,65,Oromia,오로미아,1832887,ORO,ORO
+1107,65,Amhara,암하라,1185954,AMH,AMH
+1108,65,Tigray,티그레이,531539,TIG,TIG
+1109,65,Southern,서던,1366318,SOU,SOU
+1110,65,Harar,하랄,90218,HAR,HAR
+1111,65,Somali,소말리,56821,SOM,SOM
+1112,65,Gambella,감벨라,42366,GAM,GAM
+1113,65,Benishangul,베니샨굴,30512,BEN,BEN
+1114,65,Afar,아파르,94826,AFA,AFA
+1115,65,Ethiopia,에티오피아,7624,ETH,ETH
+1185,72,Estuaire,에스튀에르,598420,EST,EST
+1186,72,Ogooué-Maritime,오고웨마리팀,120758,OGO,OGO
+1187,72,Haut-Ogooué,오구우에,92636,HAU,HAU
+1188,72,Woleu-Ntem,우엘로네템,49876,WOL,WOL
+1189,72,Ngounié,응구니에,41759,NGO,NGO
+1190,72,Moyen-Ogooué,무아앵오고웨,25812,MOY,MOY
+1191,72,Nyanga,냥가,33318,NYA,NYA
+1192,72,Ogooué-Lolo,오고웨롤로,24562,OGO,OGO
+1193,72,Ogooué-Ivindo,오고웨이빈도,23216,OGO,OGO
+1231,75,Greater Accra,그레이터아크라,2795321,GRE,GRE
+1232,75,Ashanti,아샨티,1789560,ASH,ASH
+1233,75,Brong-Ahafo,브롱아하포,222641,BRO,BRO
+1234,75,Volta,볼타,193841,VOL,VOL
+1235,75,Upper West,어퍼웨스트,50267,UPP,UPP
+1236,75,Upper East,어퍼이스트,107147,UPP,UPP
+3378,75,Western,웨스턴,0,WEG,WEG
+3379,75,Eastern,동부,0,EAG,EAG
+3380,75,Central,센트럴,0,CEG,CEG
+3381,75,Northern,노던,0,NOG,NOG
+1344,81,Conakry,코나크리,1871242,CON,CON
+1345,81,Nzérékoré,은제레코레,132728,NZé,NZé
+1346,81,Kindia,킨디아,117062,KIN,KIN
+1347,81,Kankan,캉칸,114009,KAN,KAN
+1348,81,Kissidougou,키시두구,47099,KIS,KIS
+1349,81,Labé,라베,46510,LAB,LAB
+1350,81,Siguiri,시기리,43601,SIG,SIG
+1351,81,Macenta,마센타,43102,MAC,MAC
+1352,81,Mamou,마무,41619,MAM,MAM
+1353,81,Télimélé,텔리멜레,30311,TéL,TéL
+1354,81,Tougué,투게,25531,TOU,TOU
+1355,81,Pita,피타,20052,PIT,PIT
+1356,81,Boké,보케,15460,BOK,BOK
+1357,81,Kouroussa,쿠루사,14223,KOU,KOU
+1358,81,Beyla,베일라,14054,BEY,BEY
+1359,81,Koundara,코운다라,13990,KOU,KOU
+1360,81,Dabola,다볼라,13057,DAB,DAB
+1361,81,Dalaba,달라바,12824,DAL,DAL
+1362,81,Forécariah,포레카리아,12358,FOR,FOR
+1363,81,Guinea,기니,43396,GUI,GUI
+1364,81,Mandiana,만디아나,10609,MAN,MAN
+1365,81,Koubia,코우비아,9909,KOU,KOU
+1366,81,Faranah,파라나,9350,FAR,FAR
+1367,81,Fria,프리아,9326,FRI,FRI
+1368,81,Gaoual,가우알,7461,GAO,GAO
+1369,81,Kérouane,케루안,7228,KéR,KéR
+1370,81,Dinguiraye,딩구이라예,6062,DIN,DIN
+1371,81,Guéckédou,기케두,5533,GUé,GUé
+1372,81,Mali,말리,5479,MAL,MAL
+1373,81,Yomou,요모우,3614,YOM,YOM
+1374,81,Boffa,보파,2332,BOF,BOF
+1375,81,Lola,롤라,1982,LOL,LOL
+1376,81,Coyah,코야,1632,COY,COY
+1335,82,Bissau,비사우,388028,BIS,BIS
+1336,82,Bafata,바파타,22521,BAF,BAF
+1337,82,Gabú,가부,14430,GAB,GAB
+1338,82,Oio,오이우,27301,OIO,OIO
+1339,82,Bolama,볼라마,20710,BOL,BOL
+1340,82,Cacheu,카셰우,17343,CAC,CAC
+1341,82,Tombali,톰발리,9898,TOM,TOM
+1342,82,Quinara,퀴나라,16178,QUI,QUI
+1343,82,Biombo,비옴보,3128,BIO,BIO
+1603,96,Lagunes,라구네스,3943486,LAG,LAG
+1604,96,Vallée du Bandama,벨리뒤반다마,692335,VAL,VAL
+1605,96,Haut-Sassandra,오사산드라,297215,HAU,HAU
+1606,96,Bas Sassandra,바사산드라,295651,BAS,BAS
+1607,96,Lacs,락스,251147,LAC,LAC
+1608,96,Savanes,사반,378594,SAV,SAV
+1609,96,Dix-huit Montagnes,디쥐트몽타뉴,233729,DIX,DIX
+1610,96,Sud-Bandama,쉬드반다마,165922,SUD,SUD
+1611,96,Fromager,프로마제,188440,FRO,FRO
+1612,96,Moyen-Comoé,무아얭코모에,147081,MOY,MOY
+1613,96,Agnéby,아녜비,209533,AGN,AGN
+1614,96,Sud-Comoé,쉬드코모에,177584,SUD,SUD
+1615,96,Nzi-Comoé,은지코모에,239351,NZI,NZI
+1616,96,Marahoué,마라후에,155316,MAR,MAR
+1617,96,Zanzan,잔잔,102028,ZAN,ZAN
+1618,96,Worodougou,워로두구,70252,WOR,WOR
+1619,96,Denguélé,뎅겔레,49857,DEN,DEN
+1620,96,Moyen-Cavally,무아얭카발리,100430,MOY,MOY
+1621,96,Bafing,바핑,27504,BAF,BAF
+1706,101,Nairobi,나이로비,2750547,NAI,NAI
+1707,101,Coast,해안,1068596,COA,COA
+1708,101,Rift Valley,리프트계곡,1019701,RIF,RIF
+1709,101,Nyanza,냔자,463465,NYA,NYA
+1710,101,North Eastern,북동부,149708,NOR,NOR
+1711,101,Kenya,케냐,39549,KEN,KEN
+3386,101,Western,웨스턴,0,WEK,WEK
+3387,101,Eastern,이스턴,0,EAK,EAK
+3388,101,Central,센트럴,0,CEK,CEK
+1797,107,Maseru,마세루,118355,MAS,MAS
+1798,107,Mafeteng,마페텡,57059,MAF,MAF
+1799,107,Leribe,레리베,79792,LER,LER
+1800,107,Mohales Hoek,모할레스후크,40514,MOH,MOH
+1801,107,Qachas Nek,카차스네크,25573,QAC,QAC
+1802,107,Quthing,쿠팅,24130,QUT,QUT
+1803,107,Butha-Buthe,부타부테,16330,BUT,BUT
+1804,107,Mokhotlong,모코틀롱,8809,MOK,MOK
+1805,107,Thaba-Tseka,타바체카,5423,THA,THA
+1806,107,Berea,베레아,5115,BER,BER
+1807,108,Montserrado,몽세라도,972712,MON,MON
+1808,108,Bong,봉,45835,BON,BON
+1809,108,Maryland & Grand Kru,메릴랜드 그랜드크루,32661,MAR,MAR
+1810,108,Grand Bassa,그랜드바사,25731,GRA,GRA
+1811,108,Grand Gedeh,그랜드게데,25678,GRA,GRA
+1812,108,Nimba,님바,38497,NIM,NIM
+1813,108,Grand Cape Mount,그랜드케이프마운트,11969,GRA,GRA
+1814,108,Bomi,보미,3155,BOM,BOM
+1815,109,Tripoli,트리폴리,1150989,TRI,TRI
+1816,109,Bangazi,벵가지,650629,BAN,BAN
+1817,109,Misratah,미스라타,386120,MIS,MIS
+1818,109,al-Jifarah,알지파라,287407,AL-,AL-
+1819,109,Tarhunah wa Masallatah,타후나와마살라타,234399,TAR,TAR
+1820,109,al-Marqab,알마르카브,301232,AL-,AL-
+1821,109,az-Zawiyah,아즈자위야,186123,AZ-,AZ-
+1822,109,an-Nuqat al-Hums,안누카트알훔스,196601,AN-,AN-
+1823,109,Ajdabiya,아다비야,169153,AJD,AJD
+1824,109,Surt,수르트,128123,SUR,SUR
+1825,109,Sabha,사바,126386,SAB,SAB
+1826,109,al-Butnan,알부트난,130201,AL-,AL-
+1827,109,al-Jabal al-Ahdar,알자발알아흐다르,162129,AL-,AL-
+1828,109,Sabratah wa Surman,사브라타와수르만,127273,SAB,SAB
+1829,109,al-Marj,알마르지,85315,AL-,AL-
+1830,109,Garyan,가리안,85219,GAR,GAR
+1831,109,Darnah,다르나,78782,DAR,DAR
+1832,109,Yafran wa Jadu,야프란와자두,73651,YAF,YAF
+1833,109,Nalut,나루트,66228,NAL,NAL
+1834,109,al-Qubbah,알쿠바,53064,AL-,AL-
+1835,109,Bani Walid,베니왈리드,46350,BAN,BAN
+1836,109,al-Kufrah,알쿠프라,46050,AL-,AL-
+1837,109,Marzuq,마르주크,43732,MAR,MAR
+1838,109,Wadi al-Hayat,와디알하얏,42975,WAD,WAD
+1839,109,Wadi as-Sati,와디아사티,39444,WAD,WAD
+1840,109,al-Hizam al-Ah_dar,알히잠알아다르,69955,AL-,AL-
+1841,109,al-Jufrah,알주프라,46468,AL-,AL-
+1842,109,Mizdah,미즈다,26107,MIZ,MIZ
+1843,109,Gat,개트,24347,GAT,GAT
+1844,109,Gadamis,가다미스,16752,GAD,GAD
+1845,109,al-Wahat,알와하트,9944,AL-,AL-
+1908,114,Antananarivo,안타나나리보,1916347,ANT,ANT
+1909,114,Toamasina,토아마시나,652253,TOA,TOA
+1910,114,Fianarantsoa,피아나란초아,553070,FIA,FIA
+1911,114,Mahajanga,마하장가,263438,MAH,MAH
+1912,114,Toliary,톨리아리,520747,TOL,TOL
+1913,114,Antsiranana,안치라나나,237305,ANT,ANT
+1916,115,Lilongwe City,릴롱궤시,646750,LIL,LIL
+1917,115,Blantyre City,블랜타이어시,584877,BLA,BLA
+1918,115,Mzuzu City,음주주시,128361,MZU,MZU
+1919,115,Zomba Municipality,좀바무니시팔리티,80932,ZOM,ZOM
+1920,115,Kasungu,카숭구,42555,KAS,KAS
+1921,115,Mangochi,망고치,51855,MAN,MAN
+1922,115,Karonga,카롱가,39759,KAR,KAR
+1923,115,Salima,살리마,30052,SAL,SAL
+1924,115,Nkhotakota,은코타코타,24865,NKH,NKH
+1925,115,Machinga,마칭가,23887,MAC,MAC
+1926,115,Nsanje,은상제,21774,NSA,NSA
+1927,115,Rumphi,럼피,20727,RUM,RUM
+1928,115,Mzimba,음짐바,19308,MZI,MZI
+1929,115,Balaka,발라카,18902,BAL,BAL
+1930,115,Mchinji,음친지,18305,MCH,MCH
+1931,115,Mulanje,물란예,16483,MUL,MUL
+1932,115,Dedza,데드자,19954,DED,DED
+1933,115,Thyolo,티올로,17714,THY,THY
+1934,115,Nkhata Bay,은카타베이,11721,NKH,NKH
+1935,115,Mwanza,음완자,915757,MWA,MWA
+1936,115,Dowa,도와,16787,DOW,DOW
+1937,115,Ntcheu,은체,10445,NTC,NTC
+1938,115,Chikwawa,치콰와,8962,CHI,CHI
+1939,115,Chitipa,치티파,8824,CHI,CHI
+1940,115,Ntchisi,은치시,7325,NTC,NTC
+1941,115,Phalombe,팔롬베,2663,PHA,PHA
+1942,115,Chiradzulu,치라드줄루,1580,CHI,CHI
+1978,118,Bamako,바마코,1297281,BAM,BAM
+1979,118,Sikasso,시카소,307077,SIK,SIK
+1980,118,Mopti,몹티,153216,MOP,MOP
+1981,118,Kayes,케스,202136,KAY,KAY
+1982,118,Ségou,세구,223850,SéG,SéG
+1983,118,Koulikoro,코우리코로,191225,KOU,KOU
+1984,118,Gao,가오,38190,GAO,GAO
+1985,118,Tombouctou,팀북투,65805,TOM,TOM
+1986,118,Kidal,키달,14431,KID,KID
+1997,121,Nouakchott,누악쇼트,709856,NOU,NOU
+1998,121,Dakhlet Nouadhibou,다클레트누아디부,80181,DAK,DAK
+1999,121,Assaba,아사바,89953,ASS,ASS
+2000,121,Trarza,트랄자,94606,TRA,TRA
+2001,121,Gurgul,구르굴,71197,GUR,GUR
+2002,121,Tiris Zemmour,티리스젬모르,49439,TIR,TIR
+2003,121,Hodh ech Chargui,호드에슈사르기,86016,HOD,HOD
+2004,121,Guidimagha,구디마그하,26458,GUI,GUI
+2005,121,Brakna,브라크나,90296,BRA,BRA
+2006,121,Hodh el Gharbi,호드엘가르비,42603,HOD,HOD
+2007,121,Takant,타칸트,17172,TAK,TAK
+2008,121,Inchiri,인치리,11230,INC,INC
+2009,122,Black River,블랙리버,201225,BLA,BLA
+2010,122,Plaines Wilhelm,플레인스빌헬름,387290,PLA,PLA
+2011,122,Pamplemousses,팜플레무스,128978,PAM,PAM
+2012,122,Riviere du Rempart,리비에르뒤랑파르,112522,RIV,RIV
+2013,122,Flacq,플라크,138396,FLA,FLA
+2014,122,Grand Port,그랑포르,111448,GRA,GRA
+2015,122,Moka,모카,79013,MOK,MOK
+2016,122,Savanne,사반느,69159,SAV,SAV
+2017,122,Rodrigues,로드리게스,35542,ROD,ROD
+1914,123,Mayotte,마요테,163267,MAY,MAY
+1915,123,Pamanzi,파만지,23212,PAM,PAM
+2126,128,Casablanca,카사블랑카,3363569,CAS,CAS
+2127,128,Rabat-Salé-Zammour-Zaer,라바트살레젬무르자에르,1959706,RAB,RAB
+2128,128,Fès-Boulemane,페스불레마네,1155981,FèS,FèS
+2129,128,Marrakech-Tensift-Al Haouz,마라케시텐시프트알하우즈,1241225,MAR,MAR
+2130,128,Tangier-Tétouan,탕헤르테투안,1474538,TAN,TAN
+2131,128,Meknes-Tafilalet,메크네스타필랄레트,1224207,MEK,MEK
+2132,128,Souss Massa-Draâ,수스마사드라,1112611,SOU,SOU
+2133,128,Oriental,오리앙탈,1198885,ORI,ORI
+2134,128,Gharb-Chrarda-Béni Hssen,가르브슈라르다베니흐센,796301,GHA,GHA
+2135,128,Doukkala-Abda,두칼라압다,723472,DOU,DOU
+2136,128,Chaouia-Ouardigha,샤위야와르디가,737145,CHA,CHA
+2137,128,Tadla-Azilal,타들라아질랄,537572,TAD,TAD
+2138,128,Taza-Al Hoceima-Taounate,타자알호세이마타우나테,444032,TAZ,TAZ
+2139,128,Guelmim,구엘밈,253030,GUE,GUE
+2140,129,Maputo,마푸투,1191613,MAP,MAP
+2141,129,Maputo Provincia,마푸투프로빈시아,543907,MAP,MAP
+2142,129,Sofala,소팔라,609252,SOF,SOF
+2143,129,Nampula,남풀라,742260,NAM,NAM
+2144,129,Manica,마니카,282424,MAN,MAN
+2145,129,Zambezia,잠베지아,382990,ZAM,ZAM
+2146,129,Tete,테테,129316,TET,TET
+2147,129,Gaza,가자,298923,GAZ,GAZ
+2148,129,Inhambane,인함바네,193752,INH,INH
+2149,129,Niassa,니아사,183107,NIA,NIA
+2150,129,Cabo Delgado,카보델가도,181016,CAB,CAB
+2151,129,Mozambique,모잠비크,352498,MOZ,MOZ
+2152,131,Khomas,크호마스,268132,KHO,KHO
+2153,131,Kavango,카방고,58172,KAV,KAV
+2154,131,Erongo,에롱고,118766,ERO,ERO
+2155,131,Oshana,오스하나,43272,OSH,OSH
+2156,131,Caprivi,카프리비,25027,CAP,CAP
+2157,131,Otjozondjupa,오초존주파,71457,OTJ,OTJ
+2158,131,Hardap,하르다프,40516,HAR,HAR
+2159,131,Omaheke,오마헤케,16321,OMA,OMA
+2160,131,Karas,카라스,62358,KAR,KAR
+2161,131,Namibia,나미비아,12466,NAM,NAM
+2162,131,Oshikoto,오시코토,25876,OSH,OSH
+2163,131,Kunene,쿠네네,27942,KUN,KUN
+2164,131,Ohangwena,오항궤나,6063,OHA,OHA
+2165,131,Omusati,오무사티,5477,OMU,OMU
+2280,137,Niamey,니아메,774235,NIA,NIA
+2281,137,Zinder,진더,278254,ZIN,ZIN
+2282,137,Maradi,마라디,305579,MAR,MAR
+2283,137,Agadez,아가데즈,192802,AGA,AGA
+2284,137,Tahoua,타우아,217399,TAH,TAH
+2285,137,Dosso,도소,156556,DOS,DOS
+2286,137,Diffa,디파,56544,DIF,DIF
+2287,137,Tillabéry,틸라베리,106587,TIL,TIL
+2244,138,Lagos,라고스,9222857,LAG,LAG
+2245,138,Kano,카노,3782323,KAN,KAN
+2246,138,Oyo,오요,6370616,OYO,OYO
+2247,138,Kaduna,카두나,3023377,KAD,KAD
+2248,138,Rivers,리버스,1704200,RIV,RIV
+2249,138,Edo,에도,2184045,EDO,EDO
+2250,138,Borno,보르노,1752258,BOR,BOR
+2251,138,Abia,아비아,1533397,ABI,ABI
+2252,138,Kwara,콰라,1212111,KWA,KWA
+2253,138,Enugu,에누구,1030788,ENU,ENU
+2254,138,Ogun,오군,1514142,OGU,OGU
+2255,138,Sokoto,소코토,700510,SOK,SOK
+2256,138,Anambra,아남브라,1802725,ANA,ANA
+2257,138,Osun,오선,3482375,OSU,OSU
+2258,138,Kogi,코기,969314,KOG,KOG
+2259,138,Cross River,크로스리버,855478,CRO,CRO
+2260,138,Katsina,카치나,917124,KAT,KAT
+2261,138,Ondo,온도,1427021,OND,OND
+2262,138,Bauchi,바우치,738070,BAU,BAU
+2263,138,Benue,베뉴,871071,BEN,BEN
+2264,138,Niger,니제르,1022131,NIG,NIG
+2265,138,Ekiti,에키티,1807749,EKI,EKI
+2266,138,Yobe,요베,741071,YOB,YOB
+2267,138,Akwa Ibom,아콰이봄,576329,AKW,AKW
+2268,138,Gombe,곰베,501874,GOM,GOM
+2269,138,Adamawa,아다마와,756578,ADA,ADA
+2270,138,Zamfara,잠파라,529993,ZAM,ZAM
+2271,138,Imo,이모,554190,IMO,IMO
+2272,138,Abuja Federal Capital Territory,아부자연방수도권,226336,ABU,ABU
+2273,138,Ebonyi,에보니,458192,EBO,EBO
+2274,138,Nassarawa,나사라와,332715,NAS,NAS
+2275,138,Taraba,타라바,347321,TAR,TAR
+2276,138,Jigawa,지가와,300530,JIG,JIG
+2277,138,Kebbi,케비,475348,KEB,KEB
+2278,138,Delta,델타,309362,DEL,DEL
+2279,138,Bayelsa,바옐사,66711,BAY,BAY
+2466,154,Saint-Denis,생드니,256997,SAI,SAI
+2467,154,Saint-Paul,생폴,156709,SAI,SAI
+2468,154,Saint-Benoît,생브누아,109159,SAI,SAI
+2600,157,Ville de Kigali,빌드키갈리,799365,VIL,VIL
+2601,157,Butare,부타레,146279,BUT,BUT
+2602,157,Gitarama,기타라마,87613,GIT,GIT
+2603,157,Ruhengeri,루헨게리,86685,RUH,RUH
+2604,157,Gisenyi,기세니,83623,GIS,GIS
+2605,157,Byumba,비움바,70593,BYU,BYU
+2606,157,Cyangugu,치앙구구,63883,CYA,CYA
+2607,157,Kibungo,키붕고,159058,KIB,KIB
+2608,157,Kibuye,키부예,48024,KIB,KIB
+2609,157,Gikongoro,기콩고로,33832,GIK,GIK
+2610,157,Rwanda,르완다,3573,RWA,RWA
+2655,165,Dakar,다카르,2352057,DAK,DAK
+2656,165,Thiès,티에스,609341,THI,THI
+2657,165,Kaolack,카올라크,259911,KAO,KAO
+2658,165,Saint-Louis,생루이,261619,SAI,SAI
+2659,165,Ziguinchor,지긴쇼르,198273,ZIG,ZIG
+2660,165,Diourbel,디우르벨,176711,DIO,DIO
+2661,165,Louga,루가,134489,LOU,LOU
+2662,165,Tambacounda,탐바쿤다,110879,TAM,TAM
+2663,165,Kolda,콜다,119481,KOL,KOL
+2664,165,Fatick,파틱,87897,FAT,FAT
+2665,165,Matam,마탐,65837,MAT,MAT
+2669,167,The Seychelles,세이셸 제도,22881,THE,THE
+3367,168,Western Area,서부지역,0,WEA,WEA
+3373,168,Southern,서던,0,SOS,SOS
+3374,168,Northern,노던,0,NOS,NOS
+3375,168,Eastern,이스턴,0,EAS,EAS
+2442,173,Agua Grande,아구아그란드,62174,AGU,AGU
+2443,173,Lobata,로바타,10222,LOB,LOB
+2444,173,Cantagalo,칸타갈루,7706,CAN,CAN
+2445,173,Lemba,렘바,7705,LEM,LEM
+2446,173,Mé-Zochi,메조치,7627,Mé-,Mé-
+2447,173,Caué,카우에,2283,CAU,CAU
+2448,173,Pagué,파게,1209,PAG,PAG
+2696,175,Banadir,바나디르,2587183,BAN,BAN
+2697,175,Woqoyi Galbed,워코이갈베드,729238,WOQ,WOQ
+2698,175,Sabellaha Hose,사벨라하호스,486706,SAB,SAB
+2699,175,Jubbada Hose,주바다호스,435157,JUB,JUB
+2700,175,Bay,베이,173780,BAY,BAY
+2701,175,Togder,토그더,109086,TOG,TOG
+2702,175,Bari,바리,188913,BAR,BAR
+2703,175,Mudug,머더그,75726,MUD,MUD
+2704,175,Hiran,히란,101995,HIR,HIR
+2705,175,Nugal,누갈,103244,NUG,NUG
+2706,175,Sabellaha Ðexe,사벨라하데헤,79426,SAB,SAB
+2707,175,Jubbada Ðexe,주바다데헤,43694,JUB,JUB
+2708,175,Gedo,게도,127829,GED,GED
+2709,175,Awdal,아우달,73461,AWD,AWD
+2710,175,Sanag,사낙,40794,SAN,SAN
+2711,175,Galgudud,갈구두드,44251,GAL,GAL
+2712,175,Bakol,바콜,23851,BAK,BAK
+2713,176,Western Cape,웨스턴케이프,5223900,WES,WES
+2714,176,KwaZulu Natal,콰줄루나탈,10645400,KWA,KWA
+2715,176,Gauteng,하우텡,11191700,GAU,GAU
+2716,176,Eastern Cape,이스턴케이프,6743800,EAS,EAS
+2717,176,Free State,프리스테이트,2824500,FRE,FRE
+2718,176,Mpumalanga,음푸말랑가,3617600,MPU,MPU
+2719,176,North West,노스웨스트,3200900,NOR,NOR
+2720,176,Northern Cape,노던케이프,1103900,NOR,NOR
+2721,176,Limpopo,림포포,5439600,LIM,LIM
+2813,182,Khartoum,하르툼,6314535,KHA,KHA
+2814,182,Janub Darfur,야눕다르푸르,709813,JAN,JAN
+2815,182,Kassala,카살라,560045,KAS,KAS
+2816,182,Samal Kurdufan,사말쿠르두판,492295,SAM,SAM
+2817,182,an-Nil-al-Abyad,백나일강,778513,AN-,AN-
+2818,182,al-Jazirah,알자지라,713337,AL-,AL-
+2819,182,al-Qadarif,알카다리프,398681,AL-,AL-
+2820,182,Samal Darfur,사말다르푸르,273437,SAM,SAM
+2821,182,an-Nil-al-Azraq,안닐알아즈라크,225288,AN-,AN-
+2823,182,Garb Darfur,가브다르푸르,191668,GAR,GAR
+2825,182,Sinnar,시나르,317484,SIN,SIN
+2827,182,Garb Kurdufan,가브쿠르두판,195208,GAR,GAR
+2828,182,Nahr-an-Nil,나르안닐,328019,NAH,NAH
+2829,182,Janub Kurdufan,야눕쿠르두판,182451,JAN,JAN
+2845,184,Manzini,만지니,137035,MAN,MAN
+2846,184,Hhohho,호호,88381,HHO,HHO
+2847,184,Lubombo,루봄보,49799,LUB,LUB
+2848,184,Shiselweni,쉬셀웨니,21865,SHI,SHI
+2944,190,Dar es Salaam,다르에스살람,2698652,DAR,DAR
+2945,190,Zanzibar & Pemba,잔지바르 펨바,511421,ZAN,ZAN
+2946,190,Arusha,아루샤,729849,ARU,ARU
+2947,190,Mbeya,음베야,797235,MBE,MBE
+2948,190,Morogoro,모로고로,929404,MOR,MOR
+2949,190,Tanga,탕가,485304,TAN,TAN
+2950,190,Dodoma,도도마,312498,DOD,DOD
+2951,190,Kigoma,키고마,349718,KIG,KIG
+2952,190,Kilimanjaro,킬리만자로,482656,KIL,KIL
+2953,190,Tabora,타보라,340087,TAB,TAB
+2954,190,Ruvuma,루부마,406724,RUV,RUV
+2955,190,Mara,마라,391210,MAR,MAR
+2956,190,Iringa,이링가,487073,IRI,IRI
+2957,190,Rukwa,루콰,586995,RUK,RUK
+2958,190,Shinyanga,신양가,1010564,SHI,SHI
+2959,190,Mtwara,음트와라,441338,MTW,MTW
+2960,190,Pwani,퐈니,520213,PWA,PWA
+2961,190,Kagera,카게라,438956,KAG,KAG
+2962,190,Singida,신기다,363914,SIN,SIN
+2963,190,Manyara,만야라,369031,MAN,MAN
+2964,190,Lindi,린디,216334,LIN,LIN
+813,192,Brazzaville,브라자빌,1284609,BRA,BRA
+814,192,Kouilou,쿠일루,696582,KOU,KOU
+815,192,Niari,니아리,125919,NIA,NIA
+816,192,Bouenza,부엔자,81497,BOU,BOU
+817,192,Cuvette,퀴베트,35307,CUV,CUV
+818,192,Sangha,상가,27028,SAN,SAN
+819,192,Plateaux,플라토,259100,PLA,PLA
+820,192,Likouala,리쿠아라,20859,LIK,LIK
+821,192,Lékoumou,레쿠무,19089,LéK,LéK
+822,192,Pool,풀,13882,POO,POO
+823,192,Cuvette-Ouest,퀴베트우에스트,4923,CUV,CUV
+1194,193,Kanifing,카니핑,373091,KAN,KAN
+1195,193,Brikama,브리카마,343634,BRI,BRI
+1196,193,Banjul,반줄,34589,BAN,BAN
+1197,193,Kerewan,케레완,99392,KER,KER
+1198,193,Basse,배스,130580,BAS,BAS
+1199,193,Mansakonko,만사콘코,36483,MAN,MAN
+1200,193,Janjanbureh,잔잔부레,43923,JAN,JAN
+1201,193,Fuladu West,풀라두웨스트,3891,FUL,FUL
+1202,193,Kuntaur,쿤타우르,20880,KUN,KUN
+3041,195,Maritime,마리팀,866929,MAR,MAR
+3042,195,Kara,카라,231008,KAR,KAR
+3062,198,Tunis,튜니스,935150,TUN,TUN
+3063,198,Safaqis,사파키스,545811,SAF,SAF
+3064,198,Aryanah,아리아나,617894,ARY,ARY
+3065,198,Susah,수사,423786,SUS,SUS
+3066,198,al-Qayrawan,알카이라완,180262,AL-,AL-
+3067,198,Binzart,빈자르트,319875,BIN,BIN
+3068,198,Qabis,카비스,225969,QAB,QAB
+3069,198,al-Qasrayn,알카스라인,171368,AL-,AL-
+3070,198,Qafsah,카프사,246565,QAF,QAF
+3071,198,Madaniyin,마다니인,296953,MAD,MAD
+3072,198,Bin Arus,빈아루스,454889,BIN,BIN
+3073,198,al-Munastir,알무나스티르,449707,AL-,AL-
+3074,198,Tatawin,타타우인,93849,TAT,TAT
+3075,198,Nabul,나불,442211,NAB,NAB
+3076,198,Bajah,바자,126428,BAJ,BAJ
+3077,198,Jundubah,준두바,116211,JUN,JUN
+3078,198,al-Kaf,알카프,137502,AL-,AL-
+3079,198,al-Mahdiyah,알마디야,174967,AL-,AL-
+3080,198,Sidi Bu Zayd,시디부자이드,95504,SID,SID
+3081,198,Tawzar,타우자르,74104,TAW,TAW
+3082,198,Qibili,키빌리,82740,QIB,QIB
+3083,198,Silyanah,실리아나,90236,SIL,SIL
+3084,198,Manubah,마누바,24948,MAN,MAN
+3085,198,Zagwan,자관,57184,ZAG,ZAG
+3368,203,Central Uganda,중앙우간다,0,CEU,CEU
+3369,203,Northern Uganda,북부우간다,0,NOU,NOU
+3370,203,Western Uganda,서부우간다,0,WEU,WEU
+3371,203,Eastern Uganda,동부우간다,0,EAU,EAU
+3292,215,Lusaka,루사카,1335528,LUS,LUS
+3293,215,Copperbelt,코퍼벨트,1321834,COP,COP
+3294,215,Luapala,루아파라,123034,LUA,LUA
+3295,215,North-Western,북서부,92366,NOR,NOR
+3389,215,Western,웨스턴,0,WEZ,WEZ
+3390,215,Eastern,이스턴,0,EAZ,EAZ
+3391,215,Southern,서던,0,SOZ,SOZ
+3392,215,Central,센트럴,0,CEZ,CEZ
+3393,215,Northern,노던,0,NOZ,NOZ
+3296,216,Harare,하라레,2006423,HAR,HAR
+3297,216,Bulawayo,불라와요,699385,BUL,BUL
+3298,216,Manicaland,마니칼랜드,327349,MAN,MAN
+3299,216,Midlands,미들랜즈,368539,MID,MID
+3300,216,Mashonaland West,마쇼날란드웨스트,375371,MAS,MAS
+3301,216,Masvingo,마스빙고,169923,MAS,MAS
+3302,216,Mashonaland East,마쇼날란드이스트,124710,MAS,MAS
+3303,216,Mashonaland Central,마쇼날란드센트럴,111133,MAS,MAS
+3304,216,Matabeleland North,마타벨랜드노스,86420,MAT,MAT
+3305,216,Matabeleland South,마타벨랜드사우스,66309,MAT,MAT
+3271,218,al-Ayun,알아이운,199641,AL-,AL-
+3272,218,Western Sahara,서사하라,346329,WES,WES
+3273,218,Wad-ad-Ðahab,와드아드다하브,63977,WAD,WAD
+3274,218,as-Samarah,아스사마라,38778,AS-,AS-
+3275,218,Bu Jaydur,보우제이두르,37540,BU ,BU 
+824,228,Kinshasa,킨샤사,7785965,KIN,KIN
+825,228,Katanga,카탕가,3222705,KAT,KAT
+826,228,Kasai-Oriental,카사이오리앙탈,1430095,KAS,KAS
+827,228,Haut-Congo,오트콩고,982825,HAU,HAU
+828,228,Kasai-Occidental,카사이옥시당탈,950794,KAS,KAS
+829,228,Bas-Congo,바스콩고,677712,BAS,BAS
+830,228,Sud-Kivu,수드키부,469848,SUD,SUD
+831,228,Bandundu,반둔두,589489,BAN,BAN
+832,228,Équateur,에콰테르,802325,ÉQU,ÉQU
+833,228,Nord-Kivu,노드키부,244269,NOR,NOR
+834,228,Maniema,마니에마,245831,MAN,MAN
+2822,233,Bahr-al-Jabal,바르알자발,203824,BAH,BAH
+2824,233,Aali-an-Nil,알리안닐,187616,AAL,AAL
+2826,233,Garb Bahr-al-Gazal,가브바르알가잘,131084,GAR,GAR
+2830,233,Garb-al-Istiwaiyah,가브알이스티와야,64089,GAR,GAR
+2831,233,Samal Bahr-al-Gazal,사말바르알가잘,77317,SAM,SAM
+2832,233,al-Buhayrat,알부헤라트,43729,AL-,AL-
+2833,233,Junqali,준칼리,26782,JUN,JUN
+2834,233,Sarq-al-Istiwaiyah,사크알이스티와야,27090,SAR,SAR
+2835,233,Warab,와라브,17338,WAR,WAR
+2836,233,al-Wahdah,알와다,18139,AL-,AL-
+3313,249,St. Helena,세인트헬레나,4918,STH,STH
+1,1,Kabul,카불,3162295,KAB,KAB
+2,1,Qandahar,칸다하르,391190,QAN,QAN
+3,1,Balh_,발흐,505293,BAL,BAL
+4,1,Herat,헤라트,443899,HER,HER
+5,1,Nangarhar,낭가르하르,251646,NAN,NAN
+6,1,Qunduz,쿤두즈,290998,QUN,QUN
+7,1,Gazni,가즈니,143008,GAZ,GAZ
+8,1,Bamiyan,바미안,147985,BAM,BAM
+9,1,Baglan,바그란,217522,BAG,BAG
+10,1,Paktiya,파크티야,116288,PAK,PAK
+11,1,Khowst,호스트,96123,KHO,KHO
+12,1,Faryab,파르야브,131712,FAR,FAR
+13,1,Samangan,사망간,112756,SAM,SAM
+14,1,Tah_ar,타하르,155555,TAH,TAH
+15,1,Jawzjan,자우즈잔,135546,JAW,JAW
+16,1,Parwan,파르완,68708,PAR,PAR
+17,1,Badgis,바드기스,67643,BAD,BAD
+18,1,Sar-e Pul,사레풀,119741,SAR,SAR
+19,1,Kunar,쿠나르,64037,KUN,KUN
+20,1,Hilmand,힐만드,145227,HIL,HIL
+21,1,Farah,파라,82848,FAR,FAR
+22,1,Badakhshan,바다크샨,79175,BAD,BAD
+23,1,Nimruz,님루즈,101216,NIM,NIM
+24,1,Gawr,가르,61824,GAW,GAW
+25,1,Uruzgan,우루즈간,60354,URU,URU
+26,1,Lawgar,로가르,48078,LAW,LAW
+27,1,Lagman,라그만,17345,LAG,LAG
+28,1,Nuristan,누리스탄,17072,NUR,NUR
+29,1,Wardag,와르다그,21714,WAR,WAR
+30,1,Paktika,팍티카,31768,PAK,PAK
+31,1,Zabul,자불,12191,ZAB,ZAB
+32,1,Kapisa,카피사,13024,KAP,KAP
+340,16,Manama,마나마,147074,MAN,MAN
+341,16,al-Muharraq,알무하라크,97458,AL-,AL-
+342,16,ar-Rifaa,알리파,94344,AR-,AR-
+343,16,Madinat Hamad,마디나트하마드,65466,MAD,MAD
+344,16,al-Wusta,알우스타,55052,AL-,AL-
+345,16,Isa,이사,38090,ISA,ISA
+346,16,Sitrah,시트라,37657,SIT,SIT
+347,16,as-Samaliyah,아스사마리아,120740,AS-,AS-
+348,16,Jidhafs,지드하프,31735,JID,JID
+349,16,al-Garbiyah,알가르비야,14573,AL-,AL-
+350,16,al-Hidd,알히드,12797,AL-,AL-
+351,17,Dhaka,다카,6572164,DHA,DHA
+352,17,Chattagam,챠타감,4023247,CHA,CHA
+353,17,Khulna,쿨나,1380324,KHU,KHU
+354,17,Rajshahi,라즈샤히,700133,RAJ,RAJ
+355,17,Komilla,코밀라,471701,KOM,KOM
+356,17,Gazipur,가지푸르,469809,GAZ,GAZ
+357,17,Maimansingh,마이멘싱,545154,MAI,MAI
+358,17,Silhat,실핫,326362,SIL,SIL
+359,17,Rangpur,랑푸르,413670,RAN,RAN
+360,17,Narsingdi,나싱디,323306,NAR,NAR
+361,17,Barisal,바리살,399061,BAR,BAR
+362,17,Bogora,보고라,367584,BOG,BOG
+363,17,Jessor,제소르,359523,JES,JES
+364,17,Brahman Bariya,브라만바리야,328423,BRA,BRA
+365,17,Narayanganj,나라양간지,289149,NAR,NAR
+366,17,Dinajpur,디나즈푸르,321437,DIN,DIN
+367,17,Naugaon,나우가온,192464,NAU,NAU
+368,17,Tangayal,탕가얄,342679,TAN,TAN
+369,17,Jamalpur,자말푸르,249225,JAM,JAM
+370,17,Sirajganj,시라즈간지,269901,SIR,SIR
+371,17,Nawabganj,나와브간즈,215981,NAW,NAW
+372,17,Gaybanda,게이반다,139448,GAY,GAY
+373,17,Pabna,파브나,280332,PAB,PAB
+374,17,Kushtiya,쿠슈티야,173883,KUS,KUS
+375,17,Satkhira,사트키라,128918,SAT,SAT
+376,17,Noakhali,노아칼리,281559,NOA,NOA
+377,17,Koks Bazar,콕스바자르,238136,KOK,KOK
+378,17,Chandpur,찬드푸르,164512,CHA,CHA
+379,17,Munshiganj,문시간즈,116398,MUN,MUN
+380,17,Faridpur,파리드푸르,191438,FAR,FAR
+381,17,Chuadanga,추아당가,241544,CHU,CHU
+382,17,Sherpur,셔푸르,150430,SHE,SHE
+383,17,Kishorganj,키쇼르간즈,261143,KIS,KIS
+384,17,Nilphamari,닐파마리,153559,NIL,NIL
+385,17,Bhola,볼라,235274,BHO,BHO
+386,17,Jhanaydah,하네이다,215495,JHA,JHA
+387,17,Nator,나토르,147565,NAT,NAT
+388,17,Habiganj,하비간즈,126567,HAB,HAB
+389,17,Manikganj,마니크간즈,85791,MAN,MAN
+390,17,Madaripur,마다리푸르,84789,MAD,MAD
+391,17,Feni,페니,123363,FEN,FEN
+392,17,Lakshmipur,락쉬미푸르,261064,LAK,LAK
+393,17,Netrakona,네트라코나,79016,NET,NET
+394,17,Bagar Hat,바가르하트,244266,BAG,BAG
+395,17,Sunamganj,수남간지,115700,SUN,SUN
+396,17,Patuakhali,파투아칼리,76050,PAT,PAT
+397,17,Kurigram,쿠리그람,205129,KUR,KUR
+398,17,Magura,마구라,73289,MAG,MAG
+399,17,Jaipur Hat,자이푸르하트,73068,JAI,JAI
+400,17,Thakurgaon,타쿠르가온,105702,THA,THA
+401,17,Rajbari,라즈바리,111496,RAJ,RAJ
+402,17,Shariatpur,샤리아트푸르,67652,SHA,SHA
+403,17,Lalmanir Hat,랄마니르하트,65127,LAL,LAL
+404,17,Gopalganj,고팔간즈,112850,GOP,GOP
+405,17,Rangamati,랑가마티,112341,RAN,RAN
+406,17,Maulvi Bazar,마울비바자르,102815,MAU,MAU
+407,17,Naral,나랄,95604,NAR,NAR
+408,17,Pirojpur,피로즈푸르,166374,PIR,PIR
+409,17,Jhalakati,즈할라카티,52745,JHA,JHA
+410,17,Khagrachhari,카그라챠리,103168,KHA,KHA
+411,17,Panchagarh,판차가르,48531,PAN,PAN
+412,17,Meherpur,메헤르푸르,47792,MEH,MEH
+413,17,Barguna,바르구나,38399,BAR,BAR
+414,17,Bandarban,반다르반,32523,BAN,BAN
+458,24,Thimphu,팀푸,69083,THI,THI
+459,24,Chhukha,추카,31147,CHH,CHH
+460,24,Sarpang,사르팡,6908,SAR,SAR
+461,24,Samtse,삼체,5298,SAM,SAM
+462,24,Punakha,푸나카,3763,PUN,PUN
+463,24,Bumthang,범탕,3161,BUM,BUM
+464,24,Wangdue Phodrang,왕두에포드랑,3032,WAN,WAN
+465,24,Trashiyangtse,트라시양체,3025,TRA,TRA
+466,24,Mongar,몽가르,4189,MON,MON
+467,24,Trongsa,트롱사,2805,TRO,TRO
+468,24,Paro,파로,4829,PAR,PAR
+469,24,Dagana,다가나,3362,DAG,DAG
+470,24,Samdrup Jongkhar,삼드럽종카르,2040,SAM,SAM
+471,24,Trashigang,트라시강,2037,TRA,TRA
+472,24,Lhuntse,룬체,3791,LHU,LHU
+473,24,Tsirang,치랑,1935,TSI,TSI
+474,24,Haa,하아,1449,HAA,HAA
+475,24,Zhemgang,젬강,2702,ZHE,ZHE
+476,24,Pemagatshel,페마가트셀,3242,PEM,PEM
+539,30,Brunei-Muara,브루나이무아라,64409,BRU,BRU
+540,30,Belait,블라잇,61275,BEL,BEL
+541,30,Tutong,투통,19151,TUT,TUT
+542,30,Temburong,템부롱,3536,TEM,TEM
+644,34,Phnom Penh,프놈펜,1573544,PHN,PHN
+645,34,Krong Preah Sihanouk,크롱프레아시아누크,156691,KRO,KRO
+646,34,Bat Dâmbâng,바탐방,150444,BAT,BAT
+647,34,Siem Reab,씨엠립,122718,SIE,SIE
+648,34,Kâmpzng Chhnang,캄퐁치낭,75244,KâM,KâM
+649,34,Prey Veaeng,프레이벵,66542,PRE,PRE
+650,34,Kâmpzng Cham,캄퐁참,61750,KâM,KâM
+651,34,Pousat,푸르사트,52476,POU,POU
+652,34,Kândal,칸달,52066,KâN,KâN
+653,34,Takaev,타카에프,44270,TAK,TAK
+654,34,Kâmpzng Spoeu,캄퐁스푸,33231,KâM,KâM
+655,34,Kaôh Kông,코콩,33134,KAô,KAô
+656,34,Otdar Mean Chey,오타르메안체이,27862,OTD,OTD
+657,34,Stueng Traeng,쓰뜽뜨라엥,27671,STU,STU
+658,34,Cambodia,캄보디아,54011,CAM,CAM
+659,34,Preah Vihéar,프레아비헤아르,24380,PRE,PRE
+660,34,Svay Rieng,스바이리엥,23956,SVA,SVA
+661,34,Banteay Mean Chey,반테이메안체이,23218,BAN,BAN
+662,34,Kâmpôt,캄포트,22691,KâM,KâM
+663,34,Krâchéh,크라티에,19975,KRâ,KRâ
+664,34,Kâmpzng Thum,캄퐁톰,19951,KâM,KâM
+665,34,Rôtanak Kiri,로타낙키리,26666,RôT,RôT
+666,34,Krong Pailin,크롱파일린,17850,KRO,KRO
+667,34,Krong Kaeb,크롱캐브,11658,KRO,KRO
+668,34,Môndôl Kiri,몬둘키리,7944,MôN,MôN
+746,42,Shanghai,상하이,13356282,SHA,SHA
+747,42,Beijing,베이징,11358672,BEI,BEI
+748,42,Hubei,후베이,59425019,HUB,HUB
+749,42,Chongqing,충칭,30921643,CHO,CHO
+750,42,Shaanxi,산시,35440589,SHA,SHA
+751,42,Sichuan,쓰촨,83947260,SIC,SIC
+752,42,Tianjin,천진,9156843,TIA,TIA
+753,42,Liaoning,랴오닝,42988207,LIA,LIA
+754,42,Heilongjiang,헤이룽장,36608425,HEI,HEI
+755,42,Guangdong,광동,72830191,GUA,GUA
+756,42,Jiangsu,장쑤,70011819,JIA,JIA
+757,42,Shanxi,산시,32129378,SHA,SHA
+758,42,Jilin,길림,26666561,JIL,JIL
+759,42,Hunan,후난,65541582,HUN,HUN
+760,42,Shandong,산동,89216648,SHA,SHA
+761,42,Henan,허난,125809220,HEN,HEN
+762,42,Hebei,허베이,70102861,HEB,HEB
+764,42,Zhejiang,저장,47042095,ZHE,ZHE
+765,42,Jiangxi,장시,48538550,JIA,JIA
+766,42,Xinjiang Uygur,신장위구르,17734799,XIN,XIN
+767,42,Gansu,간수,25151034,GAN,GAN
+768,42,Anhui,안후이,66393749,ANH,ANH
+769,42,Inner Mongolia,몽골내륙지방,23383101,INN,INN
+770,42,Fujian,푸젠,32835978,FUJ,FUJ
+771,42,Guizhou,귀저우,36300720,GUI,GUI
+772,42,Yunnan,윈난,40273265,YUN,YUN
+773,42,Guangxi Zhuang,광시장,46575918,GUA,GUA
+774,42,Qinghai,칭하이,4761201,QIN,QIN
+775,42,Hainan,하이난,7432117,HAI,HAI
+777,42,Ningxia Hui,닝샤후이,5432891,NIN,NIN
+778,253,Tibet,티베트,2477195,TIB,TIB
+2915,43,New Taipei,신베이,3893740,NEW,NEW
+2916,43,Kaohsiung,가오슝,2769072,KAO,KAO
+2917,43,Taichung,타이중,2629323,TAI,TAI
+2918,43,Tainan,타이난,1873681,TAI,TAI
+2919,43,Hsinchu Shih,신주시,415557,HSI,HSI
+2920,43,Keelung Shih,지룽시,387207,KEE,KEE
+2921,43,Taoyuan,타오위안,1831409,TAO,TAO
+2922,43,Taipei,타이페이,2618772,TAI,TAI
+2923,43,Chiayi Shih,치아이시,274212,CHI,CHI
+2924,43,Lienchiang,롄장,17775,LIE,LIE
+2925,43,Changhua,장화,1316321,CHA,CHA
+2926,43,Pingtung,핑둥,902639,PIN,PIN
+2927,43,Taichung Hsien,타이중센,0,TAI,TAI
+2928,43,Taitung,타이둥,241955,TAI,TAI
+2929,43,Hualien,화롄,350468,HUA,HUA
+2930,43,Nantou,난터우,539721,NAN,NAN
+2931,43,Hsinchu Hsien,신주센,461566,HSI,HSI
+2932,43,Yunlin,윤린,738298,YUN,YUN
+2933,43,Yilan,이란,462614,YIL,YIL
+2934,43,Miaoli,먀오리,560597,MIA,MIA
+2935,43,Penghu,펑후,83214,PEN,PEN
+2936,43,Chiayi Hsien,자이센,559329,CHI,CHI
+2937,43,Kinmen,진먼,56275,KIN,KIN
+983,57,Dili,딜리,182696,DIL,DIL
+984,57,Lautem,라우템,20172,LAU,LAU
+985,57,Baucau,바우카우,14841,BAU,BAU
+986,57,Ermera,에르메라,12933,ERM,ERM
+987,57,Bobonaro,보보나로,21639,BOB,BOB
+988,57,Cova Lima,코바리마,6429,COV,COV
+989,57,Viqueque,비케케,5453,VIQ,VIQ
+990,57,Liquiça,리쿠이카,8069,LIQ,LIQ
+991,57,Oecussi,오에쿠시,4621,OEC,OEC
+992,57,Ainaro,아이나로,3056,AIN,AIN
+993,57,Manufahi,마누파히,2210,MAN,MAN
+994,57,Manatuto,마나투토,1904,MAN,MAN
+995,57,Aileu,아일레우,1779,AIL,AIL
+1311,79,Guam,괌,4312,GUA,GUA
+1436,90,Maharashtra,마하라슈트라,45776879,MAH,MAH
+1437,90,Delhi,델리,14498671,DEL,DEL
+1438,90,Karnataka,카르나타카,19903179,KAR,KAR
+1439,90,Bangla,방그라,24539824,BAN,BAN
+1440,90,Tamil Nadu,타밀나두,28888639,TAM,TAM
+1441,90,Gujarat,구자라트,20552184,GUJ,GUJ
+1442,90,Andhra Pradesh,안드라프라데시,23576574,AND,AND
+1443,90,Uttar Pradesh,우타르프라데시,37925596,UTT,UTT
+1444,90,Rajasthan,라자스탄,14826281,RAJ,RAJ
+1445,90,Madhya Pradesh,마디야프라데시,17477210,MAD,MAD
+1446,90,Bihar,비하르,9799137,BIH,BIH
+1447,90,Punjab (India),펀자브,36514074,PUN,PUN
+1448,90,Haryana,하리아나,6913626,HAR,HAR
+1449,90,Jammu & Kashmir,잠무 카슈미르,2592686,JAM,JAM
+1450,90,Jharkhand,자르칸드,6581256,JHA,JHA
+1451,90,Chandigarh,찬디가르,914371,CHA,CHA
+1452,90,Assam,아삼,3551703,ASS,ASS
+1453,90,Kerala,케랄라,8587827,KER,KER
+1454,90,Orissa,오리사,5905157,ORI,ORI
+1455,90,Chhattisgarh,차티스가르,4676294,CHH,CHH
+1456,90,Uttaranchal,우타란찰,2387602,UTT,UTT
+1457,90,Mizoram,미조람,499277,MIZ,MIZ
+1458,90,Pondicherry,폰디체리,653352,PON,PON
+1459,90,Manipur,마니푸르,648402,MAN,MAN
+1460,90,Tripura,트리푸라,587916,TRI,TRI
+1461,90,Himachal Pradesh,히마찰프라데시,674301,HIM,HIM
+1462,90,Nagaland,나가란드,434013,NAG,NAG
+1463,90,Meghalaya,메갈라야,488970,MEG,MEG
+1464,90,Andaman & Nicobar Islands,안다만 니코바르제도,129752,AND,AND
+1465,90,Goa,고아,742308,GOA,GOA
+1466,90,Arunachal Pradesh,아루나찰프라데시,255956,ARU,ARU
+1467,90,Daman & Diu,다만 디우,63516,DAM,DAM
+1468,90,Dadra & Nagar Haveli,다드라 나가르하벨리,60728,DAD,DAD
+1469,90,Sikkim,시킴,64090,SIK,SIK
+1470,90,Lakshadweep,락샤드위프,35353,LAK,LAK
+1471,91,Jakarta,자카르타,8540121,JAK,JAK
+1472,91,Jawa Timur,자와티무르,8706985,JAW,JAW
+1473,91,Sumatera Utara,수마테라우타라,4421076,SUM,SUM
+1474,91,Jawa Barat,자와바라트,17312204,JAW,JAW
+1475,91,Banten,반텐,3655096,BAN,BAN
+1476,91,Sulawesi Selatan,술라웨시셀라탄,2640730,SUL,SUL
+1477,91,Jawa Tengah,자와텡가,9266173,JAW,JAW
+1478,91,Sumatera Selatan,수마트라셀라탄,1817159,SUM,SUM
+1479,91,Sumatera Barat,수마테라바라트,1272327,SUM,SUM
+1480,91,Lampung,람풍,1234780,LAM,LAM
+1481,91,Riau,리아우,1241718,RIA,RIA
+1482,91,Yogyakarta,욕야카르타,1582212,YOG,YOG
+1483,91,Kalimantan Selatan,칼리만탄셀라탄,880202,KAL,KAL
+1484,91,Kalimantan Barat,칼리만탄바라트,657663,KAL,KAL
+1485,91,Sulawesi Utara,술라웨시우타라,732335,SUL,SUL
+1486,91,Kalimantan Timur,칼리만탄티무르,1258502,KAL,KAL
+1487,91,Jambi,잠비,642839,JAM,JAM
+1488,91,Bali,발리,724655,BAL,BAL
+1489,91,Maluku,말루쿠,442751,MAL,MAL
+1490,91,Nusa Tenggara Barat,누사텡가라바라트,533424,NUS,NUS
+1491,91,Bengkulu,벵쿠루,355957,BEN,BEN
+1492,91,Sulawesi Tengah,술라웨시텡가,421407,SUL,SUL
+1493,91,Nusa Tenggara Timur,누사텡가라티무르,603457,NUS,NUS
+1494,91,Riau Kepulauan,리아우케풀라우안,443932,RIA,RIA
+1495,91,Aceh,아체,558263,ACE,ACE
+1496,91,Sulawesi Tenggara,술라웨시텡가라,376597,SUL,SUL
+1497,91,Kalimantan Tengah,칼리만탄텡가,319308,KAL,KAL
+1498,91,Gorontalo,고론타로,144195,GOR,GOR
+1499,91,Papua,파푸아,528112,PAP,PAP
+1500,91,Bangka-Belitung,방카베리퉁,358112,BAN,BAN
+1501,91,Maluku Utara,말루쿠우타라,147880,MAL,MAL
+1502,92,Tehran,테헤란,10319828,TEH,TEH
+1503,92,Khorasan,코라산,4080102,KHO,KHO
+1504,92,Esfahan,에스파한,3301347,ESF,ESF
+1505,92,Azarbayejan-e Sharqi,아자르바예잔샤르키,2155160,AZA,AZA
+1506,92,Fars,파르스,2290644,FAR,FAR
+1507,92,Qom,콤,1011034,QOM,QOM
+1508,92,Khuzestan,쿠제스탄,2734275,KHU,KHU
+1509,92,Kermanshah,커르만샤흐,1155451,KER,KER
+1510,92,Azarbayejan-e Gharbi,아제르바이잔가르비,1767612,AZA,AZA
+1511,92,Gilan,길란,1108780,GIL,GIL
+1512,92,Kerman,커먼,1418317,KER,KER
+1513,92,Sistan-e Baluchestan,시스탄오발루체스탄,984244,SIS,SIS
+1514,92,Hamadan,하마단,903348,HAM,HAM
+1515,92,Markazi,마르카지,865691,MAR,MAR
+1516,92,Yazd,야즈드,675942,YAZ,YAZ
+1517,92,Ardabil,아르다빌,675749,ARD,ARD
+1518,92,Zanjan,잔잔,482888,ZAN,ZAN
+1519,92,Kordestan,코르데스탄,919709,KOR,KOR
+1520,92,Qazvin,카즈빈,530151,QAZ,QAZ
+1521,92,Lorestan,로레스탄,1036138,LOR,LOR
+1522,92,Hormozgan,호르모즈간,444663,HOR,HOR
+1523,92,Mazandaran,마잔다란,1397300,MAZ,MAZ
+1524,92,Golestan,골레스탄,593911,GOL,GOL
+1525,92,Bushehr,부샤르,393755,BUS,BUS
+1526,92,Ilam,이람,273041,ILA,ILA
+1527,92,Kohgiluyeh-e Boyerahmad,코기루예보예라마드,328853,KOH,KOH
+1528,92,Semnan,셈난,373900,SEM,SEM
+1529,92,Chahar Mahal-e Bakhtiari,차하르마할에바흐티아리,239269,CHA,CHA
+1530,93,Baghdad,바그다드,5672513,BAG,BAG
+1531,93,Ninawa,니나와,2408762,NIN,NIN
+1532,93,al-Basrah,알바스라,2569874,AL-,AL-
+1533,93,Irbil,이르빌,1005967,IRB,IRB
+1534,93,as-Sulaymaniyah,아스술레이마니야,952992,AS-,AS-
+1535,93,at-Tamim,아트타밈,636213,AT-,AT-
+1536,93,an-Najaf,안나자프,633248,AN-,AN-
+1537,93,Karbala,카르발라,491940,KAR,KAR
+1538,93,Ði Qar,디카르,602723,ÐI ,ÐI 
+1539,93,Maysan,메이산,378528,MAY,MAY
+1540,93,al-Qadisiyah,알카디시야,494920,AL-,AL-
+1541,93,Wasit,와싯,526933,WAS,WAS
+1542,93,Babil,바빌,436774,BAB,BAB
+1543,93,al-Anbar,알안바르,656736,AL-,AL-
+1544,93,Salah-ad-Din,살라아드딘,386013,SAL,SAL
+1545,93,al-Mut_anna,알무타나,200138,AL-,AL-
+1546,93,Diyala,디얄라,469309,DIY,DIY
+1547,93,Dahuk,다후크,223828,DAH,DAH
+1575,94,Jerusalem,예루살렘,925999,JER,JER
+1576,94,Tel Aviv,텔아비브,1061738,TEL,TEL
+1577,94,Haifa,하이파,768326,HAI,HAI
+1578,94,Hamerkaz,하멜카즈,1567897,HAM,HAM
+1579,94,Hadarom,하다롬,796348,HAD,HAD
+1580,94,Haz_afon,하자폰,969020,HAZ,HAZ
+1581,94,Israel,이스라엘,287182,ISR,ISR
+1582,94,Judea & Samaria,유대 사마리아,163143,JUD,JUD
+1633,98,Tokyo,도쿄,12838435,TOK,TOK
+1634,98,Kanagawa,가나가와,8917182,KAN,KAN
+1635,98,Osaka,오사카,8806016,OSA,OSA
+1636,98,Aichi,아이치,7403409,AIC,AIC
+1637,98,Hokkaido,홋카이도,5535486,HOK,HOK
+1638,98,Hyogo,효고,5586033,HYO,HYO
+1639,98,Kyoto,교토,2628864,KYO,KYO
+1640,98,Fukuoka,후쿠오카,5054255,FUK,FUK
+1641,98,Hiroshima,히로시마,2868756,HIR,HIR
+1642,98,Saitama,사이타마,7112636,SAI,SAI
+1643,98,Miyagi,미야기,2340167,MIY,MIY
+1644,98,Chiba,치바,6122113,CHI,CHI
+1645,98,Kumamoto,구마모토,1820942,KUM,KUM
+1646,98,Okayama,오카야마,1948196,OKA,OKA
+1647,98,Shizuoka,시즈오카,3799930,SHI,SHI
+1648,98,Kagoshima,가고시마,1717330,KAG,KAG
+1649,98,Niigata,니가타,2390976,NII,NII
+1650,98,Ehime,에히메,1443927,EHI,EHI
+1651,98,Ishikawa,이시카와,1167892,ISH,ISH
+1652,98,Tochigi,토치기,2011276,TOC,TOC
+1653,98,Oita,오이타,1200188,OIT,OIT
+1654,98,Nagasaki,나가사키,1440207,NAG,NAG
+1655,98,Gifu,기후,2100375,GIF,GIF
+1656,98,Wakayama,와카야마,1011556,WAK,WAK
+1657,98,Nara,나라,1403686,NAR,NAR
+1658,98,Nagano,나가노,2170691,NAG,NAG
+1659,98,Fukushima,후쿠시마,2052495,FUK,FUK
+1660,98,Kochi,코치,773436,KOC,KOC
+1661,98,Kagawa,카가와,1002514,KAG,KAG
+1662,98,Toyama,토야마,1101342,TOY,TOY
+1663,98,Akita,아키타,1107828,AKI,AKI
+1664,98,Miyazaki,미야자키,1136191,MIY,MIY
+1665,98,Okinawa,오키나와,1375993,OKI,OKI
+1666,98,Aomori,아오모리,1391834,AOM,AOM
+1667,98,Shiga,시가,1402032,SHI,SHI
+1668,98,Mie,미에,1875464,MIE,MIE
+1669,98,Iwate,이와테,1351890,IWA,IWA
+1670,98,Gunma,군마,2012275,GUN,GUM
+1671,98,Tokushima,도쿠시마,794128,TOK,TOK
+1672,98,Yamagata,야마가타,1188229,YAM,YAM
+1673,98,Fukui,후쿠이,812395,FUK,FUK
+1674,98,Ibaraki,이바라키,2963990,IBA,IBA
+1675,98,Yamaguchi,야마구치,1463077,YAM,YAM
+1676,98,Yamanashi,야마나시,870694,YAM,YAM
+1677,98,Saga,사가,855832,SAG,SAG
+1678,98,Shimane,시마네,724918,SHI,SHI
+1679,98,Tottori,돗토리,595192,TOT,TOT
+1680,99,Amman,암만,2002941,AMM,AMM
+1681,99,az-Zarqa,아크자르카,916147,AZ-,AZ-
+1682,99,Irbid,이르비드,906970,IRB,IRB
+1683,99,al-Aqabah,알아카바,110130,AL-,AL-
+1684,99,Madaba,마다바,104838,MAD,MAD
+1685,99,al-Balqa,알발카,286542,AL-,AL-
+1686,99,al-Mafraq,알마프라크,138727,AL-,AL-
+1687,99,Maan,만,69166,MAA,MAA
+1688,99,Jaras,자라스,120589,JAR,JAR
+1689,99,at-Tafilah,아트타피라,65977,AT-,AT-
+1690,99,al-Karak,알카라크,125174,AL-,AL-
+1691,99,Ajlun,아즐룬,102136,AJL,AJL
+1725,102,al-Farwaniyah,알파르와니야,568611,AL-,AL-
+1726,102,Hawalli,하왈리,406548,HAW,HAW
+1727,102,Mubarak al-Kabir,무바라크알카비르,280647,MUB,MUB
+1728,102,al-Jahra,알자라,331563,AL-,AL-
+1729,102,al-Ahmadi,알아마디,375364,AL-,AL-
+1730,102,al-Asamah,알아사마,431125,AL-,AL-
+1731,103,Bishkek,비슈케크,896259,BIS,BIS
+1732,103,Os,오스,356387,,오스
+1733,103,Celalabad,세라라바드,176504,CEL,CEL
+1734,103,Issik-Göl,이식골,147305,ISS,ISS
+1735,103,Çuy,쿠이,186136,ÇUY,ÇUY
+1736,103,Naryn,나린,56940,NAR,NAR
+1737,103,Talas,탈라스,73940,TAL,TAL
+1738,103,Batken,바트켄,38964,BAT,BAT
+1739,103,Kyrgyzstan,키르기스스탄,32025,KYR,KYR
+1740,104,Viangchan Prefecture,비엔티안현,196731,VIA,VIA
+1741,104,Champasak,참파사크,101326,CHA,CHA
+1742,104,Savannakhet,사반나케트,66553,SAV,SAV
+1743,104,Luang Prabang,루앙프라방,47378,LUA,LUA
+1744,104,Houaphanh,후아판,38992,HOU,HOU
+1745,104,Xaignabury,사인나부리,31123,XAI,XAI
+1746,104,Khammouane,카무아네,26200,KHA,KHA
+1747,104,Bolikhamsay,보리캄사이,21967,BOL,BOL
+1748,104,Bokeo,보케오,16656,BOK,BOK
+1749,104,Phongsaly,퐁살리,14317,PHO,PHO
+1750,104,Viangchan Province,비엔티안주,10112,VIA,VIA
+1751,104,Saravan,사라반,5521,SAR,SAR
+1752,104,Xiang Khuang,시앙광,5231,XIA,XIA
+1753,104,Sekong,세콩,4463,SEK,SEK
+1754,104,Attopu,아토푸,4297,ATT,ATT
+1755,104,Oudomxay,우돔싸이,3466,OUD,OUD
+1756,104,Luang Nam Tha,루앙남타,3225,LUA,LUA
+1791,106,Bayrut,베이루트,1251739,BAY,BAY
+1792,106,as-Samal,아스사말,244917,AS-,AS-
+1793,106,al-Janub,알야눕,319165,AL-,AL-
+1794,106,an-Nabatiyah,안나바티야,114606,AN-,AN-
+1795,106,Jabal Lubnan,자발루브난,221438,JAB,JAB
+1796,106,al-Biqaa,알비카,157382,AL-,AL-
+1943,116,Kuala Lumpur,쿠알라룸푸르,1453975,KUA,KUA
+1944,116,Selangor,셀랑고르,5232994,SEL,SEL
+1945,116,Johor,조호르,2180377,JOH,JOH
+1946,116,Perak,페락,1409481,PER,PER
+1947,116,Sarawak,사라왁,1274105,SAR,SAR
+1948,116,Sabah,사바,1689331,SAB,SAB
+1949,116,Negeri Sembilan,네게리셈빌란,577856,NEG,NEG
+1950,116,Pahang,파항,663198,PAH,PAH
+1951,116,Terengganu,테렝가누,447871,TER,TER
+1952,116,Kelantan,켈란탄,483930,KEL,KEL
+1953,116,Kedah,케다,793581,KED,KED
+1954,116,Pulau Pinang,풀라우피낭,1162789,PUL,PUL
+1955,116,Melaka,메라카,484471,MEL,MEL
+1956,116,Labuan,라부안,73653,LAB,LAB
+1957,116,Perlis,페를리스,77786,PER,PER
+1958,117,Malé,말레,84972,MAL,MAL
+1959,117,Siin,시인,18983,SII,SII
+1960,117,Ghaviyani,가비야니,7960,GHA,GHA
+1961,117,Haa Dhaal,하다알,13210,HAA,HAA
+1962,117,Gaaf Dhaal,가프다알,7041,GAA,GAA
+1963,117,Lhaviyani,라비야니,8496,LHA,LHA
+1964,117,Raa,라아,11861,RAA,RAA
+1965,117,Haa Alif,하알리프,10153,HAA,HAA
+1966,117,Laam,라암,7950,LAA,LAA
+1967,117,Kaaf,카프,7036,KAA,KAA
+1968,117,Baa,바아,4814,BAA,BAA
+1969,117,Gaaf Alif,가프알리프,5763,GAA,GAA
+1970,117,Alif Dhaal,알리프다알,4075,ALI,ALI
+1971,117,Faaf,파프,2047,FAA,FAA
+1972,117,Nuun,누운,6179,NUU,NUU
+1973,117,Shaviyani,샤비야니,7122,SHA,SHA
+1974,117,Thaa,타아,4158,THA,THA
+1975,117,Miim,미임,2378,MII,MII
+1976,117,Dhaal,다알,1320,DHA,DHA
+1977,117,Alif Alif,알리프알리프,2250,ALI,ALI
+2098,126,Ulaanbaatar,울란바토르,844818,ULA,ULA
+2099,126,Orhon,오르홍,79647,ORH,ORH
+2100,126,Darhan-Uul,다르한울,72361,DAR,DAR
+2101,126,Dornod,도르노드,44361,DOR,DOR
+2102,126,Bajan-Ölgij,바양울기,30081,BAJ,BAJ
+2103,126,Dornogovi,도르노고비,28653,DOR,DOR
+2104,126,Uvs,오브스,28085,UVS,UVS
+2105,126,Hovd,호브드,27924,HOV,HOV
+2106,126,Hövsgöl,후브스굴,27690,HöV,HöV
+2107,126,Zavhan,자반,35651,ZAV,ZAV
+2108,126,Sèlèngè,세렝게,43065,SèL,SèL
+2109,126,Bajanhongor,바양홍골,23234,BAJ,BAJ
+2110,126,Övörhangaj,우부르항가이,20625,ÖVö,ÖVö
+2111,126,Arhangaj,아르항가즈,19185,ARH,ARH
+2112,126,Govi-Altaj,고비알타즈,18769,GOV,GOV
+2113,126,Töv,토브,34682,TöV,TöV
+2114,126,Bulgan,불간,17348,BUL,BUL
+2115,126,Sühbaatar,수흐바타르,15805,SüH,SüH
+2116,126,Dundgovi,둔드고비,15430,DUN,DUN
+2117,126,Ömnögovi,오므노고비,15093,ÖMN,ÖMN
+2118,126,Hèntij,헨치,14723,HèN,HèN
+2119,126,Govisumber,고비숨버,9895,GOV,GOV
+616,130,Rangoon,양곤,4744566,RAN,RAN
+617,130,Mandalay,만달레이,1943156,MAN,MAN
+618,130,Mon,몬,797098,MON,MON
+619,130,Bago,바고,784993,BAG,BAG
+620,130,Ayeyarwady,아예야르와디,872149,AYE,AYE
+621,130,Sagaing,사가잉,522508,SAG,SAG
+622,130,Rakhine,라킨,237652,RAK,RAK
+623,130,Tanintharyi,타닌타리,310081,TAN,TAN
+624,130,Shan,섄,360579,SHA,SHA
+625,130,Magway,마그와이,708833,MAG,MAG
+626,130,Kachin,카칭,138814,KAC,KAC
+627,130,Kayah,카야,17293,KAY,KAY
+628,130,Chin,친,5404,CHI,CHI
+3342,130,Naypyidaw Union Territory,네피도유니언테리토리,925000,NAY,NAY
+2167,132,Kathmandu,카트만두,835229,KAT,KAT
+2168,132,Kaski,카스키,232623,KAS,KAS
+2169,132,Lalitpur,라리트푸르,183310,LAL,LAL
+2170,132,Morang,모랑,182324,MOR,MOR
+2171,132,Parsa,파르사,133238,PAR,PAR
+2172,132,Sunsari,순사리,181614,SUN,SUN
+2173,132,Chitwan,치트완,150819,CHI,CHI
+2174,132,Dhanusa,다누사,93767,DHA,DHA
+2175,132,Kailali,카이라리,137052,KAI,KAI
+2176,132,Rupandehi,루판데히,155100,RUP,RUP
+2177,132,Kanchanpur,칸찬푸르,88381,KAN,KAN
+2178,132,Makwanpur,마크완푸르,84775,MAK,MAK
+2179,132,Bhaktapur,박타푸르,131788,BHA,BHA
+2180,132,Udayapur,우다야푸르,63334,UDA,UDA
+2181,132,Banke,방케,61474,BAN,BAN
+2182,132,Jhapa,자파,107357,JHA,JHA
+2183,132,Bardiya,바르디야,53107,BAR,BAR
+2184,132,Dang Deokhuri,당덕후리,88482,DAN,DAN
+2185,132,Bara,바라,39364,BAR,BAR
+2186,132,Sindhuli,신둘리,36437,SIN,SIN
+2187,132,Surkhet,수르케트,34983,SUR,SUR
+2188,132,Saptari,삽타리,33061,SAP,SAP
+2189,132,Nepal,네팔,32137,NEP,NEP
+2190,132,Tanahu,타나후,31824,TAN,TAN
+2191,132,Siraha,시라하,56152,SIR,SIR
+2192,132,Syangja,샹자,52908,SYA,SYA
+2193,132,Gorkha,고르카,27843,GOR,GOR
+2194,132,Kavrepalanchok,카브레팔란촉,54925,KAV,KAV
+2195,132,Rautahat,라우타하트,27325,RAU,RAU
+2196,132,Doti,도티,27086,DOT,DOT
+2197,132,Nawalparasi,나왈파라시,24012,NAW,NAW
+2198,132,Mahottari,마호타리,23573,MAH,MAH
+2199,132,Baglung,바그룽,23296,BAG,BAG
+2200,132,Palpa,팔파,23188,PAL,PAL
+2201,132,Sankhuwasabha,상쿠와사바,22903,SAN,SAN
+2202,132,Dolakha,돌라카,22849,DOL,DOL
+2203,132,Dhankuta,단쿠타,22084,DHA,DHA
+2204,132,Nuwakot,누와콧,22061,NUW,NUW
+2205,132,Dailekh,다이레크,20908,DAI,DAI
+2206,132,Sarlahi,살라히,20284,SAR,SAR
+2207,132,Dadeldhura,다델두라,19014,DAD,DAD
+2208,132,Darchula,다르출라,18317,DAR,DAR
+2209,132,Jumla,주므라,9073,JUM,JUM
+2288,139,Pyongyang,평양,3051223,PYO,PYO
+2289,139,Hamgyongnamdo,함경남도,1545407,HAM,HAM
+2290,139,Pyongannamdo,평안남도,915326,PYO,PYO
+2291,139,Hwanghaebukto,황해북도,784755,HWA,HWA
+2292,139,Kangwon,강원,1519023,KAN,KAN
+2293,139,Hamgyongbukto,함경북도,920216,HAM,HAM
+2294,139,Pyonganbukto,평안북도,647301,PYO,PYO
+2295,139,Hwanghaenamdo,황해남도,489412,HWA,HWA
+2296,139,Chagangdo,자강도,340263,CHA,CHA
+2297,139,Yanggang,양강,168376,YAN,YAN
+2298,139,Rason,라선,111426,RAS,RAS
+2319,142,Muscat,머스캣,610275,MUS,MUS
+2320,142,Zufar,주파르,178447,ZUF,ZUF
+2321,142,al-Batinah,알바티나,534871,AL-,AL-
+2322,142,az-Zahirah,아즈자히라,150924,AZ-,AZ-
+2323,142,ad-Dah_iliyah,아드다리야,166727,AD-,AD-
+2324,142,as-Sarqiyah,아스사르키야,2701648,AS-,AS-
+2325,142,Musandam,무산담,17081,MUS,MUS
+2326,143,Sindh,신드,47886051,SIN,SIN
+2327,143,Khyber Pakhtunkhwa,북서국경,35525047,KHY,NOR
+2328,143,Islamabad Capital Territory,연방수도권,2006572,ISL,FED
+2329,143,Balochistan,발루치스탄,12344408,BAL,BAL
+2330,143,Azad Jammu & Kashmir,아자드카슈미르,4045366,AZA,AZA
+2331,143,Gilgit-Baltistan,북부지역,1249000,GIL,NOR
+2332,143,Punjab (Pakistan),연방에서관리하는부족지역,110012442,PUN,FED
+2334,144,Gazzah,가자,506248,GAZ,GAZ
+2335,144,H_an Yunis,한유니스,275439,H_A,H_A
+2336,144,Samal Gazzah,사말가자,273920,SAM,SAM
+2337,144,Hebron,헤브론,477529,HEB,HEB
+2338,144,Nablus,나블루스,313823,NAB,NAB
+2339,144,Rafah,라파,169582,RAF,RAF
+2340,144,Dayr-al-Balah,다일알바라,207317,DAY,DAY
+2341,144,Tulkarm,툴캄,156890,TUL,TUL
+2342,144,Qalqilyah,칼킬야,81879,QAL,QAL
+2343,144,Ram Allah wal-Birah,램알라월비라,274464,RAM,RAM
+2344,144,Janin,자닌,231622,JAN,JAN
+2345,144,Bayt Lahm,바이트람,147481,BAY,BAY
+2346,144,Ariha,아리하,34818,ARI,ARI
+2347,144,Tubas,튜바,41891,TUB,TUB
+2348,144,Salfit,살피트,55807,SAL,SAL
+2457,152,Doha,도하,344939,DOH,DOH
+2458,152,ar-Rayyan,아르라이얀,286506,AR-,AR-
+2459,152,Umm Salal,움살랄,33935,UMM,UMM
+2460,152,al-Wakrah,알와크라,31582,AL-,AL-
+2461,152,Khor,코르,33845,KHO,KHO
+2462,152,Musayid,무사이드,10106,MUS,MUS
+2463,152,al-Jumayliyah,알주마일리야,12789,AL-,AL-
+2464,152,Jariyan al-Batnah,자리얀알바트나,5034,JAR,JAR
+2465,152,al-Guwayriyah,알구와리야,2332,AL-,AL-
+2642,163,Riyadh,리야드,8216284,RIY,RIY
+2643,163,Makkah,마카,8557766,MAK,MAK
+2644,163,al-Madinah,알마디나,1423935,AL-,AL-
+2645,163,Tabuk,타북,910030,TAB,TAB
+2646,163,al-Qasim,알카심,1423935,AL-,AL-
+2647,163,Asir,아시르,2211875,ASI,ASI
+2648,163,Hail,헤일,699774,HAI,HAI
+2649,163,Najran,나즈란,582243,NAJ,NAJ
+2650,163,al-Hudud-as-Samaliyah,알후두드아스사마리야,365231,AL-,AL-
+2651,163,al-Jawf,알자프,508475,AL-,AL-
+2652,163,Jizan,지잔,1567547,JIZ,JIZ
+2653,163,al-Bahah,알바하,476172,AL-,AL-
+3400,163,Eastern Province,르키야 지방,4900325,EAS,르키야 지방
+2670,169,Singapore,싱가포르,3547809,SIN,SIN
+2722,177,Seoul,서울,10251297,SEO,SEO
+2723,177,Busan,부산,3548640,BUS,BUS
+2724,177,Incheon,인천,2808286,INC,INC
+2725,177,Daegu,대구,2508563,DAE,DAE
+2726,177,Daejeon,대전,1518651,DAE,DAE
+2727,177,Gwangju,광주,1466516,GWA,GWA
+2728,177,Gyeonggi,경기도,10415399,GYE,GYE
+2729,177,Ulsan,울산,1136948,ULS,ULS
+2730,177,Jeollabuk,전라북도,1890669,JEO,JEO
+2731,177,Chungcheongbuk,충청북도,1462621,CHU,CHU
+2732,177,Gyeongsangnam,경상남도,2970929,GYE,GYE
+2733,177,Chungcheongnam,충청남도,1840410,CHU,CHU
+2734,177,Jeollanam,전라남도,1994287,JEO,JEO
+2735,177,Jeju,제주도,423853,JEJ,JEJ
+2736,177,Gyeongsangbuk,경상북도,2775890,GYE,GYE
+2737,177,Gangwon,강원도,1592000,GAN,GAN
+3396,177,Sejong,세종,122263,SEJ,SEJ
+2787,179,Colombo,콜롬보,1523157,COL,COL
+2788,179,Jaffna,자프나,458838,JAF,JAF
+2789,179,Gampaha,감파하,601108,GAM,GAM
+2790,179,Kandy,캔디,168030,KAN,KAN
+2791,179,Trincomalee,트링코말리,108420,TRI,TRI
+2792,179,Amparai,암파라이,118519,AMP,AMP
+2793,179,Galle,갈르,113251,GAL,GAL
+2794,179,Batticaloa,바티카로아,146451,BAT,BAT
+2795,179,Matale,마타레,105174,MAT,MAT
+2796,179,Anuradhapura,아누라다푸라,60943,ANU,ANU
+2797,179,Vavuniya,바부니야,60176,VAV,VAV
+2798,179,Ratnapura,라타나푸라,60043,RAT,RAT
+2799,179,Puttalama,푸타라마,70373,PUT,PUT
+2800,179,Kalatura,카라투라,158850,KAL,KAL
+2801,179,Mannarama,만나라마,43808,MAN,MAN
+2802,179,Matara,마타라,65404,MAT,MAT
+2803,179,Badulla,바둘라,54052,BAD,BAD
+2804,179,Kurunegala,쿠루네갈라,35448,KUR,KUR
+2805,179,Nuwara Eliya,누와라엘리야,29320,NUW,NUW
+2806,179,Kegalla,케갈라,17769,KEG,KEG
+2807,179,Kilinochchi,킬노츠치,13006,KIL,KIL
+2808,179,Hambantota,함반토타,22093,HAM,HAM
+2809,179,Monaragala,모나라갈라,18236,MON,MON
+2897,187,Aleppo,알레포,2397356,ALE,ALE
+2898,187,Damascus,다마스쿠스,2206228,DAM,DAM
+2899,187,Hims,힘스,847900,HIM,HIM
+2900,187,al-Ladiqiyah,알라디키야,483915,AL-,AL-
+2901,187,Hamah,하마,505773,HAM,HAM
+2902,187,ar-Raqqah,아르라카,386394,AR-,AR-
+2903,187,al-Hasakah,알하사카,377924,AL-,AL-
+2904,187,Dayr-az-Zawr,다일아즈자와,303432,DAY,DAY
+2905,187,Dara,다라,166656,DAR,DAR
+2906,187,Idlib,이드립,309821,IDL,IDL
+2907,187,Tartus,타르투스,167190,TAR,TAR
+2908,187,as-Suwayda,아스수웨이다,100213,AS-,AS-
+2909,187,al-Qunaytirah,알쿠나이티라,36143,AL-,AL-
+2938,189,Dushanbe,두샨베,543107,DUS,DUS
+2939,189,Sughd,수그드,545608,SUG,SUG
+2940,189,Khatlon,카틀론,424235,KHA,KHA
+2941,189,Karotegin,카로테긴,206241,KAR,KAR
+2942,189,Gorno-Badakhshan,고르노바다크샨,42658,GOR,GOR
+2943,189,Tajikistan,타지키스탄,7696,TAJ,TAJ
+2965,191,Bangkok Metropolitan Area,방콕수도권,5104476,BAN,BAN
+2966,191,Samut Prakan,사뭇프라칸,650238,SAM,SAM
+2967,191,Nonthaburi,논타부리,692637,NON,NON
+2968,191,Udon Thani,우돈타니,387783,UDO,UDO
+2969,191,Chon Buri,촌부리,667185,CHO,CHO
+2970,191,Nakhon Ratchasima,나콘랏차시마,482533,NAK,NAK
+2971,191,Chiang Mai,치앙마이,392207,CHI,CHI
+2972,191,Songkhla,송클라,381342,SON,SON
+2973,191,Lampang,람빵,174598,LAM,LAM
+2974,191,Khon Kaen,콘캔,273327,KHO,KHO
+2975,191,Surat Thani,수랏타니,269205,SUR,SUR
+2976,191,Pathum Thani,빠툼타니,330544,PAT,PAT
+2977,191,Ubon Ratchathani,우본라차타니,233522,UBO,UBO
+2978,191,Nakhon Si Thammarat,나콘시타마랏,211617,NAK,NAK
+2979,191,Rayong,라용,202903,RAY,RAY
+2980,191,Nakhon Pathom,나콘파톰,198800,NAK,NAK
+2981,191,Phitsanulok,핏사눌록,151487,PHI,PHI
+2982,191,Chanthaburi,찬타부리,164113,CHA,CHA
+2983,191,Nakhon Sawan,나콘사완,213292,NAK,NAK
+2984,191,Yala,얄라,123162,YAL,YAL
+2985,191,Ratchaburi,라차부리,254242,RAT,RAT
+2986,191,Phuket,푸켓,123907,PHU,PHU
+2987,191,Saraburi,사라부리,227381,SAR,SAR
+2988,191,Phra Nakhon Si Ayutthaya,프라나콘시아유타야,224101,PHR,PHR
+2989,191,Chiang Rai,치앙라이,172077,CHI,CHI
+2990,191,Sakon Nakhon,사콘나콘,93062,SAK,SAK
+2991,191,Samut Sakhon,사무트사콘,178221,SAM,SAM
+2992,191,Trang,트랑,97455,TRA,TRA
+2993,191,Kanchanaburi,칸차나부리,172607,KAN,KAN
+2994,191,Nong Khai,농카이,144670,NON,NON
+2995,191,Kamphaeng Phet,캄팽펫,80676,KAM,KAM
+2996,191,Chaiyaphum,차이야품,136414,CHA,CHA
+2997,191,Uttaradit,우타라딧,79969,UTT,UTT
+2998,191,Lop Buri,롭부리,82957,LOP,LOP
+2999,191,Chumphon,춤폰,71977,CHU,CHU
+3000,191,Kalasin,칼라신,156924,KAL,KAL
+3001,191,Suphan Buri,수판부리,115100,SUP,SUP
+3002,191,Maha Sarakham,마하사라캄,82666,MAH,MAH
+3003,191,Phetchabun,펫차분,152560,PHE,PHE
+3004,191,Prachuap Khiri Khan,프추압키리칸,185159,PRA,PRA
+3005,191,Chachoengsao,차층사오,118085,CHA,CHA
+3006,191,Phetchaburi,펫차부리,177388,PHE,PHE
+3007,191,Pattani,파타니,105936,PAT,PAT
+3008,191,Narathiwat,나라티왓,150962,NAR,NAR
+3009,191,Surin,수린,60078,SUR,SUR
+3010,191,Si Sa Ket,시사케트,104897,SI ,SI 
+3011,191,Tak,탁,104412,TAK,TAK
+3012,191,Phatthalung,파탈룽,43522,PHA,PHA
+3013,191,Lamphun,람푼,67446,LAM,LAM
+3014,191,Mukdahan,묵다한,40480,MUK,MUK
+3015,191,Sukhothai,수코타이,97193,SUK,SUK
+3016,191,Roi Et,로이엣,114518,ROI,ROI
+3017,191,Phrae,프레,79446,PHR,PHR
+3018,191,Nong Bua Lam Phu,농부아람푸,110761,NON,NON
+3019,191,Phichit,피칫,88799,PHI,PHI
+3020,191,Loei,로에이,67099,LOE,LOE
+3021,191,Samut Songkhran,사뭇송크란,35065,SAM,SAM
+3022,191,Amnat Charoen,암나트차론,34769,AMN,AMN
+3023,191,Nakhon Phanom,나콘파놈,62008,NAK,NAK
+3024,191,Satun,사툰,34544,SAT,SAT
+3025,191,Prachin Buri,프라친부리,52812,PRA,PRA
+3026,191,Buri Ram,부리람,129275,BUR,BUR
+3027,191,Krabi,끄라비,44482,KRA,KRA
+3028,191,Sa Kaeo,사카에오,65032,SA ,SA 
+3029,191,Nan,난,37914,NAN,NAN
+3030,191,Ranong,라농,24561,RAN,RAN
+3031,191,Phayao,파야오,73366,PHA,PHA
+3032,191,Uthai Thani,우타이타니,38834,UTH,UTH
+3033,191,Yasothon,야소톤,21643,YAS,YAS
+3034,191,Trat,트랏,35210,TRA,TRA
+3035,191,Nakhon Nayok,나콘나욕,21309,NAK,NAK
+3036,191,Sing Buri,싱부리,44906,SIN,SIN
+3037,191,Ang Thong,앙통,59014,ANG,ANG
+3038,191,Chai Nat,차이낫,15469,CHA,CHA
+3039,191,Phangnga,팡느가,9676,PHA,PHA
+3040,191,Mae Hong Son,매홍손,9109,MAE,MAE
+1125,194,National Capital Region,수도권,10444527,NAT,NAT
+1126,194,Southern Mindanao,남부민다나오,4967391,SOU,SOU
+1127,194,Central Visayas,센트럴비사야,4296645,CEN,CEN
+1128,194,Southern Tagalog,남부타갈로그,10655127,SOU,SOU
+1129,194,Western Mindanao,서부민다나오,1912751,WES,WES
+1130,194,Western Visayas,서부비사야,4296293,WES,WES
+1131,194,Northern Mindanao,북부민다나오,2119310,NOR,NOR
+1132,194,Central Luzon,센트럴루손,8033369,CEN,CEN
+1133,194,Cordillera,코르딜레라,821962,COR,COR
+1134,194,Central Mindanao,센트럴민다나오,1924235,CEN,CEN
+1135,194,Caraga,카라가,1393453,CAR,CAR
+1136,194,Eastern Visayas,동부비사야,1536631,EAS,EAS
+1137,194,Bicol,비콜,2635068,BIC,BIC
+1138,194,Ilocos,일로코스,2475068,ILO,ILO
+1139,194,Cagayan Valley,카가얀밸리,1517218,CAG,CAG
+1140,194,Muslim Mindanao,무슬림민다나오,1017063,MUS,MUS
+3168,200,Ashgabat,아시가바트,797886,ASG,ASG
+3169,200,Lebap,레바프,373852,LEB,LEB
+3170,200,Dasoguz,다소구즈,322767,DAS,DAS
+3171,200,Mari,마리,236382,MAR,MAR
+3172,200,Balkan,발칸,292559,BAL,BAL
+3173,200,Ahal,아할,195525,AHA,AHA
+3174,200,Turkmenistan,투르크메니스탄,8129,TUR,TUR
+1044,205,Dubai,두바이,2106177,DU,DU
+1045,205,Abu Dhabi,아부다비,2784490,AB,AB
+1046,205,Sharjah,샤르자,1405843,SH,SH
+1047,205,Ajman,아지만,361160,AJ,AJ
+1048,205,Ras al-Khaimah,라스알카이마,263217,RA,RA
+1049,205,Fujairah,푸자이라,152000,FU,FU
+1050,205,Umm al-Quwain,움알쿠와인,44411,UM,UM
+3221,208,Tashkent,타슈켄트,2909857,TAS,TAS
+3222,208,Namangan,나망간,806288,NAM,NAM
+3223,208,Samarqand,사마르칸트,670903,SAM,SAM
+3224,208,Andijon,안디존,670765,AND,AND
+3225,208,Bukhara,부호로,477640,BUH,BUH
+3226,208,Korakalpogiston,코라칼포기스톤,716490,KOR,KOR
+3227,208,Kaskadarya,카스카다르야,596244,KAS,KAS
+3228,208,Fargona,파고나,709071,FAR,FAR
+3229,208,Cizah,시자,289556,CIZ,CIZ
+3230,208,Horazm,호라즘,352236,HOR,HOR
+3231,208,Surhondar,수르혼다,384879,SUR,SUR
+3232,208,Navoi,나보이,262700,NAV,NAV
+3233,208,Sirdare,시르다레,156530,SIR,SIR
+3234,208,Uzbekistan,우즈베키스탄,27836,UZB,UZB
+3261,211,Dong Nam Bo,동남보,4212600,DON,DON
+3262,211,Dong Bang Song Hong,동방송홍,2540383,DON,DON
+3263,211,Duyen Hai Mien Trung,두옌하이미엔중,1559304,DUY,DUY
+3264,211,Khu Bon Cu,쿠본쿠,635775,KHU,KHU
+3265,211,Dong Bang Song Cuu Long,동방송구롱,1517952,DON,DON
+3266,211,Mien Nui Va Trung Du,미엔누이바중주,1154559,MIE,MIE
+3267,211,Thai Nguyen,타이응우옌,439986,THA,THA
+3276,214,Amanah al-Asmah,아마나알아스마,1937050,AMA,AMA
+3277,214,al-Hudaydah,알후다이다,789145,AL-,AL-
+3278,214,Taizz,타이즈,623602,TAI,TAI
+3279,214,Aden,아덴,550602,ADE,ADE
+3280,214,Hadramaut,하드라마우트,315879,HAD,HAD
+3281,214,Ibb,입,305884,IBB,IBB
+3282,214,Ðamar,다마르,158892,ÐAM,ÐAM
+3283,214,Sana,사나,134801,SAN,SAN
+3284,214,Abyan,아브얀,65202,ABY,ABY
+3285,214,al-Bayda,알베이다,84453,AL-,AL-
+3286,214,Hajjah,하자,43549,HAJ,HAJ
+3287,214,Lahij,라히즈,23375,LAH,LAH
+3288,214,Sabwah,사브와,21568,SAB,SAB
+3289,214,Marib,마립,13377,MAR,MAR
+3290,214,al-Mahwit,알마윗,8028,AL-,AL-
+3291,214,al-Mahrah,알마라,2676,AL-,AL-
+763,237,Hong Kong,홍콩,7390605,HON,HON
+776,238,Aomen,마카오,478947,AOM,AOM
+33,2,Tirana,티라나,390800,TIR,TIR
+34,2,Durrës,두러스,136172,DUR,DUR
+35,2,Elbasan,엘바산,116349,ELB,ELB
+36,2,Vlorë,블로러,103640,VLO,VLO
+37,2,Shkodër,스코더,89102,SHK,SHK
+38,2,Fier,피어,89055,FIE,FIE
+39,2,Korçë,코르처,61994,KOR,KOR
+40,2,Berat,베라트,63162,BER,BER
+41,2,Lushnjë,루슈녀,47043,LUS,LUS
+42,2,Kavajë,카바여,29354,KAV,KAV
+43,2,Pogradec,포그라덱,25758,POG,POG
+44,2,Kurbin,커빈,24825,KUR,KUR
+45,2,Gjirokastër,지로카스터르,27088,GJI,GJI
+46,2,Krujë,크루여,42183,KRU,KRU
+47,2,Lezhë,레저,21393,LEZ,LEZ
+48,2,Kuçovë,쿠초버,18166,KUç,KUç
+49,2,Kukës,쿠커스,17972,KUK,KUK
+50,2,Mat,맷,16707,MAT,MAT
+51,2,Dibrë,디브러,15261,DIB,DIB
+52,2,Sarandë,사란더,16496,SAR,SAR
+53,2,Skrapar,스크라파르,14046,SKR,SKR
+54,2,Librazhd,리브라즈드,16706,LIB,LIB
+55,2,Tepelenë,테펠레너,16906,TEP,TEP
+56,2,Gramsh,그람시,11556,GRA,GRA
+57,2,Bulqizë,불치저,11212,BUL,BUL
+58,2,Përmet,퍼르메트,13172,PëR,PëR
+59,2,Mallakastër,말라카스터르,10361,MAL,MAL
+60,2,Mirditë,미르디터,13825,MIR,MIR
+61,2,Tropojë,트로포여,7967,TRO,TRO
+62,2,Kolonjë,콜로녀,10545,KOL,KOL
+63,2,Peqin,페친,7513,PEQ,PEQ
+64,2,Devoll,데볼,7114,DEV,DEV
+65,2,Pukë,푸커,8933,PUK,PUK
+66,2,Malsi e Madhe,말시에마데,4078,MAL,MAL
+67,2,Delvinë,델비너,3916,DEL,DEL
+68,2,Has,하스,3215,HAS,HAS
+175,5,Andorra la Vella,안도라라베야,20430,AND,AND
+176,5,Escaldes-Engordany,에스칼데스엔골다니,15853,ESC,ESC
+177,5,Encamp,엔캄,11223,ENC,ENC
+178,5,Sant Julià de Lòria,상줄리아데로리아,8022,SAN,SAN
+179,5,La Massana,라마스나,7211,LA ,LA 
+180,5,Canillo,카닐로,3292,CAN,CAN
+181,5,Ordino,오르디노,2553,ORD,ORD
+229,10,Yerevan,예반,1093485,YER,YER
+230,10,Shirak,쉬락,223738,SHI,SHI
+231,10,Lori,로리,227786,LOR,LOR
+232,10,Armavir,아르마빌,233384,ARM,ARM
+233,10,Kotayk,코타익,217342,KOT,KOT
+234,10,Syunik,슈닉,103766,SYU,SYU
+235,10,Ararat,아라라트,238600,ARA,ARA
+236,10,Gegharkunik,게그하르쿠닉,191958,GEG,GEG
+237,10,Aragatsotn,아라가초튼,83453,ARA,ARA
+238,10,Tavush,타부시,101318,TAV,TAV
+239,10,Vayots Dzor,바요츠조르,39530,VAY,VAY
+249,13,Wien,빈,1569316,WIE,WIE
+250,13,Steiermark,슈타이어마르크,495881,STE,STE
+251,13,Oberösterreich,오베뢰스테라이히,735440,OBE,OBE
+252,13,Salzburg,잘츠부르크,358116,SAL,SAL
+253,13,Tirol,티롤,321014,TIR,TIR
+254,13,Kärnten,케른텐,342546,KäR,KäR
+255,13,Niederösterreich,니데뢰스테라이히,715368,NIE,NIE
+256,13,Vorarlberg,포라를베르크,248313,VOR,VOR
+257,13,Burgenland,부르겐을란트,50053,BUR,BUR
+258,14,Baki,바키,1790910,BAK,BAK
+259,14,Gnc,근치,303268,GNC,GNC
+260,14,Sumqayit,숨가이트,292793,SUM,SUM
+261,14,Mingcevir,민그제비르,95453,MIN,MIN
+262,14,li Bayramli,리바이람리,72467,LI ,LI 
+263,14,Naxçivan,나흐치반,64754,NAX,NAX
+264,14,Ski,스키,63849,SKI,SKI
+265,14,Yevlax,예블락스,60440,YEV,YEV
+266,14,Xankndi,한큰디,54700,XAN,XAN
+267,14,Lnkran,른크란,79694,LNK,LNK
+268,14,Abseron,압세론,123383,ABS,ABS
+269,14,Agdam,아그담,39451,AGD,AGD
+270,14,Brd,브르드,37372,BRD,BRD
+271,14,Xaçmaz,사츠마즈,53264,XAç,XAç
+272,14,Salyan,살얀,40766,SAL,SAL
+273,14,Clilabad,크리라바드,49599,CLI,CLI
+274,14,Smkir,스므키르,56079,SMK,SMK
+275,14,Göyçay,귀차이,35348,GöY,GöY
+276,14,Agcabdi,아그카브디,34989,AGC,AGC
+277,14,Imisli,이미슬리,35688,IMI,IMI
+278,14,Samaxi,사마시,31778,SAM,SAM
+279,14,Sabirabad,사비라바드,28075,SAB,SAB
+280,14,Füzuli,퓌주리,29295,FüZ,FüZ
+281,14,Agdas,아그다스,27419,AGD,AGD
+282,14,Haciqabul,하시카불,27512,HAC,HAC
+283,14,Quba,쿠바,27412,QUB,QUB
+284,14,Siyón,시욘,23598,SIY,SIY
+285,14,Dvçi,드브치,21565,DVç,DVç
+286,14,Qazax,카자스,18903,QAZ,QAZ
+287,14,Susa,수사,18662,SUS,SUS
+288,14,Neftçala,네프트찰라,33940,NEF,NEF
+289,14,Zaqatala,자카탈라,27380,ZAQ,ZAQ
+290,14,Trtr,틀틀,28352,TRT,TRT
+291,14,Bilsuvar,빌수바르,18182,BIL,BIL
+292,14,Kürdmir,쿠르드미르,18001,KüR,KüR
+293,14,Xanlar,잔라,21663,XAN,XAN
+294,14,Saatli,사틀리,17242,SAA,SAA
+295,14,Agsu,아그수,17209,AGS,AGS
+296,14,Qusar,쿠사르,17782,QUS,QUS
+297,14,Ucar,우카르,15741,UCA,UCA
+298,14,Astara,아스타라,19757,AST,AST
+299,14,Beylqan,베일칸,15864,BEY,BEY
+300,14,Ismayilli,이스마일리,14844,ISM,ISM
+301,14,Tovuz,토부즈,25445,TOV,TOV
+302,14,Agstafa,아그스타파,15177,AGS,AGS
+303,14,Qax,칵스,11992,QAX,QAX
+304,14,Qbl,그블,11867,QBL,QBL
+305,14,Laçin,라친,11344,LAç,LAç
+306,14,Culfa,쿨파,10820,CUL,CUL
+307,14,Zrdab,즈르답,10612,ZRD,ZRD
+308,14,Ordubad,오두바드,9781,ORD,ORD
+309,14,Masalli,마살리,15508,MAS,MAS
+310,14,Dasksn,다스큰,11432,DAS,DAS
+311,14,Balakn,발라큰,10475,BAL,BAL
+312,14,Gdby,그드비,8657,GDB,GDB
+313,14,Klbcr,클브클,8470,KLB,KLB
+314,14,Cbrayil,시브라일,8396,CBR,CBR
+315,14,Zngilan,즌기란,13836,ZNG,ZNG
+316,14,Goranboy,고란보이,18409,GOR,GOR
+317,14,Lerik,레릭,7094,LER,LER
+318,14,Naftalan,나프탈란,7045,NAF,NAF
+319,14,Qubadli,쿠바들리,6890,QUB,QUB
+320,14,Oguz,오구즈,6808,OGU,OGU
+321,14,Srur,스룰,6546,SRU,SRU
+322,14,Xocali,소칼리,7449,XOC,XOC
+323,14,Samux,사무스,12445,SAM,SAM
+324,14,Xocavnd,소카븐드,8813,XOC,XOC
+325,14,Azerbaijan,아제르바이잔,4399,AZE,AZE
+326,14,Yardimli,야디므리,4004,YAR,YAR
+327,14,Qobustan,코부스탄,3754,QOB,QOB
+328,14,Babk,바븍,3312,BAB,BAB
+329,14,Xizi,시지,7372,XIZ,XIZ
+330,14,Sahbuz,사부즈,2674,SAH,SAH
+331,14,Sdrk,스들크,1853,SDR,SDR
+421,19,Minsk District,민스크지구,1,MID,MID
+422,19,Gomel,고멜,992178,GOM,GOM
+423,19,Mogilev,모길레브,776490,MOG,MOG
+424,19,Vitebsk,비쳅스크,841345,VIT,VIT
+425,19,Grodno,그로드노,647438,GRO,GRO
+426,19,Brest,브레스트,875309,BRE,BRE
+427,19,Minsk,민스크,1411500,MIN,MIN
+428,20,Brussels,브뤼셀,1019022,BRU,BRU
+429,20,Antwerp,앤트워프,1678619,ANT,ANT
+430,20,East Flanders,이스트플란다스,1376518,EAS,EAS
+431,20,Hainaut,하이나우트,1282468,HAI,HAI
+432,20,Liège,리에주,1028922,LIè,LIè
+433,20,West Flanders,웨스트플란다스,1135800,WES,WES
+434,20,Namur,나무르,455484,NAM,NAM
+435,20,Flemish Brabant,플랑드르 브라반트,1037636,FLE,FLE
+436,20,Limburg (Belgium),림뷔르흐(벨기에),1901763,LIM,LIM
+437,20,Brabant Wallon,브라반트월론,363544,BRA,BRA
+438,20,Luxemburg,룩셈부르크,256029,LUX,LUX
+485,26,Federacija Bosna i Hercegovina,보스니아 헤르체고비나 연방,2233860,FED,FED
+486,26,Republika Srpska,스릅스카공화국,772074,REP,REP
+543,31,Sofija grad,소피아그라드,1059787,SOF,SOF
+544,31,Plovdiv,플로브디프,492760,PLO,PLO
+545,31,Varna,바르나,364974,VAR,VAR
+546,31,Burgas,부르가스,292382,BUR,BUR
+547,31,Ruse,루즈,170848,RUS,RUS
+548,31,Stara Zagora,스타라자고라,238097,STA,STA
+549,31,Pleven,플레벤,208678,PLE,PLE
+550,31,Sliven,실벤,131128,SLI,SLI
+551,31,Dobric,도브릭,133931,DOB,DOB
+552,31,Sumen,수멘,116922,SUM,SUM
+553,31,Pernik,페르닉,114282,PER,PER
+554,31,Haskovo,하스코보,181562,HAS,HAS
+555,31,Pazardzik,파자르지크,175206,PAZ,PAZ
+556,31,Jambol,잠볼,99976,JAM,JAM
+557,31,Blagoevgrad,블라고에브그라드,188588,BLA,BLA
+558,31,Veliko Tarnovo,벨리코타르노보,185823,VEL,VEL
+559,31,Gabrovo,가브로보,104763,GAB,GAB
+560,31,Vidin,비딘,72662,VID,VID
+561,31,Vraca,브라카,103464,VRA,VRA
+562,31,Kjustendil,크주스텐딜,106134,KJU,KJU
+563,31,Kardzali,카르잘리,61208,KAR,KAR
+564,31,Targoviste,타르고비스테,75088,TAR,TAR
+565,31,Lovec,로벡,104626,LOV,LOV
+566,31,Silistra,실리스트라,57842,SIL,SIL
+567,31,Smoljan,스몰잔,72488,SMO,SMO
+568,31,Razgrad,라즈그라드,51748,RAZ,RAZ
+569,31,Sofijska oblast,소피즈스카오블라스트,159998,SOF,SOF
+3341,31,Montana (Bulgaria),몬타나(불가리아),145601,MON,MON
+843,48,Grad Zagreb,그라드자그렙,772004,GRA,GRA
+844,48,Split-Dalmacija,스플릿달마시자,377628,SPL,SPL
+845,48,Primorje-Gorski Kotar,프리모레고르스크키코타르,237955,PRI,PRI
+846,48,Osijek-Baranja,오시제크바란야,251771,OSI,OSI
+847,48,Zadar,자다르,121793,ZAD,ZAD
+848,48,Slavonski Brod-Posavina,슬라본스키브로드파사비나,128774,SLA,SLA
+849,48,Istra,이스트라,129920,IST,IST
+850,48,Karlovac,카를로박,73586,KAR,KAR
+851,48,Varazdin,바라즈딘,90359,VAR,VAR
+852,48,Sibenik-Knin,시베닉크닌,75832,SIB,SIB
+853,48,Sisak-Moslavina,시삭모슬라비나,100955,SIS,SIS
+854,48,Zagreb,자그레브,162130,ZAG,ZAG
+855,48,Vukovar-Srijem,부코바르스리엠,182796,VUK,VUK
+856,48,Dubrovnik-Neretva,두브로브니크네레트바,80933,DUB,DUB
+857,48,Bjelovar-Bilogora,벨로바르빌로고라,65976,BJE,BJE
+858,48,Koprivnica-Krizevci,코브리비니카크리제브치,74972,KOP,KOP
+859,48,Pozega-Slavonija,보제가슬라보니야,45900,POZ,POZ
+860,48,Medimurje,메디무르예,78377,MED,MED
+861,48,Virovitica-Podravina,비로비티카포드라비나,49020,VIR,VIR
+862,48,Lika-Senj,리카센,23173,LIK,LIK
+863,48,Krapina-Zagorje,크라피나자고르예,33505,KRA,KRA
+880,50,Republic of Cyprus,키프로스공화국,660294,REP,REP
+881,50,Northern Cyprus,북부키프로스,162912,NOR,NOR
+884,51,Prague,프라하,1154508,PRA,PRA
+885,51,Jihomoravský kraj,남모라바,807119,JHM,JHM
+886,51,Moravskoslezský kraj,모라바슬레스코크라이,1091581,MOR,MOR
+887,51,Plzenský kraj,플젠스키크라이,370681,PLZ,PLZ
+888,51,Olomoucký kraj,올로모우츠키크라이,429334,OLO,OLO
+889,51,Liberecký kraj,리베레츠,334063,LIB,LIB
+890,51,Jihoceský kraj,남보헤미아,420439,JIH,JIH
+891,51,Královéhradecký kraj,흐라데츠크랄로베,395156,KRA,KRA
+892,51,Ústecký kraj,우스티,667751,UST,UST
+893,51,Pardubický kraj,파르두비체크라이,312418,PAR,PAR
+894,51,Zlínský kraj,즐린,440937,ZLN,ZLN
+895,51,Stredoceský kraj,중앙보헤미아,656780,STR,STR
+896,51,Karlovarský kraj,카를로비바리,244128,KAR,KAR
+897,51,Kraj Vysocina,비소치나,297283,VYS,VYS
+898,53,Frederiksberg Kommune,프레데릭스베르,1089957,FRE,FRE
+899,53,Ringkøbing,링크빙,436290,RIN,RIN
+900,53,Aarhus,오르후스,493589,ARH,ARH
+901,53,Fyn,핀,312581,FYN,FYN
+902,53,Nordjylland,노르드질란드,316240,NOR,NOR
+903,53,Ribe,리베,142471,RIB,RIB
+904,53,Vejle,베즈레,242462,VEJ,VEJ
+905,53,Roskilde,로스킬데,190022,ROS,ROS
+906,53,Storstrøm,스토르스트룀,134866,STO,STO
+907,53,Frederiksborg,프레데릭스보리,296303,FRE,FRE
+908,53,Viborg,비보르,105080,VIB,VIB
+909,53,Vestsjælland,베스트셸란드,173932,VES,VES
+910,53,Copenhagen,코펜하겐,111482,COP,COP
+911,53,Sønderjylland,쇤데리윌란드,141658,SøN,SøN
+913,53,Bornholm,보른홈,21819,BOR,BOR
+919,53,Denmark,덴마크,18722,DEN,DEN
+1051,61,England,잉글랜드,45628341,ENG,ENG
+3352,61,St. Andrew (England),세인트앤드루(영국),0,STA,STA
+3357,61,St. John (England),세인트존(영국),0,STJ,STJ
+3361,61,St. Mary (England),세인트메리(영국),0,STM,STM
+3366,61,St. Peter (England),세인트피터(영국),0,STP,STP
+3397,61,Berkshire,버크셔,896000,Berks,버크스
+1089,64,Harju,하르후,468631,HAR,HAR
+1090,64,Tartu,타르투,113269,TAR,TAR
+1091,64,Ida-Viru,이다비루,156728,IDA,IDA
+1092,64,Pärnu,패르누,59786,PäR,PäR
+1093,64,Viljandi,빌잔디,28900,VIL,VIL
+1094,64,Lääne-Viru,래네비루,38866,Lää,Lää
+1095,64,Saare,사레,15986,SAA,SAA
+1096,64,Voru,보루,16099,VOR,VOR
+1097,64,Valga,발가,19201,VAL,VAL
+1098,64,Lääne,래네,14330,Lää,Lää
+1099,64,Järva,얘르바,19259,JäR,JäR
+1100,64,Polva,폴바,9405,POL,POL
+1101,64,Jogeva,요게바,13884,JOG,JOG
+1102,64,Rapla,라플라,15152,RAP,RAP
+1103,64,Hiiu,히우,3763,HII,HII
+1878,66,Skopje,스코페,589773,SKO,SKO
+1879,66,Kumanovo,쿠바노보,144383,KUM,KUM
+1880,66,Bitola,비톨라,103884,BIT,BIT
+1881,66,Prilep,프릴렙,94020,PRI,PRI
+1882,66,Tetovo,테토보,195656,TET,TET
+1883,66,Veles,벨레스,65711,VEL,VEL
+1884,66,Ohrid,오흐리드,61445,OHR,OHR
+1885,66,Gostivar,고스티발,118797,GOS,GOS
+1886,66,Stip,스팁,52179,STI,STI
+1887,66,Strumica,스트루미카,93181,STR,STR
+1888,66,Kavadarci,카바다르치,42905,KAV,KAV
+1889,66,Struga,스투르가,67104,STR,STR
+1890,66,Kocani,코카니,44947,KOC,KOC
+1891,66,Kicevo,키체보,58674,KIC,KIC
+1892,66,Radovis,라도비스,32233,RAD,RAD
+1893,66,Kriva Palanka,크리바팔랑카,24891,KRI,KRI
+1894,66,Gevgelija,게브겔리야,35221,GEV,GEV
+1895,66,Negotino,네고티노,23966,NEG,NEG
+1896,66,Sveti Nikole,스베티니콜레,21311,SVE,SVE
+1897,66,Vinica,비니카,27777,VIN,VIN
+1898,66,Debar,데바르,24407,DEB,DEB
+1899,66,Delcevo,델체보,25529,DEL,DEL
+1900,66,Resen,레센,16539,RES,RES
+1901,66,Berovo,베로보,19313,BER,BER
+1902,66,Probistip,프로비스팁,12702,PRO,PRO
+1903,66,Valandovo,발란도보,11825,VAL,VAL
+1904,66,Kratovo,크란토보,10288,KRA,KRA
+1905,66,Krusevo,크루세보,11761,KRU,KRU
+1906,66,Demir Hisar,데미르히사르,9121,DEM,DEM
+1907,66,Brod,브로드,11610,BRO,BRO
+1116,67,Tórshavn,토르스하운,13200,TóR,TóR
+1117,67,Klaksvík,클라스비크,4664,KLA,KLA
+1118,67,Tzrshavn,트스르스하운,5697,TZR,TZR
+1119,67,Syðra Eysturoy,시드라에이스투로이,1635,SYð,SYð
+1120,67,Suðuroy,수두로이,2799,SUð,SUð
+1121,67,Streymoy,스트레이모이,2337,STR,STR
+1122,67,Vaga,바가,2106,VAG,VAG
+1141,69,Uusimaa,우시마,1373666,UUS,UUS
+1142,69,Pirkanmaa,피르칸마,462885,PIR,PIR
+1143,69,Southwest Finland,남서핀란드,450014,SOU,SOU
+1144,69,Northern Ostrobothnia,북포흐얀마,363107,NOS,NOS
+1145,69,Päijät-Häme,해이얘트해메,198495,PAH,PAH
+1146,69,North Savonia,북사보니아,249109,NSA,NSA
+1147,69,Finland Proper,남서수오미,265882,FIN,FIN
+1148,69,Satakunta,사타쿤타,232559,SAT,SAT
+1149,69,South Karelia,남카리알라,133917,SKA,SKA
+1150,69,Ostrobothnia,오스트로보트니아,171987,OST,OST
+1151,69,Kymenlaakso,키멘락소,184224,KYM,KYM
+1152,69,North Karelia,북카리알라,166564,NOR,NOR
+1153,69,Kanta-Häme,칸타해메,163654,KAN,KAN
+1154,69,Eastern Uusimaa,동우시마,74165,EAS,EAS
+1155,69,South Savonia,남사보,159943,SSA,SSA
+1156,69,Central Ostrobothnia,중앙포흐얀마,81074,CEN,CEN
+1157,69,Kainuu,카이누,83996,KAI,KAI
+1158,69,Lapland,라플란드,182950,LAP,LAP
+1159,69,Southern Ostrobothnia,남포흐얀마,192499,SOS,SOS
+669,70,Centre (France),상트르(프랑스),2538000,CEN,CEN
+1161,70,Île-de-France,일드프랑스,11694000,ÎLE,ÎLE
+1162,70,Provence-Alpes-Côte-d'Azur,프로방스알프스코트다쥐르,4998000,PRO,PRO
+1163,70,Rhône-Alpes,론알프,6210000,RHô,RHô
+1164,70,Midi-Pyrénées,미디피레,2865000,MID,MID
+1165,70,Pays-de-la-Loire,페이드라루아르,3553353,PAY,PAY
+1166,70,Alsace,알자스,1815488,ALS,ALS
+1167,70,Languedoc-Roussillon,랑그독루시옹,2565000,LAN,LAN
+1168,70,Aquitaine,아키텐,3150890,AQU,AQU
+1169,70,Nord-Pas-de-Calais,노드파스데카라이스,4018644,NOR,NOR
+1170,70,Brittany,브리트니,3139000,BRI,BRI
+1171,70,Champagne-Ardenne,샹파뉴아르덴,1334000,CHA,CHA
+1172,70,Upper Normandy,어퍼노르망디,1915000,UPP,UPP
+1173,70,Burgundy,부르고뉴,1631000,BUR,BUR
+1174,70,Picardy,피카르디,1890000,PIC,PIC
+1175,70,Limousin,리무쟁,727000,LIM,LIM
+1176,70,Auvergne,오베르뉴,1341000,AUV,AUV
+1177,70,Franche-Comté,프랑슈콩테,1159000,FRA,FRA
+1178,70,Lorraine,로레인,2343000,LOR,LOR
+1179,70,Lower Normandy,로어노르망디,1453000,LOW,LOW
+1180,70,Poitou-Charentes,푸아투샤랑트,1722000,POI,POI
+1181,70,Corsica,코르시카,302000,COR,COR
+1203,73,Tbilisi,트빌리시,1053670,TBI,TBI
+1204,73,Imereti,이메레티,314052,IME,IME
+1205,73,Ajaria,아자리아,159675,AJA,AJA
+1206,73,Kvemo Kartli,크베모카르틀리,180382,KVE,KVE
+1207,73,Abkhasia,압하지야,167100,ABK,ABK
+1208,73,Samagrelo & Zemo Svaneti,사마그렐로 제모스바네티,185123,SAM,SAM
+1209,73,Shida Kartli,시다카르틀리,112066,SHI,SHI
+1210,73,Kakheti,카케티,81786,KAK,KAK
+1211,73,Guria,구리아,40934,GUR,GUR
+1212,73,Samtskhe-Javakheti,삼츠케자바케티,67287,SAM,SAM
+1213,73,Raga-Lechkumi & Kverno Svaneti,라가레쿠미 크베르노스바네티,18025,RAG,RAG
+1214,73,Mtskheta-Mtianeti,므케타므티아네티,31630,MTS,MTS
+1215,74,Berlin,벌린,3395000,BER,BER
+1216,74,Hamburg,햄버그,1774000,HAM,HAM
+1217,74,Bavaria,바바리아,12488000,BAV,BAV
+1218,74,North Rhine-Westphalia,노르트라인베스트팔렌,18029000,NOR,NOR
+1219,74,Hesse,헤시,6075000,HES,HES
+1220,74,Baden-Württemberg,바덴뷔르템베르크,10739000,BAD,BAD
+1221,74,Bremen,브레멘,663000,BRE,BRE
+1222,74,Lower Saxony,니더작센,7997000,LOW,LOW
+1223,74,Saxony,작소니,4250000,SAX,SAX
+1224,74,Schleswig-Holstein,슐레스비히홀슈타인,2833000,SCH,SCH
+1225,74,Saxony-Anhalt,작소니안할트,2470000,SAX,SAX
+1226,74,Mecklenburg-Vorpommern,메클렌부르크보르포메른,1707000,MEC,MEC
+1227,74,Thuringia,투링기아,2335000,THU,THU
+1228,74,Rhineland-Palatinate,라인란트팔라티네이트,4053000,RHI,RHI
+1229,74,Saarland,자를란트,1050000,SAA,SAA
+1230,74,Brandenburg,브랜던버그,2559000,BRA,BRA
+1237,76,Attikí,아티키,3809489,ATT,ATT
+1238,76,Thessaloníki,테살로니키,1068962,THE,THE
+1239,76,Ahaia,아하이아,240335,AHA,AHA
+1240,76,Iraklion,이라클리온,213196,IRA,IRA
+1241,76,Larisa,라리사,208977,LAR,LAR
+1242,76,Magnisía,마그니시아,173511,MAG,MAG
+1243,76,Ioannina,이오아니나,100296,IOA,IOA
+1244,76,Kavala,카발라,114948,KAV,KAV
+1245,76,Dodekanisos,도데카니소스,164741,DOD,DOD
+1246,76,Sérrai,세라이,146589,SéR,SéR
+1247,76,Hania,하니아,104139,HAN,HAN
+1248,76,Évvoia,에보이아,148276,ÉVV,ÉVV
+1249,76,Piería,피에리아,110491,PIE,PIE
+1250,76,Évros,에브로스,104066,ÉVR,ÉVR
+1251,76,Messinía,메시니아,98448,MES,MES
+1252,76,Tríkala,트리칼라,81069,TRí,TRí
+1253,76,Xanthi,잔티,72489,XAN,XAN
+1254,76,Fthiztis,프티츠티스,110345,FTH,FTH
+1255,76,Rodzpi,로드피,64632,ROD,ROD
+1256,76,Imathía,이마티아,114854,IMA,IMA
+1257,76,Drama,드라마,81163,DRA,DRA
+1258,76,Aitolía kai Akarnanía,아이토리아카이아카나니아,141444,AIT,AIT
+1259,76,Kozani,코자니,115331,KOZ,KOZ
+1260,76,Kardítsa,카르디차,70808,KAR,KAR
+1261,76,Korinthía,코린티아,115662,KOR,KOR
+1262,76,Rethímni,레팀니,41612,RET,RET
+1263,76,Lésvos,레스보스,62641,LéS,LéS
+1264,76,Pélla,펠라,111372,PéL,PéL
+1265,76,Kérkira,케키라,51657,KéR,KéR
+1266,76,Arkadía,아르카디아,40561,ARK,ARK
+1267,76,Argolis,아르골리스,73927,ARG,ARG
+1268,76,Híos,히오스,33252,HíO,HíO
+1269,76,Ilía,일리아,107098,ILí,ILí
+1270,76,Voiotia,보이오티아,102871,VOI,VOI
+1271,76,Kilkís,킬키스,51703,KIL,KIL
+1272,76,Arta,아르타,35337,ART,ART
+1273,76,Préveza,프레베자,31490,PRé,PRé
+1274,76,Lakonía,라코니아,43803,LAK,LAK
+1275,76,Flórina,플로리나,14910,FLó,FLó
+1276,76,Kastoría,카스토리아,31197,KAS,KAS
+1277,76,Lasíthi,라시티,43113,LAS,LAS
+1278,76,Zakinthos,자킨토스,19543,ZAK,ZAK
+1279,76,Kiklades,키클라데스,62367,KIK,KIK
+1280,76,Grevena,그레베나,14419,GRE,GRE
+1281,76,Kefallinía,케팔리니아,18835,KEF,KEF
+1282,76,Thesprotía,테스프로티아,21079,THE,THE
+1283,76,Halkidikí,할키디키,78809,HAL,HAL
+1284,76,Levkas,레브카스,7075,LEV,LEV
+1285,76,Evritanía,에브리타니아,6888,EVR,EVR
+1286,76,Fokís,포키스,22178,FOK,FOK
+1287,76,Samos,사모스,24460,SAM,SAM
+1288,76,Flzrina,플로리나,14043,FLZ,FLZ
+968,85,Noord-Holland,노르트홀란트,2669084,NOO,NOO
+969,85,Zuid-Holland,자위트홀란트,3505611,ZUI,ZUI
+970,85,Utrecht,위트레흐트,1220910,UTR,UTR
+971,85,Noord-Brabant,노르트브라반트,2444158,NOO,NOO
+972,85,Groningen,흐로닝언,576668,GRO,GRO
+973,85,Flevoland,플레볼란트,387881,FLE,FLE
+974,85,Gelderland,헬데를란트,1998936,GEL,GEL
+975,85,Overijssel,오버레이설,1130345,OVE,OVE
+976,85,Drenthe,드렌터,490981,DRE,DRE
+977,85,Friesland,프리슬란트,646305,FRI,FRI
+978,85,Zeeland,제일란트,381409,ZEE,ZEE
+3327,85,Limburg (Netherlands),림부르크(네덜란드),1122701,LIM,LIM
+1407,88,Budapest,부다페스트,1708087,BUD,BUD
+1408,88,Hajdú-Bihar,하두비하르,523540,HAJ,HAJ
+1409,88,Borsod-Abaúj-Zemplén,보르쇼드어버우이젬플렌,544005,BOR,BOR
+1410,88,Csongrad,촌그러드,394403,CSO,CSO
+1411,88,Baranya,버러녀,277808,BAR,BAR
+1412,88,Gyor-Moson-Sopron,조르모숀쇼프론,321662,GYO,GYO
+1413,88,Szabolcs-Szatmar-Bereg,서볼치서트머르베레그,443816,SZA,SZA
+1414,88,Bacs-Kiskun,버치키슈쿤,475873,BAC,BAC
+1415,88,Fejér,페예르,358978,FEJ,FEJ
+1416,88,Vas,바스,167198,VAS,VAS
+1417,88,Jasz-Nagykun-Szolnok,여스너지쿤솔노크,375939,JAS,JAS
+1418,88,Komarom-Esztergom,코머롬에스테르곰,272242,KOM,KOM
+1419,88,Somogy,소모기,198419,SOM,SOM
+1420,88,Békés,베케스,356372,BéK,BéK
+1421,88,Zala,잘라,181739,ZAL,ZAL
+1422,88,Veszprém,베츠프렘,249157,VES,VES
+1423,88,Pest,페스트,1065510,PES,PES
+1424,88,Heves,헤베스,248344,HEV,HEV
+1425,88,Nzgrad,엔즈그라드,132260,NZG,NZG
+1426,88,Tolna,토르나,190950,TOL,TOL
+1427,88,Hungary,헝가리,6519,HUN,HUN
+1428,89,Höfuðborgarsvæði,회뷔드보르가르스바이디,185131,HöF,HöF
+1429,89,Norðurland eystra,노르뒤를란트에이스트라,20304,NOR,NOR
+1430,89,Suðurnes,쉬뒤르드네스,16085,SUð,SUð
+1431,89,Vesturland,베스투르란트,8448,VES,VES
+1432,89,Suðurland,쉬뒤르들란트,12795,SUð,SUð
+1433,89,Norðurland vestra,노르뒤를란트베스트라,4073,NOR,NOR
+1434,89,Vestfirðir,베스트피르디르,2534,VES,VES
+1435,89,Austurland,외이스튀르들란드,4989,AUS,AUS
+1583,95,Lazio,라치오,5724365,LAZ,LAZ
+1584,95,Lombardy,롬바르디,9909348,LOM,LOM
+1585,95,Campania,캄파니아,5833131,CAM,CAM
+1586,95,Piedmont,피에드몬트,4456532,PIE,PIE
+1587,95,Sicily,시칠리아,5050486,SIC,SIC
+1588,95,Liguria,리구리아,1616993,LIG,LIG
+1589,95,Emilia-Romagna,에밀리아로마냐,4429766,EMI,EMI
+1590,95,Tuscany,투스카니,3749074,TUS,TUS
+1591,95,Apulia,아풀리아,4090577,APU,APU
+1592,95,Veneto,베네토,4936197,VEN,VEN
+1593,95,Friuli-Venezia Giulia,프리울리베네치아줄리아,1235761,FRI,FRI
+1594,95,Calabria,칼라브리아,2011537,CAL,CAL
+1595,95,Sardinia,사르데냐,1675286,SAR,SAR
+1596,95,Umbria,움브리아,906675,UMB,UMB
+1597,95,Abruzzes,아브루체스,1342177,ABR,ABR
+1598,95,Trentino-Alto Adige,트렌티노알토아디제,1036639,TRE,TRE
+1599,95,Marche,마르체,1564886,MAR,MAR
+1600,95,Basilicata,바실리카타,587680,BAS,BAS
+1601,95,Molise,몰리세,319834,MOL,MOL
+1602,95,Valle d'Aosta,발레다오스타,128129,VAL,VAL
+1692,100,Almaty,알마티,1820780,ALM,ALM
+1693,100,Ontustik Kazakhstan,온투스티크카자흐스탄,938400,ONT,ONT
+1694,100,Karaganda,카라간다,1211763,KAR,KAR
+1695,100,Jambyl,잠빌,639574,JAM,JAM
+1696,100,Akmola,아크몰라,723618,AKM,AKM
+1697,100,Pavlodar,파블로달,615658,PAV,PAV
+1698,100,Sigis Kazakhstan,시지스카자흐스탄,988128,SIG,SIG
+1699,100,Aktobe,악토베,440735,AKT,AKT
+1700,100,Kostanay,코스타나이,638696,KOS,KOS
+1701,100,Batis Kazakstan,바티스카자흐스탄,357568,BAT,BAT
+1702,100,Soltustik Kazakhstan,솔투스티크카자흐스탄,393436,SOL,SOL
+1703,100,Kyzylorda,키질로르다,387674,KYZ,KYZ
+1704,100,Mangystau,만기스타우,319872,MAN,MAN
+1705,100,Atyrau,아티라우,301752,ATY,ATY
+1757,105,Riga,리가,742572,RIG,RIG
+1758,105,Daugavpils pilseta,다우가우필스필세타,111564,DAU,DAU
+1759,105,Liepaja,리에파야,85260,LIE,LIE
+1760,105,Jelgava,옐가바,61791,JEL,JEL
+1761,105,Jurmala pilseta,유르말라필세타,54088,JUR,JUR
+1762,105,Ventspils pilseta,벤트스필스필세타,42644,VEN,VEN
+1763,105,Rezekne,레제크네,38340,REZ,REZ
+1764,105,Jekabspils,예카브스필스,30554,JEK,JEK
+1765,105,Valmieras,발미에라스,32302,VAL,VAL
+1766,105,Ogres,오그레스,33304,OGR,OGR
+1767,105,Tukuma,투쿠마,21940,TUK,TUK
+1768,105,Cesu,체수,19631,CES,CES
+1769,105,Rigas,리거스,53695,RIG,RIG
+1770,105,Kuldigas,쿨디가스,15948,KUL,KUL
+1771,105,Saldus,살두스,15710,SAL,SAL
+1772,105,Talsu,탈수,17004,TAL,TAL
+1773,105,Dobeles,도벨레스,14350,DOB,DOB
+1774,105,Kraslavas,크라슬라바,13828,KRA,KRA
+1775,105,Bauskas,바우스카스,10532,BAU,BAU
+1776,105,Ludzas,루드자스,15056,LUD,LUD
+1777,105,Preilu,프레일루,18729,PRE,PRE
+1778,105,Gulbenes,굴베네스,9355,GUL,GUL
+1779,105,Madonas,마도나스,15353,MAD,MAD
+1780,105,Limbazu,림바주,16363,LIM,LIM
+1781,105,Aizkraukles,아이즈크라우클레스,14626,AIZ,AIZ
+1782,105,Balvu,발부,10206,BAL,BAL
+1783,105,Valkas,발카스,16068,VAL,VAL
+1784,105,Liepajas,리에파자스,13558,LIE,LIE
+1785,105,Rezeknes,레제크네스,3934,REZ,REZ
+1786,105,Latvia,라트비아,3368,LAT,LAT
+1787,105,Daugavpils,다우가우필스,2898,DAU,DAU
+1788,105,Aluksnes,알룩스테스,3785,ALU,ALU
+1789,105,Jelgavas,옐가바스,2103,JEL,JEL
+1790,105,Ventspils,벤트스필스,1103,VEN,VEN
+1846,110,Schaan,스찬,5748,SCH,SCH
+1847,110,Vaduz,파두츠,5197,VAD,VAD
+1848,110,Triesen,트리에센,4701,TRI,TRI
+1849,110,Balzers,발처스,4447,BAL,BAL
+1850,110,Eschen,에셴,4008,ESC,ESC
+1851,110,Mauren,마우렌,3626,MAU,MAU
+1852,110,Triesenberg,트리에센베르크,2689,TRI,TRI
+1853,110,Ruggell,러겔,1862,RUG,RUG
+1854,110,Gamprin,감프린,1268,GAM,GAM
+1855,110,Schellenberg,셸렌베르크,1004,SCH,SCH
+1856,111,Vilniaus,빌니아우스,665161,VIL,VIL
+1857,111,Kauno,카우노,508513,KAU,KAU
+1858,111,Klaipedos,클라페도스,289824,KLA,KLA
+1859,111,Siauliu,시알루이우,222559,SIA,SIA
+1860,111,Panevezio,파네베지오,173930,PAN,PAN
+1861,111,Alytaus,알리타우스,108614,ALY,ALY
+1862,111,Marijampoles,마리얌폴레스,90795,MAR,MAR
+1863,111,Telsiu,텔시우,100976,TEL,TEL
+1864,111,Utenos,우테노스,95936,UTE,UTE
+1865,111,Taurages,타우라게스,48766,TAU,TAU
+1866,112,Luxembourg,룩셈부르크,118104,LUX,LUX
+1867,112,Esch-sur-Alzette,에슈쉬르알제트,130637,ESC,ESC
+1868,112,Diekirch,디에키르히,18870,DIE,DIE
+1869,112,Capellen,카펠렌,26820,CAP,CAP
+1870,112,Wiltz,윌츠,4816,WIL,WIL
+1871,112,Echternach,에슈테르나흐,7446,ECH,ECH
+1872,112,Grevenmacher,그레벤마헤르,11275,GRE,GRE
+1873,112,Mersch,메르슈,12397,MER,MER
+1874,112,Remich,레미히,7664,REM,REM
+1875,112,Vianden,비앙덴,1626,VIA,VIA
+1876,112,Clervaux,클레르보,2560,CLE,CLE
+1877,112,Redange,레당주,1164,RED,RED
+1987,119,Outer Harbour,아우터하버,113789,OUT,OUT
+1988,119,South Eastern,남동부,53775,SOU,SOU
+1989,119,Inner Harbour,이너하버,85201,INN,INN
+1990,119,Gozo & Comino,고조 코미노,26302,GOZ,GOZ
+3384,119,Western,웨스턴,0,WEM,WEM
+3385,119,Northern,노던,0,NOM,NOM
+2054,125,Chisinau,키시나우,635994,CHI,CHI
+2055,125,Tiraspol,티라스폴,161930,TIR,TIR
+2056,125,Balti,발티,118690,BAL,BAL
+2057,125,Tighina,티기나,110175,TIG,TIG
+2058,125,Rîbnita,리브니타,55455,RîB,RîB
+2059,125,Cahul,카훌,34492,CAH,CAH
+2060,125,Ungheni,운게니,34422,UNG,UNG
+2061,125,Soroca,소로카,27423,SOR,SOR
+2062,125,Orhei,오르하이,24918,ORH,ORH
+2063,125,Dubasari municipiu,두바사리무니시피우,23254,DUB,DUB
+2064,125,Gagauzia,가가우지아,56842,GAG,GAG
+2065,125,Edinet,에디넷,22872,EDI,EDI
+2066,125,Causeni,코즈니,21690,CAU,CAU
+2067,125,Straseni,스트라세니,19225,STR,STR
+2068,125,Ocnita,옥니타,19165,OCN,OCN
+2069,125,Floresti,플로레스티,16759,FLO,FLO
+2070,125,Drochia,드로치아,16080,DRO,DRO
+2071,125,Sîngerei,싱게레이,15479,SîN,SîN
+2072,125,Slobozia,슬로보치아,25782,SLO,SLO
+2073,125,Ialoveni,이아로베니,14915,IAL,IAL
+2074,125,Hîncesti,힌세스티,14805,HîN,HîN
+2075,125,Falesti,팔레스티,14377,FAL,FAL
+2076,125,Leova,레오바,14301,LEO,LEO
+2077,125,Briceni,브리세니,14132,BRI,BRI
+2078,125,Calarasi,칼라라시,334045,CAL,CAL
+2079,125,Taraclia,타라츠리아,13512,TAR,TAR
+2080,125,Rîscani,리스카니,12893,RîS,RîS
+2081,125,Cimislia,치미슬리아,12464,CIM,CIM
+2082,125,Nisporeni,니스포레니,11718,NIS,NIS
+2083,125,Camenca,카멘카,11072,CAM,CAM
+2084,125,Basarabeasca,바사라베아스카,10809,BAS,BAS
+2085,125,Glodeni,글로데니,10146,GLO,GLO
+2086,125,Rezina,레지나,9806,REZ,REZ
+2087,125,Grigoriopol,그리고리오폴,9456,GRI,GRI
+2088,125,Donduseni,돈두세니,9435,DON,DON
+2089,125,Anenii Noi,아네니노이,8250,ANE,ANE
+2090,125,Stefan Voda,스테판보다,7630,STE,STE
+2091,125,Criuleni,크리울레니,6932,CRI,CRI
+2092,125,Telenesti,텔레네스티,6633,TEL,TEL
+2093,125,Soldanesti,솔다네스티,6160,SOL,SOL
+2094,125,Cantemir,칸테미르,3829,CAN,CAN
+2299,140,Northern Ireland,북아일랜드,1273764,NOR,NOR
+2300,141,Akershus,아케슈스,948338,AKE,AKE
+2301,141,Hordaland,홀다란드,320813,HOR,HOR
+2302,141,Rogaland,로가란드,315991,ROG,ROG
+2303,141,Sør-Trøndelag,쇠르트롱데라그,189865,SøR,SøR
+2304,141,Østfold,오스트폴드,200840,ØST,ØST
+2305,141,Buskerud,부스케루드,167239,BUS,BUS
+2306,141,Telemark,텔레마크,114127,TEL,TEL
+2307,141,Vest-Agder,베스트아그더,121197,VES,VES
+2308,141,Troms,트롬스,86060,TRO,TRO
+2309,141,Vestfold,베스트폴드,175430,VES,VES
+2310,141,Møre og Romsdal,뫼레오그롬스달,136343,MøR,MøR
+2311,141,Nordland,노르드란드,139905,NOR,NOR
+2312,141,Aust-Agder,오스트아그더,62149,AUS,AUS
+2313,141,Hedmark,헤드마르크,84901,HED,HED
+2314,141,Oppland,오프란드,81995,OPP,OPP
+2315,141,Finnmark,핀마르크,45412,FIN,FIN
+2316,141,Nord-Trøndelag,노르드트뢴데라그,56062,NOR,NOR
+2317,141,Sogn og Fjordane,소그오그피요르데인,44272,SOG,SOG
+2318,141,Svalbard,스발바르,1232,SVA,SVA
+2418,149,Mazowieckie,마조위에키,3117118,MAZ,MAZ
+2419,149,Lodzkie,로츠키에,1531042,LOD,LOD
+2420,149,Malopolskie,말로폴스키에,1501890,MAL,MAL
+2421,149,Dolnoslaskie,돌노슬라키에,1797769,DOL,DOL
+2422,149,Wielkopolskie,비엘코폴스키에,1649295,WIE,WIE
+2423,149,Pomorskie,포모르스키에,1396759,POM,POM
+2424,149,Zachodnio-Pomorskie,자호드니오포모르스키에,1053965,ZAC,ZAC
+2425,149,Kujawsko-Pomorskie,쿠야프스코포모르스키에,1165808,KUJ,KUJ
+2426,149,Lubelskie,루벨스키에,954002,LUB,LUB
+2427,149,Slaskie,슬라스키에,3597331,SLA,SLA
+2428,149,Podlaskie,포들라스키에,640240,POD,POD
+2429,149,Swietokrzyskie,스비에톡시스키에,520828,SWI,SWI
+2430,149,Warminsko-Mazurskie,바르민스코마주르스키에,762131,WAR,WAR
+2431,149,Podkarpackie,포트카르파츠키에,728711,POD,POD
+2432,149,Opolskie,오폴스키에,463248,OPO,OPO
+2433,149,Lubuskie,루부스키에,563800,LUB,LUB
+2435,150,Lisboa e Vale do Tejo,리즈보아이발르두테주,3102665,LIS,LIS
+2436,150,Norte,노르테,2120470,NOR,NOR
+2437,150,Centro,센트로,826861,CEN,CEN
+2439,150,Alentejo,알렌테조,275573,ALE,ALE
+2440,150,Algarve,알가르베,330210,ALG,ALG
+1548,153,Dublin,더블린,1122821,DUB,DUB
+1549,153,Cork,코크,447829,COR,COR
+1550,153,Limerick,리머릭,175304,LIM,LIM
+1551,153,Galway,갈웨이,209077,GAL,GAL
+1552,153,Waterford,워터퍼드,101546,WAT,WAT
+1553,153,Louth,루스,101821,LOU,LOU
+1554,153,Wicklow,위클로,114676,WIC,WIC
+1555,153,Meath,미스,134005,MEA,MEA
+1556,153,Clare,클레어,103277,CLA,CLA
+1557,153,Kerry,케리,132527,KER,KER
+1558,153,Kilkenny,킬케니,80339,KIL,KIL
+1559,153,Kildare,킬데어,163944,KIL,KIL
+1560,153,Sligo,슬라이고,58200,SLI,SLI
+1561,153,Carlow,칼로,46014,CAR,CAR
+1562,153,Wexford,웩스퍼드,116596,WEX,WEX
+1563,153,South Tipperary,사우스티퍼러리,83052,SOU,SOU
+1564,153,Westmeath,웨스트미스,71858,WES,WES
+1565,153,Donegal,도네갈,137575,DON,DON
+1566,153,Laois,라오이스,58774,LAO,LAO
+1567,153,Mayo,메이오,117446,MAY,MAY
+1568,153,Offaly,오팔리,63663,OFF,OFF
+1569,153,Longford,롱퍼드,31068,LON,LON
+1570,153,North Tipperary,노스티페레리,65988,NOR,NOR
+1571,153,Cavan,카방,56546,CAV,CAV
+1572,153,Monaghan,모나한,52593,MON,MON
+1573,153,Roscommon,로스커먼,53774,ROS,ROS
+1574,153,Leitrim,레이트림,25799,LEI,LEI
+2469,155,Bucharest,부카레스트,1877155,BUC,BUC
+2470,155,Iasi,이아시,805745,IAS,IAS
+2471,155,Cluj,클루지,695500,CLU,CLU
+2472,155,Timis,티미스,668383,TIM,TIM
+2473,155,Dolj,돌즈,730359,DOL,DOL
+2474,155,Constanta,콘스탄타,700472,CON,CON
+2475,155,Galati,갈라티,611039,GAL,GAL
+2476,155,Brasov,브라쇼브,571669,BRA,BRA
+2477,155,Prahova,프라호바,815478,PRA,PRA
+2478,155,Braila,브라일라,368355,BRA,BRA
+2479,155,Bihor,비호르,591913,BIH,BIH
+2480,155,Bacau,바카우,696897,BAC,BAC
+2481,155,Arad,아라드,451111,ARA,ARA
+2482,155,Arges,아르게스,647422,ARG,ARG
+2483,155,Sibiu,시비우,408233,SIB,SIB
+2484,155,Mures,무레스,566494,MUR,MUR
+2485,155,Maramures,마라무레스,503926,MAR,MAR
+2486,155,Buzau,부자우,485034,BUZ,BUZ
+2487,155,Botosani,보토사니,451413,BOT,BOT
+2488,155,Satu Mare,사투마레,359578,SAT,SAT
+2489,155,Vâlcea,발체아,408426,VâL,VâL
+2490,155,Suceava,수체아바,685922,SUC,SUC
+2491,155,Vrancea,브란체아,390481,VRA,VRA
+2492,155,Neamt,네암트,548121,NEA,NEA
+2493,155,Mehedinti,메헤딘티,297872,MEH,MEH
+2494,155,Gorj,고르즈,383678,GOR,GOR
+2495,155,Tulcea,툴체아,253390,TUL,TUL
+2496,155,Dâmbovita,담보비타,534410,DâM,DâM
+2497,155,Bistrita-Nasaud,비스트리타나사우드,309117,BIS,BIS
+2498,155,Caras-Severin,카라스스베린,317724,CAR,CAR
+2499,155,Olt,올트,481752,OLT,OLT
+2500,155,Vaslui,바슬루이,451396,VAS,VAS
+2501,155,Hunedoara,후네도아라,471492,HUN,HUN
+2502,155,Giurgiu,기우르기우,294304,GIU,GIU
+2503,155,Alba,알바,370056,ALB,ALB
+2504,155,Salaj,살라즈,244532,SAL,SAL
+2505,155,Covasna,코바스나,219101,COV,COV
+2506,155,Ialomita,이아로미타,292793,IAL,IAL
+2507,155,Teleorman,텔레오르만,423886,TEL,TEL
+2508,155,Harghita,하르기타,321009,HAR,HAR
+2509,155,Ilfov,일포브,303531,ILF,ILF
+2510,155,Constanta,콘스탄타,2591,CON,CON
+2511,156,Moscow,모스크바,10382754,MOS,MOS
+2512,156,St. Petersburg,상트페테르부르크,4661219,SAI,SAI
+2513,156,Novosibirsk,노보시비르스크,2692251,NOV,NOV
+2514,156,Sverdlovsk,스베르들로프스크,4486214,SVE,SVE
+2515,156,Nizhny Novgorod,니즈니노브고로드,3524028,NIZ,NIZ
+2516,156,Samara,사마라,3239737,SAM,SAM
+2517,156,Omsk,옴스크,2079220,OMS,OMS
+2518,156,Tatarstan,타타르스탄,3779265,TAT,TAT
+2519,156,Rostov,로스토프,4404013,ROS,ROS
+2520,156,Chelyabinsk,첼랴빈스크,3603339,CHE,CHE
+2521,156,Bashkortostan,바시코르토스탄,4104336,BAS,BAS
+2522,156,Volgograd,볼고그라드,2699223,VOL,VOL
+2523,156,Perm,페름,2819421,PER,PER
+2524,156,Krasnoyarsk,크라스노야르스크,2966042,KRA,KRA
+2525,156,Saratov,사라토프,2668310,SAR,SAR
+2526,156,Voronezh,보로네시,2378803,VOR,VOR
+2527,156,Krasnodar,크라스노다르,5125221,KRA,KRA
+2528,156,Ulyanovsk,울리야노프스크,1382811,ULY,ULY
+2529,156,Udmurtia,우드무르티아,1570316,UDM,UDM
+2530,156,Yaroslavl,야로슬라블,1367398,YAR,YAR
+2531,156,Altai Krai,알타이크라이,2607426,ALT,ALT
+2532,156,Primorsky,프리모르스키,2071210,PRI,PRI
+2533,156,Irkutsk,이르쿠츠크,2581705,IRK,IRK
+2534,156,Khabarovsk,하바롭스크,1436570,KHA,KHA
+2535,156,Orenburg,오렌버그,2179551,ORE,ORE
+2536,156,Kemerovo,케메로보,2899142,KEM,KEM
+2537,156,Ryazan,랴잔,1227910,RYA,RYA
+2538,156,Tyumen,튜멘,1325018,TYU,TYU
+2539,156,Lipetsk,리페츠크,1213499,LIP,LIP
+2540,156,Penza,펜차,1452941,PEN,PEN
+2541,156,Astrakhan,아스트라칸,1005276,AST,AST
+2542,156,Dagestan,다게스탄,2576531,DAG,DAG
+2543,156,Tomsk,톰스크,1046039,TOM,TOM
+2544,156,Tula,툴라,1675758,TUL,TUL
+2545,156,Kirov,키로프,1503529,KIR,KIR
+2546,156,Chuvashia,추바시아,1313754,CHU,CHU
+2547,156,Kaliningrad,칼리닌그라드,955281,KAL,KAL
+2548,156,Bryansk,브르얀스크,1378941,BRY,BRY
+2549,156,Ivanovo,이바노보,1148329,IVA,IVA
+2550,156,Kursk,쿠르스크,1235091,KUR,KUR
+2551,156,Tver,트베르,1471459,TVE,TVE
+2552,156,Stavropol,스타브로폴,2735139,STA,STA
+2553,156,Buryatia,부리야티아,981238,BUR,BUR
+2554,156,Belgorod,벨고로드,1511620,BEL,BEL
+2555,156,Arkhangelsk,아르한겔스크,1294993,ARK,ARK
+2556,156,Kurgan,쿠르간,1019532,KUR,KUR
+2557,156,Kaluga,칼루가,1041641,KAL,KAL
+2558,156,Oryol,오룔,860262,ORY,ORY
+2559,156,Smolensk,스몰렌스크,1049574,SMO,SMO
+2560,156,Murmansk,무르만스크,892534,MUR,MUR
+2561,156,North Ossetia-Alania,북오세티아알라니야,710275,NOR,NOR
+2562,156,Vologda,볼로그다,1269568,VOL,VOL
+2563,156,Vladimir,블라디미르,1523990,VLA,VLA
+2564,156,Zabaykalsky,자바이칼스키,1155346,ZAB,ZAB
+2565,156,Mordovia,모르도비아,888766,MOR,MOR
+2566,156,Khanty-Mansi,칸티만시,1432817,KHA,KHA
+2567,156,Tambov,탐보프,1178443,TAM,TAM
+2568,156,Kabardino-Balkaria,카바르디노발카리아,901494,KAB,KAB
+2569,156,Kostroma,코스트로마,736641,KOS,KOS
+2570,156,Karelia,카렐리야,716281,KAR,KAR
+2571,156,Mari El,마리엘,727979,MAR,MAR
+2572,156,Komi,코미,1018674,KOM,KOM
+2573,156,Amur,아무르,902844,AMU,AMU
+2574,156,Yakutia,야쿠티아,949280,YAK,YAK
+2575,156,Novgorod,노브고로드,694355,NOV,NOV
+2576,156,Pskov,프스코프,760810,PSK,PSK
+2577,156,Chechnya,체츠냐,1103686,CHE,CHE
+2578,156,Kamchatka,캄차카,358801,KAM,KAM
+2579,156,Sakhalin,사할린,546695,SAK,SAK
+2580,156,Moscow Oblast,모스크바오블라스트,6618538,MOS,MOS
+2581,156,Khakassia,카카시아,546072,KHA,KHA
+2582,156,Ingushetia,잉구셰티아,467294,ING,ING
+2583,156,Adygea,아디게아,447109,ADY,ADY
+2584,156,Karachay-Cherkess Republic,카라차이체르케스공화국,439470,KAR,KAR
+2585,156,Tuva,투바,305510,TUV,TUV
+2586,156,Kalmykia,칼미키아,292410,KAL,KAL
+2587,156,Yamalo-Nenets,야말로네네츠,507006,YAM,YAM
+2588,156,Magadan,마가단,182726,MAG,MAG
+2589,156,Leningrad,레닌그라드,1669205,LEN,LEN
+2590,156,Jewish Oblast,쥬이시오블라스트,190915,JEW,JEW
+2591,156,Altai Republic,알타이공화국,202947,ALT,ALT
+2594,156,Nenets,네네츠,41546,NEN,NEN
+2597,156,Chukotka,츄코트카,53824,CHU,CHU
+2636,162,Serravalle,세라발레,9258,SER,SER
+2637,162,Borgo Maggiore,보르고마조레,6627,BOR,BOR
+2638,162,San Marino,샌마리노,4598,SAN,SAN
+2639,162,Domagnano,도마그나노,2724,DOM,DOM
+2640,162,Fiorentino,피오렌티노,2082,FIO,FIO
+2641,162,Acquaviva,아콰비바,1530,ACQ,ACQ
+2654,164,Scotland,스코틀랜드,4431999,SCO,SCO
+2666,166,Central Serbia,중앙세르비아,3367308,CEN,CEN
+2668,166,Vojvodina,보이보디나,1438916,VOJ,VOJ
+2671,171,Bratislavský,브라티슬라브스키,512585,BRA,BRA
+2672,171,Kosický,코시츠키,433718,KOS,KOS
+2673,171,Presovský,프레소브스키,407421,PRE,PRE
+2674,171,Nitrianský,니트리안스키,351668,NIT,NIT
+2675,171,Zilinský,질린스키,409957,ZIL,ZIL
+2676,171,Banskobystrický,반스코비스트리츠키,362624,BAN,BAN
+2677,171,Trnavský,트르나우스키,299982,TRN,TRN
+2678,171,Trencianský,트렌치안스키,393792,TRE,TRE
+2679,171,Slovakia,슬로바키아,7522,SLO,SLO
+2680,172,Osrednjeslovenska,오스레드니에슬로벤스카,358405,OSR,OSR
+2681,172,Podravska,포드라우스카,158304,POD,POD
+2682,172,Savinjska,사빈스카,118802,SAV,SAV
+2683,172,Gorenjska,고렌즈스카,111093,GOR,GOR
+2684,172,Obalno-kraska,오발노크라스카,63705,OBA,OBA
+2685,172,Jugovzodna Slovenija,유고우조드나슬로베니야,52471,JUG,JUG
+2686,172,Zasavska,자사브스카,32938,ZAS,ZAS
+2687,172,Goriska,고리스카,58360,GOR,GOR
+2688,172,Pomurska,포무르스카,38985,POM,POM
+2689,172,Notranjsko-kraska,노트란스코크라스카,21020,NOT,NOT
+2690,172,Koroska,코로스카,40326,KOR,KOR
+2691,172,Spodnjeposavska,스포드니에포사우스카,20464,SPO,SPO
+444,178,Toledo (Spain),톨레도(스페인),541379,TOL,TOL
+2231,178,Granada (Spain),그라나다(스페인),821660,GRA,GRA
+2738,178,Madrid,마드리드,5423384,MAD,MAD
+2739,178,Barcelona,바르셀로나,4805927,BAR,BAR
+2740,178,Valencia,발렌시아,2216285,VAL,VAL
+2741,178,Sevilla,세비야,1727603,SEV,SEV
+2742,178,Zaragoza,사라고사,861855,ZAR,ZAR
+2743,178,Malaga,말라가,1287017,MAL,MAL
+2744,178,Murcia,무르시아,1197646,MUR,MUR
+2745,178,Baleares,발레아레스,841669,BAL,BAL
+2746,178,Las Palmas,라스팔마스,887676,LAS,LAS
+2747,178,Vizcaya,비스카야,1122637,VIZ,VIZ
+2748,178,Alicante,알리칸테,1461925,ALI,ALI
+2749,178,Valladolid,바야돌리드,498094,VAL,VAL
+2750,178,Pontevedra,폰테베드라,903759,PON,PON
+2751,178,Asturias,아스투리아스,1062998,AST,AST
+2752,178,A Coruña,아코루냐,1096027,A C,A C
+2753,178,Álava,알라바,286387,ALA,ALA
+2754,178,Santa Cruz de Tenerife,산타크루스데테네리페,806801,SAN,SAN
+2755,178,Navarra,나바라,555829,NAV,NAV
+2756,178,Cádiz,카디스,1116491,CAD,CAD
+2757,178,Cantabria,칸타 브리아,535131,CAN,CAN
+2758,178,Almería,알메리아,536731,ALM,ALM
+2759,178,Guipúzcoa,기푸스코아,673563,GUI,GUI
+2760,178,Burgos,부르고스,348934,BUR,BUR
+2762,178,Salamanca,살라망카,345609,SAL,SAL
+2763,178,Albacete,알바세테,364835,ALB,ALB
+2764,178,Huelva,우엘바,462579,HUE,HUE
+2765,178,Badajoz,바다호스,654882,BAD,BAD
+2766,178,Tarragona,타라고나,609673,TAR,TAR
+2767,178,Lleida,예이다,362206,LLE,LLE
+2768,178,Jaén,하엔,643820,JAé,JAé
+2769,178,Ourense,오우렌세,338446,OUR,OUR
+2770,178,Cáceres,카세레스,403621,CAC,CAC
+2771,178,Lugo,루고,357648,LUG,LUG
+2772,178,Girona,히로나,565304,GIR,GIR
+2773,178,Guadalajara,과달라하라,174999,GUA,GUA
+2774,178,Palencia,팔렌시아,174143,PAL,PAL
+2775,178,Ceuta,세우타,71505,CEU,CEU
+2776,178,Melilla,밀리야,66411,MEL,MEL
+2777,178,Ciudad Real,시우다드레알,478957,CIU,CIU
+2778,178,Zamora,사모라,199090,ZAM,ZAM
+2779,178,Segovia,세고비아,147694,SEG,SEG
+2780,178,Ávila,아빌라,163442,AVI,AVI
+2781,178,Huesca,후에스카,206502,HUE,HUE
+2782,178,Cuenca,쿠엥카,200346,CUE,CUE
+2783,178,Castellón,카스테욘,484566,CAS,CAS
+2784,178,Soria,소리아,90717,SOR,SOR
+2785,178,Teruel,테루엘,135858,TER,TER
+3329,178,Córdoba,코르도바,761657,COR,COR
+3334,178,La Rioja (Spain),라리오하(스페인),276702,LA,LA
+3337,178,León (Spain),레온(스페인),488751,LEO,LEO
+2849,185,Stockholm,스톡홀름,1618276,STO,STO
+2850,185,Västra Götaland,베스트라예탈란트,880452,VäS,VäS
+2851,185,Skåne,스코네,614659,SKå,SKå
+2852,185,Uppsala,웁살라,160962,UPP,UPP
+2853,185,Västmanland,베스트만란드,146258,VäS,VäS
+2854,185,Örebro,외레브로,138278,ÖRE,ÖRE
+2855,185,Östergötland,Östergötland,232899,ÖST,ÖST
+2856,185,Jönköping,옌셰핑,142939,JöN,JöN
+2857,185,Västerbotten,베스테르보텐,104844,VäS,VäS
+2858,185,Gävleborg,예블레보리,129534,GäV,GäV
+2859,185,Södermanland,쇠데르만란드,130951,SöD,SöD
+2860,185,Värmland,베름란드,101290,VäR,VäR
+2861,185,Halland,할란드,99880,HAL,HAL
+2862,185,Kronoberg,크로노베리,67879,KRO,KRO
+2863,185,Västernorrland,베스테르노를란드,103396,VäS,VäS
+2864,185,Norrbotten,노르보텐,103625,NOR,NOR
+2865,185,Jämtland,옘틀란드,42940,JäM,JäM
+2866,185,Dalarna,달라르나,101890,DAL,DAL
+2867,185,Kalmar,칼마르,83276,KAL,KAL
+2868,185,Blekinge,블레킹에,62088,BLE,BLE
+2869,185,Gotland,고틀란드,21970,GOT,GOT
+2870,185,Sweden,스웨덴,0,SWE,SWE
+2871,186,Zurich,취리히,1056879,ZH,ZH
+2872,186,Geneva,제네바,384143,GE,GE
+2873,186,Basel-Stadt,바젤슈타트,185058,BS,BS
+2874,186,Bern,베른,537170,BE,BE
+2875,186,Vaud,보,374725,VD,VD
+2876,186,St. Gallen,생갈렝,340036,SG,SG
+2877,186,Lucerne,루체른,209082,LU,LU
+2878,186,Neuchâtel,뉘셰텔,93868,NE,NE
+2879,186,Schaffhausen,샤프하우젠,44572,SH,SH
+2880,186,Fribourg,프리부르크,80152,FR,FR
+2881,186,Graubünden,그라우뷘덴,64680,GR,GR
+2882,186,Valais,발레,142271,VS,VS
+2883,186,Ticino,티치노,128252,TI,TI
+2884,186,Zug,추크,100741,ZG,ZG
+2885,186,Thurgau,투르가우,105489,TG,TG
+2886,186,Basel-Landschaft,바젤란드샤프트,196639,BL,BL
+2887,186,Aargau,아르가우,255635,AG,AG
+2888,186,Solothurn,졸로투른,116635,SO,SO
+2889,186,Appenzell Ausserrhoden,아펜첼아서르호덴,21066,AR,AR
+2890,186,Schwyz,슈뷔츠,104289,SZ,SZ
+2891,186,Jura,유라,18020,JU,JU
+2892,186,Obwalden,옵발덴,19920,OW,OW
+2893,186,Uri,우리,13612,UR,UR
+2894,186,Nidwalden,니트발덴,22948,NW,NW
+2895,186,Glarus,글라루스,5889,GL,GL
+2896,186,Appenzell Innerrhoden,아펜첼이너르호덴,5541,AI,AI
+3086,199,Istanbul,이스탄불,10670114,IST,IST
+3087,199,Ankara,앙카라,3910023,ANK,ANK
+3088,199,Izmir,이즈미르,3068556,IZM,IZM
+3089,199,Bursa,부르사,1923172,BUR,BUR
+3090,199,Adana,아다나,1519924,ADA,ADA
+3091,199,Gaziantep,가지안테프,1237653,GAZ,GAZ
+3092,199,Konya,코니아,1494347,KON,KON
+3093,199,Antalya,안탈리아,1174351,ANT,ANT
+3094,199,Diyarbakir,디야르바키르,973980,DIY,DIY
+3095,199,Içel,이첼,1146328,IçE,IçE
+3096,199,Kayseri,카이세리,797028,KAY,KAY
+3097,199,Eskisehir,에스키세히르,592715,ESK,ESK
+3098,199,Sanliurfa,사늘리우르파,956912,SAN,SAN
+3099,199,Malatya,말라티아,578091,MAL,MAL
+3100,199,Erzurum,에르주룸,640631,ERZ,ERZ
+3101,199,Samsun,삼순,724735,SAM,SAM
+3102,199,Kahramanmaras,카흐라만마라스,604673,KAH,KAH
+3103,199,Van,밴,577988,VAN,VAN
+3104,199,Denizli,데니즐리,460282,DEN,DEN
+3105,199,Batman,배트맨,364758,BAT,BAT
+3106,199,Elazig,엘라지그,408651,ELA,ELA
+3107,199,Sakarya,사카리야,508580,SAK,SAK
+3108,199,Kocaeli,코자엘리,779627,KOC,KOC
+3109,199,Sivas,시바스,443462,SIV,SIV
+3110,199,Trabzon,트라브존,562673,TRA,TRA
+3111,199,Manisa,마니사,781594,MAN,MAN
+3112,199,Balikesir,발리케시르,638417,BAL,BAL
+3113,199,Adiyaman,아디야만,408190,ADI,ADI
+3114,199,Kirikkale,키리칼레,307509,KIR,KIR
+3115,199,Osmaniye,오스마니에,360386,OSM,OSM
+3116,199,Tekirdag,테키르다그,514472,TEK,TEK
+3117,199,Kütahya,퀴타히아,346753,KüT,KüT
+3118,199,Çorum,초룸,342851,ÇOR,ÇOR
+3119,199,Isparta,이스파르타,347536,ISP,ISP
+3120,199,Aydin,아이딘,562734,AYD,AYD
+3121,199,Hatay,하타이,603728,HAT,HAT
+3122,199,Usak,우사크,199427,USA,USA
+3123,199,Aksaray,아크사라이,233605,AKS,AKS
+3124,199,Mardin,마르딘,492522,MAR,MAR
+3125,199,Afyon,아피온,409080,AFY,AFY
+3126,199,Tokat,토카트,452886,TOK,TOK
+3127,199,Edirne,에디르네,240730,EDI,EDI
+3128,199,Karaman,카라만,157412,KAR,KAR
+3129,199,Ordu,오르두,461185,ORD,ORD
+3130,199,Siirt,시이르트,179898,SII,SII
+3131,199,Erzincan,에르진잔,182124,ERZ,ERZ
+3132,199,Zonguldak,종굴다크,265343,ZON,ZON
+3133,199,Giresun,기레순,314566,GIR,GIR
+3134,199,Karabük,카라뷔크,160231,KAR,KAR
+3135,199,Bolu,볼루,196138,BOL,BOL
+3136,199,Kirsehir,키르세히르,149717,KIR,KIR
+3137,199,Rize,리제,250776,RIZ,RIZ
+3138,199,Agri,아그리,304342,AGR,AGR
+3139,199,Nigde,니그데,133887,NIG,NIG
+3140,199,Kirklareli,키르클라렐리,207513,KIR,KIR
+3141,199,Yozgat,요즈가트,359418,YOZ,YOZ
+3142,199,Çanakkale,차나칼레,236105,ÇAN,ÇAN
+3143,199,Amasya,아마시아,219385,AMA,AMA
+3144,199,Mus,무스,196024,MUS,MUS
+3145,199,Kilis,킬리스,86463,KIL,KIL
+3146,199,Sirnak,시르나크,272705,SIR,SIR
+3147,199,Bingöl,빙괼,140601,BIN,BIN
+3148,199,Hakkari,하카리,177249,HAK,HAK
+3149,199,Kars,카르스,144145,KAR,KAR
+3150,199,Nevsehir,네브세히르,148558,NEV,NEV
+3151,199,Bitlis,비틀리스,285570,BIT,BIT
+3152,199,Igdir,으그디르,97556,IGD,IGD
+3153,199,Çankiri,찬키리,159736,ÇAN,ÇAN
+3154,199,Yalova,얄로바,120827,YAL,YAL
+3155,199,Kastamonu,카스타모누,175014,KAS,KAS
+3156,199,Burdur,부르두르,135871,BUR,BUR
+3157,199,Mugla,무글라,309864,MUG,MUG
+3158,199,Düzce,뒤즈제,106467,DüZ,DüZ
+3159,199,Bilecik,빌레지크,143023,BIL,BIL
+3160,199,Bartin,바르틴,49452,BAR,BAR
+3161,199,Sinop,시노프,114399,SIN,SIN
+3162,199,Gümüshane,귀뮈스하네,88183,GüM,GüM
+3163,199,Bayburt,바이부르트,41094,BAY,BAY
+3164,199,Tunceli,툰젤리,58723,TUN,TUN
+3165,199,Artvin,아르트빈,91809,ART,ART
+3166,199,Ardahan,아르다한,43841,ARD,ARD
+3167,199,Turkey,터키,9669,TUR,TUR
+3177,204,Kyiv,키에우,2514227,KYI,KYI
+3178,204,Kharkivska,하르키브스카,2279310,KHA,KHA
+3179,204,Dnipropetrovska,드니프로페트로우스카,2968773,DNI,DNI
+3180,204,Odeska,오데스카,1810872,ODE,ODE
+3181,204,Donetsk,도네츠크,4198401,DON,DON
+3182,204,Zaporizka,자포리즈카,1519804,ZAP,ZAP
+3183,204,Lvivska,루이우스카,1596188,LVI,LVI
+3184,204,Mykolayivska,미콜라이우스카,845529,MYK,MYK
+3185,204,Luhanska,루한스카,2132042,LUH,LUH
+3186,204,Vinnytska,비니츠카,903466,VIN,VIN
+3187,204,Krym,크림,1354265,KRY,KRY
+3188,204,Sevastopol,세바스토폴,332956,SEV,SEV
+3189,204,Khersonska,헤르손스카,753890,KHE,KHE
+3190,204,Poltavska,폴타우스카,988925,POL,POL
+3191,204,Chernihivska,체르니히우스카,741603,CHE,CHE
+3192,204,Cherkaska,체르카스카,838729,CHE,CHE
+3193,204,Sumska,숨스카,851874,SUM,SUM
+3194,204,Zhytomyrska,지토미르스카,756885,ZHY,ZHY
+3195,204,Khmelnytska,흐멜니츠카,734778,KHM,KHM
+3196,204,Rivnenska,리우넨스카,577779,RIV,RIV
+3197,204,Kirovohradska,키로보흐라드스카,702933,KIR,KIR
+3198,204,Chernivetska,체르니베츠카,512186,CHE,CHE
+3199,204,Ternopilska,테르노필스카,498521,TER,TER
+3200,204,Ivano-Frankivska,이바노프란키우스카,728288,IVA,IVA
+3201,204,Volynska,볼린스카,541397,VOL,VOL
+3202,204,Kyyivska,키우스카,1184636,KYY,KYY
+3203,204,Zakarpatska,자카르파츠카,720300,ZAK,ZAK
+3270,212,Wales,웨일스,2383590,WAL,WAL
+2095,223,Monte Carlo,몬테카를로,16012,MON,MON
+2096,223,La Condamine,라콘다미네,12167,LA ,LA 
+2097,223,Fontvieille,퐁비에유,3880,FON,FON
+3372,225,Vatican City,바티칸시티,0,VAC,VAC
+2120,227,Podgorica,포드고리카,156985,POD,POD
+2121,227,Nik?ic,닉시치,65895,NIK,NIK
+2122,227,Sand?ak,산자크,42149,SAN,SAN
+2123,227,Herceg-Novi,헤르체그노비,16493,HER,HER
+2124,227,Berane,베라네,11776,BER,BER
+2125,227,Ulcinj,울친,10641,ULC,ULC
+2667,230,Kosovo & Metohija,코소보 메토히야,972193,KOS,KOS
+3309,234,Gibraltar,지브롤터,31000,GIB,GIB
+2441,240,Açores,아소르스,91663,AçO,AçO
+2438,241,Madeira,마데이라,187958,MAD,MAD
+1054,245,St. Peter Port,세인트피터포트,16661,SAI,SAI
+1055,245,St. Saviour (Guernsey),세인트세이비어(건지),15214,SAI,SAI
+1057,245,Vale,베일,9654,VAL,VAL
+1058,245,Castel,캐스틸,9032,CAS,CAS
+1060,245,St. Sampson,세인트샘프슨,8723,SAI,SAI
+1063,245,St. Martin (Guernsey),세인트마틴(건지),13527,SAI,SAI
+1071,245,Saint-Pierre-du-Bois,생피에르뒤부아,2211,SAI,SAI
+1073,245,Alderney,올더니,2027,ALD,ALD
+1074,245,Forest,포리스트,1646,FOR,FOR
+1052,246,St. Helier,생헬리에,28789,SAI,SAI
+1056,246,St. Brelade,생브렐라드,10569,SAI,SAI
+1061,246,St. Clement,생클레멍,8406,SAI,SAI
+1064,246,Grouville,그루빌,4771,GRO,GRO
+1065,246,St. Lawrence,세인트로렌스,4675,SAI,SAI
+1066,246,St. Ouen,생우앙,3893,SAI,SAI
+1069,246,Trinity,트리니티,2772,TRI,TRI
+3310,246,St. Saviour (Jersey),세인트세이비어(저지),12491,SAI,SAI
+3311,246,St. Martin (Jersey),세인트마틴(저지),3628,SAI,SAI
+1053,247,Douglas,더글러스,25422,DOU,DOU
+1059,247,Onchan,온천,8871,ONC,ONC
+1062,247,Ramsey,램지,7526,RAM,RAM
+1067,247,Peel,필,3765,PEE,PEE
+1068,247,Port Erin,포트에린,3473,POR,POR
+1070,247,Castletown,캐슬타운,2680,CAS,CAS
+1072,247,Port St. Mary,포트세인트메리,2051,POR,POR
+1075,247,Laxey,랙시,1524,LAX,LAX
+1160,248,Ahvenanmaa,아흐베난마,23779,AHV,AHV
+200,7,Anguilla,앵귈라,5290,ANG,ANG
+201,8,St. John (Antigua & Barbuda),세인트존(앤티가 바부다),40271,SAI,SAI
+202,8,St. Paul (Antigua & Barbuda),세인트폴(앤티가 바부다),4073,SAI,SAI
+203,8,St. Mary (Antigua & Barbuda),세인트메리(앤티가 바부다),16913,SAI,SAI
+204,8,Barbuda,바부다,1372,BAR,BAR
+240,11,Aruba,아루바,107000,ARU,ARU
+332,15,New Providence,뉴프로비던스,227940,NEW,NEW
+333,15,Grand Bahama,그랜드바하마,50269,GRA,GRA
+334,15,Abaco,아바코,13727,ABA,ABA
+335,15,Eleuthera,일루서라,6993,ELE,ELE
+336,15,Andros,안드로스,2455,AND,AND
+337,15,Long Island,롱아일랜드,1752,LON,LON
+338,15,Cat Island,캣아일랜드,1272,CAT,CAT
+339,15,Exuma & Cays,엑수마 케이스,1071,EXU,EXU
+415,18,St. Michael,세인트마이클,98511,SAI,SAI
+416,18,St. Peter (Barbados),세인트피터(바베이도스),9575,SAI,SAI
+417,18,Christ Church,크리스트처치,2285,CHR,CHR
+418,18,St. Joseph (Barbados),세인트조셉(바베이도스),3263,SAI,SAI
+419,18,St. James (Barbados),세인트제임스(바베이도스),95951,SAI,SAI
+420,18,St. George (Barbados),세인트조지(바베이도스),41839,SAI,SAI
+439,21,Belize,벨리즈,100100,BEL,BEL
+440,21,Cayo,카요,80800,CAY,CAY
+441,21,Orange Walk,오렌지워크,49500,ORA,ORA
+442,21,Stann Creek,스탄크리크,32166,STA,STA
+443,21,Corozal,코로살,37300,COR,COR
+3336,21,Toledo (Belize),톨레도(벨리즈),30538,TOL,TOL
+3349,23,St. George (Bermuda),세인트조지(버뮤다),0,STG,STG
+3398,23,Pembroke,펨브로크,10610,PEM,PEM
+538,29,Tortola,토르톨라,16149,TOR,TOR
+678,36,Ontario,온타리오,13448494,ON,ON
+679,36,Québec,퀘벡,8164361,QC,QC
+680,36,British Columbia,브리티시컬럼비아,4648055,BC,BC
+681,36,Alberta,앨버타,4067175,AB,AB
+682,36,Manitoba,매니토바,1278365,MB,MB
+683,36,Nova Scotia,노바스코샤,923598,NS,NS
+684,36,Saskatchewan,서스캐처원,1098352,SK,SK
+685,36,Newfoundland & Labrador,뉴펀들랜드 래브라도,519716,NL,NL
+686,36,New Brunswick,뉴브런즈윅,747101,NB,NB
+687,36,Prince Edward Island,프린스에드워드아일랜드,142907,PE,PE
+688,36,Yukon,유콘,35874,YT,YT
+689,36,Northwest Territories,노스웨스트테리토리스,41786,NT,NT
+690,36,Nunavut,누나부트,35944,NU,NU
+700,38,Grand Cayman,그랜드케이맨,46652,GRA,GRA
+701,38,Cayman Islands,케이맨 제도,2644,CAY,CAY
+836,47,San José,산호세,1489237,SAN,SAN
+837,47,Limón,리몬,432923,LIM,LIM
+838,47,Heredia,헤레디아,354926,HER,HER
+839,47,Alajuela,알라후엘라,716935,ALA,ALA
+840,47,Guanacaste,과나카스테,264474,GUA,GUA
+841,47,Cartago,카르타고,432423,CAR,CAR
+842,47,Puntarenas,푼타레나스,358137,PUN,PUN
+864,49,La Habana,라아바나,2328000,LA,LA
+865,49,Santiago de Cuba,산티아고데쿠바,1036281,SAN,SAN
+866,49,Camagüey,카마궤이,784178,CAM,CAM
+867,49,Holguín,홀긴,1021321,HOL,HOL
+868,49,Guantanamo,관타나모,507118,GUA,GUA
+869,49,Villa Clara,비야클라라,817395,VIL,VIL
+870,49,Las Tunas,라스투나스,525485,LAS,LAS
+871,49,Granma,그란마,822452,GRA,GRA
+872,49,Pinar del Río,피나르델리오,594560,PIN,PIN
+873,49,Cienfuegos,시엔푸에고스,395183,CIE,CIE
+874,49,Matanzas,마탄사스,670427,MAT,MAT
+875,49,Ciego de Avila,시에고데아빌라,411766,CIE,CIE
+876,49,Sancti Spíritus,상크티스피리투스,460328,SAN,SAN
+877,49,Artemisa,아르테미사,502392,ART,ART
+878,49,Isla de la Juventud,이슬라데라후벤투드,86559,ISL,ISL
+3324,49,Mayabeque,마야베케,381446,MAY,MAY
+964,55,St. Patrick (Dominica),세인트패트릭(도미니카),7955,SAI,SAI
+965,55,St. Andrew (Dominica),세인트앤드루(도미니카),30896,SAI,SAI
+966,55,St. David,세인트데이비드,1997,SAI,SAI
+967,55,St. Luke,세인트루크,1202,SAI,SAI
+3348,55,St. George (Dominica),세인트조지(도미니카),0,STG,STG
+3356,55,St. John (Dominica),세인트존(도미니카),0,STJ,STJ
+3360,55,St. Joseph (Dominica),세인트조셉(도미니카),0,STJ,STJ
+3364,55,St. Paul (Dominica),세인트폴(도미니카),0,STP,STP
+3365,55,St. Peter (Dominica),세인트피터(도미니카),0,STP,STP
+932,56,Distrito Nacional,디스트리토나시오날,1111838,DIS,DIS
+933,56,Santiago,산티아고,1046182,SAN,SAN
+934,56,San Pedro de Macorís,산페드로데마코리스,337108,SAN,SAN
+935,56,La Romana,라로마나,246234,LA ,LA 
+936,56,San Juan (Dominican Republic),산후안(도미니카 공화국),245377,SAN,SAN
+937,56,Duarte,두아르테,299188,DUA,DUA
+938,56,La Altagracia,라알타그라시아,229428,LA ,LA 
+939,56,Puerto Plata,푸에르토플라타,327511,PUE,PUE
+940,56,La Vega,라베가,429563,LA ,LA 
+941,56,Barahona,바라호나,200602,BAR,BAR
+942,56,Monseñor Nouel,몬세뇨르노우엘,194505,MON,MON
+943,56,San Cristóbal,산크리스토발,660009,SAN,SAN
+944,56,Peravia,페라비아,202250,PER,PER
+945,56,Espaillat,에스파이야트,237101,ESP,ESP
+946,56,Azua,아수아,242109,AZU,AZU
+947,56,Santo Domingo,산토도밍고,2198333,SAN,SAN
+948,56,Valverde,발베르데,190253,VAL,VAL
+949,56,Sanchez Ramírez,산체스라미레스,156238,SAN,SAN
+950,56,Hato Mayor,아토마요르,90773,HAT,HAT
+951,56,María Trinidad Sanchez,마리아트리니다드산체스,141678,MAR,MAR
+952,56,El Seibo,엘세이보,105994,EL ,EL 
+953,56,Monte Plata,몬테플라타,210365,MON,MON
+954,56,Baoruco,바오루코,114967,BAO,BAO
+955,56,Monte Cristi,몬테크리스티,120833,MON,MON
+956,56,Dajabón,다하본,66954,DAJ,DAJ
+957,56,Santiago Rodríguez,산티아고로드리게스,54865,SAN,SAN
+958,56,Independencia,인데펜덴시아,55223,IND,IND
+959,56,Elías Piña,엘리아스피냐,72130,ELí,ELí
+960,56,Hermanas Mirabal,에르마나스미라발,103259,HER,HER
+961,56,Samana,사마나,98820,SAM,SAM
+962,56,Pedernales,페데르날레스,25478,PED,PED
+963,56,San José de Ocoa,산호세데오코아,69204,SAN,SAN
+2620,60,San Salvador,산살바도르,1939427,SAN,SAN
+2621,60,Santa Ana,산타아나,588711,SAN,SAN
+2622,60,San Miguel,산미겔,517877,SAN,SAN
+2623,60,Sonsonate,손소나테,462522,SON,SON
+2624,60,Usulután,우술루탄,398476,USU,USU
+2625,60,Cuscatlán,쿠스카틀란,229260,CUS,CUS
+2626,60,San Vicente,산비센티,183607,SAN,SAN
+2627,60,Ahuachapán,아우아차판,335339,AHU,AHU
+2628,60,La Unión,라우니온,328219,LA ,LA 
+2629,60,Cabañas,카바냐스,177792,CAB,CAB
+2630,60,Chalatenango,찰라테낭고,227699,CHA,CHA
+2631,60,Morazán,모라산,205668,MOR,MOR
+3330,60,La Libertad (El Salvador),라리베르타드(엘살바도르),659633,LA,LA
+3331,60,La Paz (El Salvador),라파스(엘살바도르),308087,LA,LA
+1182,71,Cayenne,카옌,150713,CAY,CAY
+1183,71,Saint-Laurent-du-Maroni,생로렝뒤마로니,44838,SAI,SAI
+1184,71,French Guyana,프랑스령 기아나,1127,FRE,FRE
+1289,77,St. Davids,세인트데이비즈,1321,SAI,SAI
+1290,77,St. Mark,세인트마크,1320,SAI,SAI
+3350,77,St. George (Grenada),세인트조지(그레나다),0,STG,STG
+3353,77,St. Andrew (Grenada),세인트앤드루(그레나다),0,STA,STA
+3358,77,St. John (Grenada),세인트존(그레나다),0,STJ,STJ
+3363,77,St. Patrick (Grenada),세인트패트릭(그레나다),0,STP,STP
+1291,78,Grande-Terre,그랑테르,205329,GRA,GRA
+1292,78,Basse-Terre,바스테르,178160,BAS,BAS
+1294,78,Marie-Galante,마리갈랑트,5867,MAR,MAR
+1295,78,La Désirade,라데지라드,1716,LA ,LA 
+1296,78,Îles-des-Saintes,일르드생트,1314,ÎLE,ÎLE
+1313,80,Guatemala,과테말라,2541581,GUA,GUA
+1314,80,Quezaltenango,케살테낭고,624716,QUE,QUE
+1315,80,Escuintla,에스쿠인틀라,538746,ESC,ESC
+1316,80,Chimaltenango,치말테낭고,446133,CHI,CHI
+1317,80,Quiché,키체,655510,QUI,QUI
+1318,80,Huehuetenango,우에우에테낭고,846544,HUE,HUE
+1319,80,Totonicapán,토토니카판,339254,TOT,TOT
+1320,80,Izabal,이사발,314306,IZA,IZA
+1321,80,Alta Verapaz,알타베라파스,776246,ALT,ALT
+1322,80,Jalapa,할라파,242926,JAL,JAL
+1323,80,Sololá,솔롤라,307661,SOL,SOL
+1324,80,Suchitepéquez,수치테페케스,403945,SUC,SUC
+1325,80,Chiquimula,치키물라,302485,CHI,CHI
+1326,80,San Marcos,산마르코스,794951,SAN,SAN
+1327,80,Sacatepéquez,사카테페케스,248019,SAC,SAC
+1328,80,Retalhuleu,레탈룰레우,241411,RET,RET
+1329,80,Zacapa,사카파,200167,ZAC,ZAC
+1330,80,Jutiapa,후티아파,389085,JUT,JUT
+1331,80,Petén,페텐,366735,PET,PET
+1332,80,Santa Rosa,산타로사,301370,SAN,SAN
+1333,80,Baja Verapaz,바하베라파스,215915,BAJ,BAJ
+1334,80,El Progreso,엘프로그레소,139490,EL ,EL 
+1377,83,Demerara-Mahaica,데메라라마하이카,243670,DEM,DEM
+1378,83,Upper Demerara-Berbice,어퍼데메라라버비스,49257,UPP,UPP
+1379,83,East Berbice-Corentyne,이스트버비스코렌타인,55747,EAS,EAS
+1380,83,Cuyuni-Mazaruni,쿠유니마사루니,11157,CUY,CUY
+1381,83,Mahaica-Berbice,마하이카버비스,10165,MAH,MAH
+1382,83,Essequibo Islands-West Demerara,에세키보아일랜즈스웨스트데메라라,3073,ESS,ESS
+1383,83,Pomeroon-Supenaam,포러룬슈프냄,1331,POM,POM
+1384,84,Artibonite,아르티보니트,275946,ART,ART
+1385,84,Nord-Ouest,노르웨스트,46501,NOR,NOR
+1386,84,Sud-Est,수데,33563,SUD,SUD
+1387,84,GrandAnse,그랑당스,50199,GRA,GRA
+1388,84,Nord-Est,노르에,34000,NOR,NOR
+3343,84,Centre (Haiti),상트르(아이티),0,CEN,CEN
+3344,84,Nord (Haiti),노르(아이티),0,NOR,NOR
+3345,84,Ouest (Haiti),웨스트(아이티),0,OUE,OUE
+3346,84,Sud (Haiti),쉬드(아이티),0,SUD,SUD
+3347,84,Nippes,니프,0,NIP,NIP
+1389,86,Distrito Central,디스트리토센트랄,850848,DIS,DIS
+1390,86,Cortés,코르테스,1202510,COR,COR
+1391,86,Atlántida,아틀란티다,344099,ATL,ATL
+1392,86,Yoro,요로,465414,YOR,YOR
+1393,86,Choluteca,촐루테카,390805,CHO,CHO
+1394,86,Comayagua,코마야과,352881,COM,COM
+1395,86,El Paraíso,엘파라이소,350054,EL ,EL 
+1396,86,Olancho,올란초,419561,OLA,OLA
+1397,86,Colón (Honduras),콜론(온두라스),246708,COL,COL
+1398,86,Copán,코판,288766,COP,COP
+1399,86,Valle,바예,151841,VAL,VAL
+1400,86,Santa Barbara,산타바바라,342054,SAN,SAN
+1401,86,Intibucá,인티부카,179862,INT,INT
+1402,86,Francisco Morazán,프란시스코모라산,1180676,FRA,FRA
+1403,86,Ocotepeque,오코테페케,108029,OCO,OCO
+1404,86,Lempira,렘피라,250067,LEM,LEM
+1405,86,Islas de la Bahía,이슬라스데라바이아,38073,ISL,ISL
+1406,86,Gracias a Dios,그라시아스아디오스,67384,GRA,GRA
+3332,86,La Paz (Honduras),라파스(온두라스),156560,LA,LA
+1622,97,Kingston,킹스턴,583958,KIN,KIN
+1623,97,St. Catherine,세인트캐서린,247879,SAI,SAI
+1624,97,Manchester,맨체스터,47115,MAN,MAN
+1625,97,Clarendon,클래런든,44755,CLA,CLA
+1626,97,Westmoreland,웨스트모얼런드,18616,WES,WES
+1627,97,Portland,포틀랜드,14234,POR,POR
+1628,97,St. Ann,세인트앤,36771,SAI,SAI
+1629,97,St. Thomas,세인트토마스,35394,SAI,SAI
+1630,97,Trelawney,트렐로니,11228,TRE,TRE
+1631,97,St. Elizabeth,세인트엘리자베스,11191,SAI,SAI
+1632,97,Hanover,해노버,6289,HAN,HAN
+3354,97,St. Andrew (Jamaica),세인트앤드루(자메이카),0,STA,STA
+3355,97,St. James (Jamaica),세인트제임스(자메이카),0,STJ,STJ
+3362,97,St. Mary (Jamaica),세인트메리(자메이카),0,STM,STM
+1993,120,Fort-de-France,포르드프랑스,167684,FOR,FOR
+1994,120,La Trinité,라트리니트,97789,LA ,LA 
+1995,120,Le Marin,르마랭,89551,LE ,LE 
+1996,120,Saint-Pierre,생피에르,272425,SAI,SAI
+2018,124,México,멕시코,15175862,MéX,MéX
+2019,124,Jalisco,할리스코,7350682,JAL,JAL
+2020,124,Chihuahua,치와와,3406465,CHI,CHI
+2021,124,Puebla,푸에블라,5779829,PUE,PUE
+2022,124,Baja California,바하칼리포니아,3155070,BAJ,BAJ
+2023,124,Nuevo León,누에보레온,4653458,NUE,NUE
+2024,124,Guanajuato,과나후아토,5486372,GUA,GUA
+2025,124,Yucatan,유카탄,1955577,YUC,YUC
+2026,124,San Luis Potosí,산루이스포토시,2585518,SAN,SAN
+2027,124,Aguascalientes,아과스탈리엔테스,1184996,AGU,AGU
+2028,124,Guerrero,게레로,3388768,GUE,GUE
+2029,124,Coahuila,코아우일라,2748391,COA,COA
+2030,124,Querétaro,케레타로,1827937,QUE,QUE
+2031,124,Sonora,소노라,2662480,SON,SON
+2032,124,Michoacan,미초아칸,4351037,MIC,MIC
+2033,124,Sinaloa,시날로아,2767761,SIN,SIN
+2034,124,Veracruz,베라크루스,7643194,VER,VER
+2035,124,Quintana Roo,킨타나로,1325578,QUI,QUI
+2036,124,Tamaulipas,타마울리파스,3268554,TAM,TAM
+2037,124,Chiapas,치아파스,4796580,CHI,CHI
+2038,124,Durango,두랑고,1632934,DUR,DUR
+2039,124,Tabasco,타바스코,2238603,TAB,TAB
+2040,124,Morelos,모렐로스,1777227,MOR,MOR
+2041,124,Hidalgo,히달고,2665018,HID,HID
+2042,124,Nayarit,나야리트,1084979,NAY,NAY
+2043,124,Oaxaca,오악사카,3801962,OAX,OAX
+2044,124,Campeche,캄페체,822441,CAM,CAM
+2045,124,Baja California Sur,바하칼리포르니아수르,637026,BAJ,BAJ
+2046,124,Colima,콜리마,650555,COL,COL
+2047,124,Zacatecas,사카테카스,1490668,ZAC,ZAC
+2048,124,Tlaxcala,틀락스칼라,1169936,TLA,TLA
+3317,124,Distrito Federal de México,디스트리토페데랄데멕시코,8851080,DIS,DIS
+981,133,Bonaire,보네러,15800,BON,BON
+982,133,Sint Eustatius,신트외스타티위스,3100,SIN,SIN
+2227,136,Managua,마나과,1380300,MAN,MAN
+2228,136,León (Nicaragua),레온(니카라과),389600,LEó,LEó
+2229,136,Chinandega,치난데가,441300,CHI,CHI
+2230,136,Masaya,마사야,317500,MAS,MAS
+2232,136,Estelí,에스텔리,215400,EST,EST
+2233,136,Matagalpa,마타갈파,484900,MAT,MAT
+2234,136,Atlantico Sur,아틀란티코수르,382100,ATL,ATL
+2235,136,Chontales,촌탈레스,182000,CHO,CHO
+2236,136,Nueva Segovia,누에바세고비아,211200,NUE,NUE
+2237,136,Carazo,카라소,177100,CAR,CAR
+2238,136,Jinotega,히노테가,297300,JIN,JIN
+2239,136,Atlantico Norte,아틀란티코노르테,249700,ATL,ATL
+2240,136,Rivas,리바스,166900,RIV,RIV
+2241,136,Boaco,보아코,171000,BOA,BOA
+2242,136,Madriz,마드리스,133300,MAD,MAD
+2243,136,Río San Juan,리오산후안,95500,RíO,RíO
+3335,136,Granada (Nicaragua),그라나다(니카라과),190600,GRA,GRA
+2349,145,Panamá,파나마,1663913,PAN,PAN
+2350,145,Chiriquí,치리키,416873,CHI,CHI
+2351,145,Veraguas,베라과스,226641,VER,VER
+2352,145,Herrera,헤레라,107911,HER,HER
+2353,145,Bocas del Toro,보카스델토로,125461,BOC,BOC
+2354,145,Coclé,코클레,233708,COC,COC
+2355,145,Los Santos,로스산토스,83485,LOS,LOS
+2356,145,Kuna Yala,쿠나얄라,36487,KUN,KUN
+2357,145,Darién,다리엔,48378,DAR,DAR
+2358,145,Ngöbe Buglé,응가베부글레,156747,NGö,NGö
+3325,145,Colón (Panama),콜론(파나마),241928,COL,COL
+3326,145,Emberá,엠베라,9544,EMB,EMB
+2449,151,Bayamón,바야몬,349203,BAY,BAY
+2450,151,Carolina,카롤리나,237341,CAR,CAR
+2451,151,Ponce,폰세,228869,PON,PON
+2452,151,Humacao,후마카오,253465,HUM,HUM
+2453,151,Mayagüez-Aguadilla,마야게스아과디야,163088,MAY,MAY
+2454,151,Arecibo,아레시보,163880,ARE,ARE
+2455,151,Guayama,과야마,128533,GUA,GUA
+2456,151,Puerto Rico,푸에르토리코,17631,PUE,PUE
+3316,151,San Juan (Puerto Rico),산후안(푸에르토리코),418140,SAN,SAN
+2611,158,Castries,캐스트리스,12980,CAS,CAS
+2612,158,Vieux Fort,뷰포르,4629,VIE,VIE
+2613,158,Micoud,미쿠,3458,MIC,MIC
+2614,158,Dennery,데너리,2892,DEN,DEN
+2615,158,Soufrière,수프리에르,2878,SOU,SOU
+2616,158,Gros Inlet,그로스인렛,2448,GRO,GRO
+2617,158,Anse-la-Raye,앙스라레,1247,ANS,ANS
+2618,158,Laborie,라보리,1133,LAB,LAB
+2619,160,Miquelon-Langlade,미클롱랑글라드,1141,MIQ,MIQ
+2810,180,St. George Basseterre,세인트조지바스테르,12920,SAI,SAI
+2811,180,St. Paul Charlestown,세인트폴찰스타운,1538,SAI,SAI
+2812,180,St. Paul Capesterre,세인트폴케이프스테르,1183,SAI,SAI
+3268,181,Charlotte,샬럿,4095,CHA,CHA
+3351,181,St. George (St. Vincent & The Grenadines),세인트조지(세인트빈센트 그레나딘),0,STG,STG
+3047,197,Chaguanas,차과나스,72159,CHA,CHA
+3048,197,San Juan-Laventville,산후안라벤트빌,61492,SAN,SAN
+3049,197,San Fernando,산페르난도,56380,SAN,SAN
+3050,197,Port of Spain,포트오브스페인,49657,POR,POR
+3051,197,Arima,아리마,34997,ARI,ARI
+3052,197,Princes Town,프린스타운,37700,PRI,PRI
+3053,197,Point Fortín,포인트포틴,18917,POI,POI
+3054,197,Tunapuna-Piarco,투나푸나피아르코,44879,TUN,TUN
+3055,197,Sangre Grande,상그레그란데,18812,SAN,SAN
+3056,197,Siparia,시파리아,8568,SIP,SIP
+3057,197,Couva-Tabaquite-Talparo,쿠파타바키테탈파로,8492,COU,COU
+3058,197,Peñal Débé,페냘데베,8026,PEñ,PEñ
+3059,197,Tobago,토바고,4595,TOB,TOB
+3060,197,Diego Martín,디에고마르틴,4342,DIE,DIE
+3061,197,Mayaro-Río Claro,마야로리오클라로,2808,MAY,MAY
+3176,202,US Virgin Islands,미국령 버진아일랜드,110000,VIR,VIR
+3359,202,St. John (Virgin Islands),세인트존(버진아일랜드),0,STJ,STJ
+118,206,New York,뉴욕,19378102,NY,NY
+119,206,California,캘리포니아,37253956,CA,CA
+120,206,Illinois,일리노이,12830632,IL,IL
+121,206,Texas,텍사스,25145561,TX,TX
+122,206,Pennsylvania,펜실베이니아,12702379,PA,PA
+123,206,Arizona,아리조나,6392017,AZ,AZ
+124,206,Michigan,미시건,9883640,MI,MI
+125,206,Florida,플로리다,18801310,FL,FL
+126,206,Indiana,인디애나,6483802,IN,IN
+127,206,Ohio,오하이오,11536504,OH,OH
+128,206,Tennessee,테네시,6346105,TN,TN
+129,206,Maryland,메릴랜드,5773552,MD,MD
+130,206,North Carolina,노스캐롤라이나,9535483,NC,NC
+131,206,Wisconsin,위스콘신,5686986,WI,WI
+132,206,Massachusetts,매사추세츠,6547629,MA,MA
+133,206,Washington,워싱턴,6724540,WA,WA
+134,206,Colorado,콜로라도,5029196,CO,CO
+135,206,District of Columbia,컬럼비아 특별구,601723,DC,DC
+136,206,Oregon,오레곤,3831074,OR,OR
+137,206,Nevada,네바다,2700551,NV,NV
+138,206,Oklahoma,오클라호마,3751351,OK,OK
+139,206,New Mexico,뉴멕시코,2059179,NM,NM
+140,206,Louisiana,루이지애나,4533372,LA,LA
+141,206,Virginia,버지니아,8001024,VA,VA
+142,206,Missouri,미주리,5988927,MO,MO
+143,206,Georgia,조지아,9687653,GA,GA
+144,206,Nebraska,네브래스카,1826341,NE,NE
+145,206,Hawaii,하와이,1360301,HI,HI
+146,206,Minnesota,미네소타,5303925,MN,MN
+147,206,Kansas,캔자스,2853118,KS,KS
+148,206,New Jersey,뉴저지,8791894,NJ,NJ
+149,206,Alaska,알래스카,710231,AK,AK
+150,206,Kentucky,켄터키,4339367,KY,KY
+151,206,Alabama,앨러배마,4779736,AL,AL
+152,206,Iowa,아이오와,3046355,IA,IA
+153,206,Idaho,아이다오,1567582,ID,ID
+154,206,Arkansas,아칸소,2915918,AR,AR
+155,206,Utah,유타,2763885,UT,UT
+156,206,Rhode Island,로드아일랜드,1052567,RI,RI
+157,206,Mississippi,미시시피,2967297,MS,MS
+158,206,South Dakota,사우스다코타,814180,SD,SD
+159,206,Connecticut,코네티컷,3574097,CT,CT
+160,206,South Carolina,사우스캐롤라이나,4625364,SC,SC
+161,206,New Hampshire,뉴햄프셔,1316470,NH,NH
+162,206,Montana,몬타나,989415,MT,MT
+163,206,North Dakota,노스다코타,672591,ND,ND
+164,206,Delaware,델라웨어,900877,DE,DE
+165,206,Maine,메인,1328361,ME,ME
+166,206,Wyoming,와이오밍,563626,WY,WY
+167,206,West Virginia,웨스트버지니아,1852994,WV,WV
+168,206,Vermont,버몬트,625741,VT,VT
+979,231,Curaçao,퀴라소,141766,CUR,CUR
+980,232,Sint Maarten,신트마르턴,37429,SIN,SIN
+3312,235,Montserrat,몬트세랫,5900,MON,MON
+882,236,Grand Turk,그랜드터크,5525,GRA,GRA
+883,236,South Caicos & East Caicos,사우스케이커스 이스트케이커스,1743,SOU,SOU
+1293,243,Saint-Barthélemy,생바르텔레미,5988,SAI,SAI
+3307,244,Saint-Martin,생마르탱,36661,SAI,SAI
+912,250,Nuuk,누크,14798,NUU,NUU
+914,250,Sisimiut,시시미웃,5227,SIS,SIS
+915,250,Ilulissat,일루리사트,4413,ILU,ILU
+916,250,Qaqortoq,카콕톡,3224,QAQ,QAQ
+917,250,Aasiaat,아시앗,3115,AAS,AAS
+918,250,Maniitsoq,마니촉,2866,MAN,MAN
+920,250,Paamiut,파미웃,1862,PAA,PAA
+921,250,Ammassalik,아마살리크,1829,AMM,AMM
+922,250,Narsaq,나르삭,1709,NAR,NAR
+923,250,Nanortalik,나녹탈릭,1509,NAN,NAN
+924,250,Qasigiannguit,카시아누이트,1341,QAS,QAS
+925,250,Uummannaq,우마낙,1275,UUM,UUM
+926,250,Upernavik,우페르나빅,1129,UPE,UPE
+173,4,Western,웨스턴,32435,WES,WES
+174,4,Eastern,이스턴,23441,EAS,EAS
+241,12,New South Wales,뉴사우스웨일스,6967200,NSW,NSW
+242,12,Victoria,빅토리아,5297600,VIC,VIC
+243,12,Queensland,퀸즐랜드,4279400,QLD,QLD
+244,12,Western Australia,웨스턴오스트레일리아,2163200,WA,WA
+245,12,South Australia,사우스오스트레일리아,1601800,SA,SA
+246,12,Australian Capital Territory,오스트레일리안캐피털테리토리,344200,ACT,ACT
+247,12,Tasmania,태즈매니아,498200,TAS,TAS
+248,12,Northern Territory,노던테리토리,219900,NT,NT
+835,46,Rarotonga,라로통가,13373,RAR,RAR
+1123,68,Central,센트럴,4632632,CEN,CEN
+1124,68,Northern,노던,1692205,NOR,NOR
+3376,68,Western,웨스턴,0,WEF,WEF
+3377,68,Eastern,이스턴,0,EAF,EAF
+2210,134,Îles,일르,26523,ÎLE,ÎLE
+3394,134,North Province,노스프로빈스,0,NPC,NPC
+3395,134,South Province,사우스프로빈스,0,SPC,SPC
+2211,135,Auckland,오클랜드,1462000,AUC,AUC
+2212,135,Canterbury,캔터베리,565800,CAN,CAN
+2213,135,Wellington,웰링턴,483200,WEL,WEL
+2214,135,Waikato,와이카토,409300,WAI,WAI
+2215,135,Otago,오타고,207400,OTA,OTA
+2216,135,Bay of Plenty,베이오브플렌티,275000,BAY,BAY
+2217,135,Manawatu-Wanganui,마나와투왕가누이,231500,MAN,MAN
+2218,135,Hawke's Bay,호크스베이,154800,HAW,HAW
+2219,135,Northland,노스랜드,157300,NOR,NOR
+2220,135,Taranaki,타라나키,109100,TAR,TAR
+2221,135,Southland,사우스랜드,94200,SOU,SOU
+2222,135,Nelson,넬슨,45500,NEL,NEL
+2223,135,Gisborne,기스본,46600,GIS,GIS
+2224,135,Marlborough,말버러,45300,MAR,MAR
+2225,135,Tasman,태즈먼,47300,TAS,TAS
+2226,135,West Coast,웨스트코스트,32700,WES,WES
+2359,146,National Capital District,내셔널캐피털디스트릭트,283733,NAT,NAT
+2360,146,Morobe,모로베,106926,MOR,MOR
+2361,146,North Solomons,북솔로몬,46793,NOR,NOR
+2362,146,Western Highlands,웨스턴하일랜즈,33623,WES,WES
+2363,146,Oro,오로,34397,ORO,ORO
+2364,146,Madang,마당,28473,MAD,MAD
+2365,146,East New Britain,이스트뉴브리튼,34347,EAS,EAS
+2366,146,Southern Highlands,서던하일랜즈,43500,SOU,SOU
+2367,146,West New Britain,웨스트뉴브리튼,19861,WES,WES
+2368,146,Eastern Highlands,이스턴하일랜즈,27012,EAS,EAS
+2369,146,East Sepik,이스트세픽,27454,EAS,EAS
+2370,146,Fly River,플라이리버,32597,FLY,FLY
+2371,146,New Ireland,뉴아일랜드,15866,NEW,NEW
+2372,146,Milne Bay,밀른베이,13733,MIL,MIL
+2373,146,Sandaun,산다운,11204,SAN,SAN
+2374,146,Simbu,심부,9383,SIM,SIM
+2375,146,Papua New Guinea,파푸아뉴기니,7345,PAP,PAP
+2376,146,Manus,매너스,5806,MAN,MAN
+2377,146,Gulf,걸프,5646,GUL,GUL
+2378,146,Enga,엥가,5536,ENG,ENG
+2632,161,Apia Urban Area,아피아어번에이리어,40407,API,API
+2633,161,North West Upolu,노스웨스트우폴루,40817,NOR,NOR
+2634,161,Rest of Upolu,레스트오브우폴루,10938,RES,RES
+2635,161,Savaii,사바이,2348,SAV,SAV
+2692,174,Guadalcanal,과달카날,56298,GUA,GUA
+2693,174,Malaita,말라이타,4336,MAL,MAL
+2694,174,Isabel,이사벨,2689,ISA,ISA
+2695,174,Makira & Ulawa,마키라 울라와,1122,MAK,MAK
+3382,174,Western,웨스턴,0,WES,WES
+3383,174,Central,센트럴,0,CES,CES
+2910,188,Îles du Vent,일르뒤방,193987,ÎLE,ÎLE
+2911,188,Îles sous le Vent,일수르방,24148,ÎLE,ÎLE
+2912,188,Tuamotu-Gambier,투아모투갬비어,6130,TUA,TUA
+2913,188,Marquises,마르키즈,5593,MAR,MAR
+2914,188,Tubuai,투부아이,1044,TUB,TUB
+3043,196,Tongatapu,통가타푸,37408,TON,TON
+3044,196,Vavau,바바우,4320,VAV,VAV
+3045,196,Haapai,하파이,1738,HAA,HAA
+3046,196,Eua,에우아,1241,EUA,EUA
+3235,209,Shefa,셰파,35901,SHE,SHE
+3236,209,Sanma,산마,15348,SAN,SAN
+3237,209,Malampa,말람파,2998,MAL,MAL
+3238,209,Tafea,타페아,1437,TAF,TAF
+3239,209,Torba,토르바,1171,TOR,TOR
+3269,213,Hahake,하하케,1295,HAH,HAH
+1712,217,Tarawa South,타라와사우스,48140,TAR,TAR
+1713,217,Abaiang,아바이앙,3822,ABA,ABA
+1714,217,Tarawa North,타라와노스,2715,TAR,TAR
+1715,217,Nonouti,노노우티,2631,NON,NON
+1716,217,Butaritari,부타리타리,2583,BUT,BUT
+1717,217,Tabiteuea North,타비테우에아노스,2230,TAB,TAB
+1718,217,Beru,베루,1993,BER,BER
+1719,217,Marakei,마라케이,1916,MAR,MAR
+1720,217,Maiana,마이아나,1476,MAI,MAI
+1721,217,Nikunau,니쿠나우,1414,NIK,NIK
+1722,217,Makin,메이킨,1258,MAK,MAK
+1723,217,Teraina,테라이나,1200,TER,TER
+1724,217,Arorae,아로라에,1174,ARO,ARO
+2333,219,Koror,코로르,12621,KOR,KOR
+3399,219,Melekeok,멜레케옥,391,MEL,MEL
+1991,220,Majuro,마주로,25290,MAJ,MAJ
+1992,220,Kwajalein,크와절린,9824,KWA,KWA
+3175,221,Funafuti,푸나푸티,6320,FUN,FUN
+2049,222,Chuuk,추크,35971,CHU,CHU
+2050,222,Pohnpei,폰페이,28634,POH,POH
+2051,222,Kusaie,쿠사이에,6614,KUS,KUS
+2052,222,Micronesia,미크로네시아,4187,MIC,MIC
+2053,222,Yap,얍,3725,YAP,YAP
+2166,226,Aiwo,아이오,4559,AIW,AIW
+169,229,Saipan,사이판,62392,SAI,SAI
+170,229,Tinian,티니안,3540,TIN,TIN
+171,229,Rota,로타,3283,ROT,ROT
+3306,239,Easter Island,이스터인,4888,EAS,EAS
+3314,251,Niue,니우에섬,1400,NIU,NIU
+3315,252,Tokelau,토켈라우 제도,1400,TOK,TOK
+205,9,Buenos Aires,부에노스아이레스,15594428,BUE,BUE
+206,9,Ciudad de Buenos Aires,시우다드데부에노스아이레스,2891082,CIU,CIU
+207,9,Santa Fé,산타페,3200736,SAN,SAN
+208,9,Mendoza,멘도사,1741610,MEN,MEN
+209,9,Tucumán,투쿠만,1448200,TUC,TUC
+210,9,Salta,살타,1215207,SAL,SAL
+211,9,San Juan (Argentina),산후안(아르헨티나),680427,SAN,SAN
+212,9,Chaco,차코,1053466,CHA,CHA
+213,9,Santiago del Estero,산티아고델에스테로,896461,SAN,SAN
+214,9,Corrientes,코리엔테스,1236300,COR,COR
+215,9,Misiones,미시오네스,1097829,MIS,MIS
+216,9,Jujuy,후후이,672260,JUJ,JUJ
+217,9,Entre Ríos,엔트레리오스,612335,ENT,ENT
+218,9,Neuquén,네켄,550334,NEU,NEU
+219,9,Formosa,포르모사,527895,FOR,FOR
+220,9,Catamarca,카타마르카,367820,CAT,CAT
+221,9,San Luis,산루이스,431588,SAN,SAN
+222,9,La Rioja (Argentina),라리오하(아르헨티나),331847,LA ,LA 
+223,9,Córdoba,코르도바,3304825,COR,COR
+224,9,Chubut,추부트,506668,CHU,CHU
+225,9,La Pampa,라팜파,316940,LA ,LA 
+226,9,Río Negro,리오네그로,633374,RíO,RíO
+227,9,Santa Cruz,산타크루스,272524,SAN,SAN
+228,9,Tierra del Fuego,티에라델푸에고,126190,TIE,TIE
+477,25,Cochabamba,코차밤바,987647,COC,COC
+478,25,La Paz (Bolivia),라파스(볼리비아),1841261,LA ,LA 
+479,25,Chuquisaca,추키사카,248694,CHU,CHU
+480,25,Oruro,오루로,247863,ORU,ORU
+481,25,Tarija,타리하,294724,TAR,TAR
+482,25,Potosí,포토시,248060,POT,POT
+483,25,Beni,베니,277525,BEN,BEN
+484,25,Pando,판도,26585,PAN,PAN
+510,28,São Paulo,상파울루,41252160,SãO,SãO
+511,28,Rio de Janeiro,리우데자네이루,15993583,RIO,RIO
+512,28,Bahia,바히아,14021432,BAH,BAH
+513,28,Minas Gerais,미나스제라이스,19595309,MIN,MIN
+514,28,Ceará,세아라,5481923,CEA,CEA
+515,28,Distrito Federal do Brasil,지스트리투페데라우두브라지우,2562963,DIS,DIS
+516,28,Parana,파라나,10439601,PAR,PAR
+517,28,Amazonas (Brazil),아마조나스(브라질),3480937,AMA,AMA
+518,28,Pernambuco,페르남부쿠,8796032,PER,PER
+519,28,Pará,파라,7588078,PAR,PAR
+520,28,Rio Grande do Sul,히우그란지두술,10695532,RIO,RIO
+521,28,Goiás,고이아스,6004045,GOI,GOI
+522,28,Alagoas,알라고아스,3168922,ALA,ALA
+523,28,Maranhão,마라냥,6569683,MAR,MAR
+524,28,Rio Grande do Norte,히우그란지두노르치,3168133,RIO,RIO
+525,28,Piauí,피아우이,3119015,PIA,PIA
+526,28,Mato Grosso do Sul,마투그로수두술,2449341,MAT,MAT
+527,28,Paraíba,파라이바,3766834,PAR,PAR
+528,28,Mato Grosso,마투그로수,3033991,MAT,MAT
+529,28,Sergipe,세르지피,2068031,SER,SER
+530,28,Santa Catarina,산타카타리나,6249682,SAN,SAN
+531,28,Espírito Santo,이스피리투산투,3511672,ESP,ESP
+532,28,Amapá,아마파,668689,AMA,AMA
+533,28,Rondônia,혼도니아,1560501,RON,RON
+534,28,Acre,에이커,732793,ACR,ACR
+535,28,Roraima,호라이마,451227,ROR,ROR
+536,28,Tocantins,토칸칭스,1383453,TOC,TOC
+733,41,Metropolitana,메트로폴리타나,6061185,MET,MET
+734,41,Antofagasta,안토파가스타,493984,ANT,ANT
+735,41,Valparaíso,발파라이소,1539852,VAL,VAL
+736,41,Biobío,비오비오,1861562,BIO,BIO
+737,41,Araucanía,아라우카니아,869535,ARA,ARA
+738,41,Tarapacá,타라파카,238950,TAR,TAR
+739,41,Libertador General Bernardo O'Higgins,리베르타도르헤네랄베르나르도오히긴스,780627,LIB,LIB
+740,41,Maule,몰,908097,MAU,MAU
+741,41,Coquimbo,코킴보,603210,COQ,COQ
+742,41,Los Lagos,로스라고스,716739,LOS,LOS
+743,41,Atacama,아타카마,254336,ATA,ATA
+744,41,Magellanes y Antártica Chilena,마헤야네스이안타르티카칠레나,150826,MAG,MAG
+745,41,Aisén,아이센,91492,AIS,AIS
+3338,41,Arica y Parinacota,아리카이파리나코타,189644,ARI,ARI
+3339,41,Los Ríos (Chile),로스리오스(칠레),356396,LOS,LOS
+779,44,Bogota,보고타,7117984,BOG,BOG
+780,44,Valle del Cauca,바예델카우카,4524678,VAL,VAL
+781,44,Antioquia,안티오키아,5750478,ANT,ANT
+782,44,Atlántico,아틀란티코,2365663,ATL,ATL
+783,44,Bolívar (Colombia),볼리바르(콜롬비아),2229967,BOL,BOL
+784,44,Norte de Santander,노르테데산탄데르,1493932,NOR,NOR
+785,44,Santander,산탄데르,2085084,SAN,SAN
+786,44,Risaralda,리사랄다,1024362,RIS,RIS
+787,44,Magdalena,막달레나,1403318,MAG,MAG
+788,44,Tolima,톨리마,1312972,TOL,TOL
+789,44,Nariño,나리뇨,1775139,NAR,NAR
+790,44,Caldas,칼다스,1170187,CAL,CAL
+791,44,Huila,우일라,994218,HUI,HUI
+792,44,Meta,메타,771089,MET,MET
+793,44,Quindío,킨디오,613375,QUI,QUI
+794,44,Cundinamarca,쿤디나마르카,2280037,CUN,CUN
+795,44,César,세자르,1050303,CéS,CéS
+796,44,Sucre (Colombia),수크레(콜롬비아),868648,SUC,SUC
+797,44,Cauca,카우카,1363054,CAU,CAU
+798,44,La Guajira,라과히라,524619,LA ,LA 
+799,44,Caquetá,카케타,463333,CAQ,CAQ
+800,44,Boyacá,보야카,1411239,BOY,BOY
+801,44,Chocó,초코,413173,CHO,CHO
+802,44,Arauca,아라우카,282302,ARA,ARA
+803,44,Casanare,카사나레,325713,CAS,CAS
+804,44,San Andrés y Providencia,산안드레스이프로비덴시아,83491,SAN,SAN
+805,44,Putumayo,푸투마요,378483,PUT,PUT
+806,44,Guaviare,과비아레,133236,GUA,GUA
+807,44,Vichada,비차다,97276,VIC,VIC
+808,44,Guainía,과이니아,43314,GUA,GUA
+809,44,Vaupés,바우페스,33152,VAU,VAU
+3318,44,Amazonas (Colombia),아마소나스(콜롬비아),80360,AMA,AMA
+3328,44,Córdoba,코르도바,1392905,COR,COR
+996,58,Guayas,과야스,2820853,GUA,GUA
+997,58,Pichincha,피친차,1657673,PIC,PIC
+998,58,Azuay,아주아이,294086,AZU,AZU
+999,58,El Oro,엘오로,403007,EL ,EL 
+1000,58,Manabí,마나비,647575,MAN,MAN
+1001,58,Tungurahua,퉁구라우아,187904,TUN,TUN
+1002,58,Chimborazo,침보라소,151431,CHI,CHI
+1003,58,Los Ríos (Ecuador),로스리오스(에콰도르),336728,LOS,LOS
+1004,58,Loja,로하,189020,LOJ,LOJ
+1005,58,Imbabura,임바부라,174098,IMB,IMB
+1006,58,Esmeraldas,이즈메라우다스,182794,ESM,ESM
+1007,58,Cotopaxi,코토팍시,98951,COT,COT
+1008,58,Carchi,카르치,66148,CAR,CAR
+1009,58,Cañar,카냐르,81130,CAñ,CAñ
+1010,58,Pastaza,파스타사,24881,PAS,PAS
+1011,58,Sucumbíos,수쿰비오스,38991,SUC,SUC
+1012,58,Morona Santiago,모로나산티아고,42183,MOR,MOR
+1013,58,Orellana,오레야나,20313,ORE,ORE
+1014,58,Napo,나포,24481,NAP,NAP
+1015,58,Zamora Chinchipe,사모라친치페,25246,ZAM,ZAM
+1016,58,Galapagos,갈라파고스,19374,GAL,GAL
+3321,58,Bolívar (Ecuador),볼리바르(에콰도르),0,BOL,BOL
+2379,147,Asunción,아순시온,508795,ASU,ASU
+2380,147,Alto Parana,아우투파라나,430559,ALT,ALT
+2381,147,Itapúa,이타푸아,149822,ITA,ITA
+2382,147,Presidente Hayes,프레지덴테아예스,103921,PRE,PRE
+2383,147,Amambay,아맘바이,82195,AMA,AMA
+2384,147,Caaguazú,카아과수,151442,CAA,CAA
+2385,147,Concepción,콘셉시온,63751,CON,CON
+2386,147,Guaira,과이라,60291,GUA,GUA
+2387,147,Ñeembucú,녬부쿠,35959,ÑEE,ÑEE
+2388,147,San Pedro,산페드로,59695,SAN,SAN
+2389,147,Canendiyú,카넨디유,39286,CAN,CAN
+2390,147,Paraguarí,파라과리,53128,PAR,PAR
+2391,147,Boquerón,보케론,28533,BOQ,BOQ
+2392,147,Caazapa,카사파,26599,CAA,CAA
+2393,147,Alto Paraguay,알토파라과이,8662,ALT,ALT
+2394,148,Callao,카야오,7737002,CAL,CAL
+2395,148,Arequipa,아레키파,943342,ARE,ARE
+2396,148,La Libertad (Peru),라리베르타드(페루),1383583,LA ,LA 
+2397,148,Lambayeque,람바예케,931212,LAM,LAM
+2398,148,Loreto,로레토,561552,LOR,LOR
+2399,148,Junín,후닌,716229,JUN,JUN
+2400,148,Piura,피우라,1145431,PIU,PIU
+2401,148,Ancash,앙카스,505937,ANC,ANC
+2402,148,Cusco,쿠스코,428006,CUS,CUS
+2403,148,Ucayali,우카얄리,348696,UCA,UCA
+2404,148,Tacna,타크나,294504,TAC,TAC
+2405,148,Ica,이카,606518,ICA,ICA
+2406,148,Puno,푸노,469026,PUN,PUN
+2407,148,Huanuco,우아누코,240629,HUA,HUA
+2408,148,Ayacucho,아야쿠초,200696,AYA,AYA
+2409,148,Cajamarca,카하마르카,288301,CAJ,CAJ
+2410,148,San Martín,산마르틴,417037,SAN,SAN
+2411,148,Tumbes,툼베스,188019,TUM,TUM
+2412,148,Lima Provincias,리마브로빈시아스,589478,LIM,LIM
+2413,148,Pasco,파스코,176265,PAS,PAS
+2414,148,Apurímac,아푸리막,85545,APU,APU
+2415,148,Moquegua,모케과,122635,MOQ,MOQ
+2416,148,Huancavelica,우안카벨리카,52333,HUA,HUA
+2417,148,Madre de Dios,마드레데디오스,80895,MAD,MAD
+3319,148,Amazonas (Peru),아마소나스(페루),0,AMA,AMA
+2837,183,Paramaribo,파라마리보,220307,PAR,PAR
+2838,183,Wanica,바니카,17735,WAN,WAN
+2839,183,Nickerie,니케리,17639,NIC,NIC
+2840,183,Marowijne,마로베이너,11483,MAR,MAR
+2841,183,Commewijne,코메베이너,15988,COM,COM
+2842,183,Saramacca,사라마카,3112,SAR,SAR
+2843,183,Brokopondo,브로코폰도,4482,BRO,BRO
+2844,183,Coronie,코로니,1800,COR,COR
+3204,207,Montevideo,몬테비디오,1274205,MON,MON
+3205,207,Salto,살토,105796,SAL,SAL
+3206,207,Canelones,카넬로네스,504425,CAN,CAN
+3207,207,Paysandú,파이산두,99134,PAY,PAY
+3208,207,Rivera,리베라,92707,RIV,RIV
+3209,207,Maldonado,말도나도,124698,MAL,MAL
+3210,207,Tacuarembó,타콰렘보,51854,TAC,TAC
+3211,207,Cerro Largo,세후라르구,73040,CER,CER
+3212,207,Soriano,소리아노,72712,SOR,SOR
+3213,207,Artigas,아르티가스,64202,ART,ART
+3214,207,Lavalleja,라바예하,50250,LAV,LAV
+3215,207,Durazno,두라스노,53482,DUR,DUR
+3216,207,Treinta y Tres,트레인타이트레스,40904,TRE,TRE
+3217,207,Rocha,로차,58912,ROC,ROC
+3218,207,Colonia,코로니아,96809,COL,COL
+3219,207,Flores,플로레스,22166,FLO,FLO
+3220,207,Tacuarembz,타콰렘브스,20914,TAC,TAC
+3340,207,Florida (Uruguay),플로리다(우루과이),68181,FLO,FLO
+3240,210,Zulia,술리아,3520376,ZUL,ZUL
+3241,210,Distrito Capital,디스트리토카피탈,2284291,DIS,DIS
+3242,210,Carabobo,카라보보,2106264,CAR,CAR
+3243,210,Lara,라라,1751625,LAR,LAR
+3244,210,Anzoátegui,안소아테기,1440876,ANZ,ANZ
+3245,210,Monagas,모나가스,828363,MON,MON
+3246,210,Aragua,아라과,1629433,ARA,ARA
+3247,210,Miranda,미란다,2789073,MIR,MIR
+3248,210,Barinas,바리나스,730407,BAR,BAR
+3249,210,Táchira,타치라,1145374,TAC,TAC
+3250,210,Mérida,메리다,819760,MéR,MéR
+3251,210,Falcón,팔콘,877386,FAL,FAL
+3252,210,Portuguesa,포르투게사,848259,POR,POR
+3253,210,Guárico,과리코,723965,GUA,GUA
+3254,210,Trujillo,트루히요,691908,TRU,TRU
+3255,210,Yaracuy,야라쿠이,499049,YAR,YAR
+3256,210,Nueva Esparta,누에바에스파르타,426337,NUE,NUE
+3257,210,Cojedes,코헤데스,291234,COJ,COJ
+3258,210,Apure,아푸레,457685,APU,APU
+3259,210,Vargas,바르가스,329447,VAR,VAR
+3260,210,Delta Amacuro,델타아마쿠로,149427,DEL,DEL
+3320,210,Amazonas (Venezuela),아마소나스(베네수엘라),136506,AMA,AMA
+3322,210,Bolívar (Venezuela),볼리바르(베네수엘라),1490612,BOL,BOL
+3323,210,Sucre (Venezuela),수크레(베네수엘라),895978,SUC,SUC
+3308,242,Falkland Islands,포클랜드 제도,3140,FAL,FAL
+3402,254,Haudenosaunee,호덴로소니,1500000,HAU,HAU
+3403,254,Cherokee,체로키,1000000,CHR,CHR
+3404,254,Navajo,나바호,750000,NAV,NAV
+3405,254,Anishinaabe,아니시나abe,700000,ANI,ANI
+3406,254,Lakota,라코타,650000,LAK,LAK
+3407,254,Inuit,이뉴잇,500000,INU,INU
+3408,254,Creek,크릭,500000,CRK,CRK
+3409,254,Pueblo,푸에블로,500000,PUE,PUE
+3410,254,Muckleshoot,머클슛,500000,MUK,MUK
+3411,254,Métis,메티스,400000,MET,MET
+3412,254,Apache,아파치,400000,APA,APA
+3413,254,Seminole,세미놀,400000,SEM,SEM
+3414,254,Choctaw,초크토,400000,CHO,CHO
+3415,254,Blackfoot,블랙풋,300000,BLF,BLF
+3416,254,Cree,크리,300000,CRE,CRE
+3417,254,Shosone,쇼숀,100000,SHO,SHO
+3418,254,Ute,유트,100000,UTE,UTE
+3419,254,Spokane,스포캔,100000,SPO,SPO
+3420,254,Pomo,포모,100000,POM,POM
+3421,254,Sioux,수,100000,SIO,SIO
+3422,255,Woqooyi Galbeed,워코이갈베드,5700000,WG,WG
+3430,29,Virgin Gorda,Virgin Gorda,2500,VG,VG
+3431,29,Anegada,Anegada,300,ANE,ANE
+3432,29,Jost Van Dyke,Jost Van Dyke,300,JVD,JVD
+3433,223,Monaco-Ville,Monaco-Ville,1000,MCV,MCV
+3434,223,Larvotto,Larvotto,5500,LAR,LAR
+3435,25,Santa Cruz,산타크루스,1740300,SCZ,SCZ
+3436,254,Salish Coast,Salish Coast,500000,SAL,SAL
+3437,35,Littoral (Cameroon),리토랄,1338082,LT,LT
+3438,254,Quechua,케추아,300000,QUE,QUE

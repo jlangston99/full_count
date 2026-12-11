@@ -1,0 +1,20 @@
+---
+description: UI work must be designed and verified for dark mode (user’s primary theme)
+alwaysApply: true
+---
+
+# Dark mode first (UI)
+
+The user plays in **dark mode** (`data-theme="dark"` / `data-skin="dark-normal"`). Treat dark as the primary target for any frontend work.
+
+## Rules
+
+1. Prefer existing tokens (`--paper`, `--paper-raised`, `--ink`, `--ink-muted`, `--ink-faint`, `--rule`, `--link`, `--accent`, soft variants) over hardcoded light-only grays/whites/blacks.
+2. Never assume a light canvas. Sticky headers, table cells, overlays, and empty states must use `bg-paper` / `bg-paper-raised` (or token CSS vars), not `#fff` / `white` / `bg-white`.
+3. Brand / standings colors used as **text** on paper must stay readable in dark mode (dark navy/maroon on `--paper` disappears). Mix toward `var(--ink)` or use an existing standings-row paint helper — do not apply raw `color_primary` as text without a contrast path.
+4. Charts/SVGs: strokes and labels should use theme tokens (`var(--ink-faint)`, `var(--paper-deep)`, etc.), not fixed `#333` / `#ccc` unless also theme-aware.
+5. When changing UI, mentally (or in browser) check **dark** first; light is secondary unless the ticket is light-only.
+
+## Out of scope
+
+- Do not invent a new theme system; extend the existing skin token packs in `frontend/src/index.css` / `frontend/src/lib/skins.js`.

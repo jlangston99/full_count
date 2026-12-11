@@ -1,0 +1,55 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+*.sqlite3*
+*.db
+*.seed.lock
+*.schema.lock
+*.log
+*.bak
+*.sim-shm
+*.sim-wal
+.pytest_cache/
+
+saves/**
+!saves/.gitkeep
+templates/**
+!templates/.gitkeep
+
+frontend/node_modules/
+frontend/dist/
+
+static/generated/
+
+.logo_review/
+.logo_management/
+
+# local Cursor debug output
+.cursor/debug-*.log
+
+# start-dev.ps1 supervisor crash captures (SIM-363)
+logs/
+!logs/.gitkeep
+
+# one-off scratch dumps at the repo root
+/tmp_*
+/_tmp_*
+/_debug_*
+/_probe_*
+/=
+
+# duplicate world-data exports
+/data/names (2).xml
+/data/geography.xml.sim6.bak
+/data/geography_og.xml
+
+# Local-only data and tooling
+/saves/
+/templates/
+/ootp_sim.sqlite3
+/.logo_management/
+/.logo_review/
+/.venv/
+/.git-backup-before-clean-push/

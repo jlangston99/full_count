@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Dedupe Reviewer</title>
+<link rel="stylesheet" href="/ui/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">LOGO</span>
+    <span class="brand-sub">dedupe reviewer</span>
+  </div>
+
+  <nav class="queues" id="queues"></nav>
+
+  <div class="topbar-right">
+    <div class="stat" title="Files marked for deletion, not yet applied">
+      <span class="stat-value" id="stat-deletes">0</span>
+      <span class="stat-label">queued deletes</span>
+    </div>
+    <div class="stat" title="Disk reclaimed once applied">
+      <span class="stat-value" id="stat-bytes">0 MB</span>
+      <span class="stat-label">reclaimable</span>
+    </div>
+    <button class="btn ghost" id="btn-help" title="Keyboard shortcuts (?)">?</button>
+  </div>
+</header>
+
+<main id="stage">
+  <div class="empty" id="loading">Loading review queue…</div>
+</main>
+
+<footer class="statusbar">
+  <div id="position">—</div>
+  <div class="hints">
+    <kbd>J</kbd>/<kbd>K</kbd> move
+    <kbd>1</kbd>–<kbd>9</kbd> toggle delete
+    <kbd>A</kbd> accept
+    <kbd>Enter</kbd> reviewed
+    <kbd>R</kbd> rename
+    <kbd>T</kbd> take suggestion
+    <kbd>U</kbd> undo
+  </div>
+  <div id="library-root" class="muted"></div>
+</footer>
+
+<!-- Rename -->
+<div class="modal-backdrop" id="rename-modal" hidden>
+  <div class="modal">
+    <h2 id="rename-title">Rename file</h2>
+    <p class="modal-sub" id="rename-path"></p>
+
+    <div id="rename-targets" hidden></div>
+
+    <label class="field-label" for="rename-input">New filename</label>
+    <div class="rename-row">
+      <input type="text" id="rename-input" spellcheck="false" autocomplete="off">
+      <span class="ext" id="rename-ext"></span>
+    </div>
+
+    <div class="suggest-row">
+      <button class="btn small" id="btn-suggest">Suggest from spec</button>
+      <button class="btn small" id="btn-colors">Sample colours</button>
+      <span class="swatches" id="rename-swatches"></span>
+    </div>
+
+    <div class="compliance" id="rename-compliance"></div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" id="rename-cancel">Cancel</button>
+      <button class="btn primary" id="rename-save">Queue rename</button>
+    </div>
+  </div>
+</div>
+
+<!-- Move -->
+<div class="modal-backdrop" id="move-modal" hidden>
+  <div class="modal">
+    <h2>Move to another tag folder</h2>
+    <p class="modal-sub" id="move-path"></p>
+    <label class="field-label" for="move-select">Destination</label>
+    <input type="text" id="move-filter" placeholder="Filter folders…" spellcheck="false" autocomplete="off">
+    <select id="move-select" size="12"></select>
+    <div class="modal-actions">
+      <button class="btn ghost" id="move-cancel">Cancel</button>
+      <button class="btn primary" id="move-save">Queue move</button>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div class="modal-backdrop" id="help-modal" hidden>
+  <div class="modal">
+    <h2>How this works</h2>
+    <div class="help-body">
+      <p><strong>Copies in different folders are tags, not waste.</strong> The same
+      Dodgers mark under <code>!L</code> and <code>!A</code> is filed twice on purpose.
+      Nothing is ever suggested for deletion just because another folder has the same
+      bytes — only extra copies <em>inside one folder</em> are proposed for removal.</p>
+
+      <dl class="queue-help">
+        <dt>Queue A — same-folder exact</dt>
+        <dd>Identical bytes, one folder. Real redundancy, usually a stray
+        “ - Copy”. Fast to clear with <kbd>A</kbd>.</dd>
+        <dt>Queue B — cross-folder exact</dt>
+        <dd>Identical bytes, different tags. Defaults to keep-all. Prune only
+        what you consider genuine waste. Because every copy is the same logo,
+        <kbd>G</kbd> gives them all one spec-compliant name in a single step.</dd>
+        <dt>Queue C — near-duplicates</dt>
+        <dd>Similar but not identical — resized, re-saved, background removed.
+        Nothing is preselected; the images decide it.</dd>
+      </dl>
+
+      <table class="keys">
+        <tr><td><kbd>J</kbd> / <kbd>K</kbd></td><td>Next / previous set</td></tr>
+        <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Toggle delete on that row</td></tr>
+        <tr><td><kbd>A</kbd></td><td>Accept suggested defaults and advance</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Mark reviewed and advance</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Rename the focused row</td></tr>
+        <tr><td><kbd>T</kbd></td><td>Take the suggested name (samples colours if missing)</td></tr>
+        <tr><td><kbd>G</kbd></td><td>Rename every copy in the set to one name</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Move the focused row to another tag</td></tr>
+        <tr><td><kbd>U</kbd></td><td>Undo the last decision</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Open the focused image full size</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This panel</td></tr>
+      </table>
+
+      <p class="muted">Nothing here touches your files. Decisions are queued, then
+      reviewed as a dry-run report before anything moves:<br>
+      <code>python -m scripts.logo_review.apply</code></p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn primary" id="help-close">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/ui/app.js"></script>
+</body>
+</html>

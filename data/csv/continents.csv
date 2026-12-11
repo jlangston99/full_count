@@ -1,0 +1,7 @@
+﻿id,name,name_korean,pop,etid,abbr,dem,abbr_korean,dem_korean
+1,Africa,아프리카,1000010001,0,AF,African,AF,아프리카
+2,Asia,아시아,2147483647,0,AS,Asian,AS,아시아인
+3,Europe,유럽,731000000,0,EU,European,EU,유럽인
+4,North America,북아메리카,528720588,0,NA,North American,NA,북아메리카인
+5,Oceania,오세아니아,35670000,0,OC,Oceanic,OC,오세아니아인
+6,South America,남아메리카,385742554,0,SA,South American,SA,남아메리카인

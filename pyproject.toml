@@ -1,0 +1,32 @@
+[project]
+name = "full-count"
+version = "0.1.0"
+description = "FULL COUNT — baseball universe simulator built with FastAPI and React."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "fastapi==0.136.3",
+  "pydantic-settings==2.14.1",
+  "python-multipart==0.0.29",
+  "sqlalchemy==2.0.50",
+  "uvicorn==0.48.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx==0.28.1",
+  "pytest==9.0.3",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+# Cyclic club FK graph (teams ↔ divisions ↔ subleagues ↔ leagues) makes
+# SQLAlchemy warn on DROP sort; tests already PRAGMA foreign_keys=OFF first.
+filterwarnings = [
+  "ignore:Can't sort tables for DROP:sqlalchemy.exc.SAWarning",
+]
+markers = [
+  "serial: process-serial DB suite (shared SessionLocal / drop+reseed)",
+]
+

@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/*
+ * Skin token packs (SIM-381).
+ * `data-skin` selects the pack; `data-theme` stays light|dark for color-scheme / legacy.
+ * Phase 2+ adds packs as html[data-skin="…"] blocks (same variable contract).
+ * Light/Dark Normal preserve the modern broadsheet look from SIM-14.
+ */
+:root {
+  --radius: 2px;
+  --font-serif: "Libre Baskerville", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  color: var(--ink);
+  background-color: var(--paper);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Skin pack: Light Normal (default / legacy data-theme="light") */
+:root,
+html[data-skin="light-normal"],
+html[data-theme="light"] {
+  --paper: #f6f3ec;
+  --paper-deep: #ebe6dc;
+  --paper-raised: #fbfaf6;
+  --ink: #1c1917;
+  --ink-muted: #57534e;
+  --ink-faint: #78716c;
+  /* City/location role — semantic secondary text, never team palette. */
+  --city-text: var(--ink-muted);
+  --rule: #d6d0c4;
+  --rule-strong: #a8a29e;
+  --link: #1e3a5f;
+  --link-hover: #0f2744;
+  --accent: #9b1b1e;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  --success: #166534;
+  --success-soft: color-mix(in srgb, var(--success) 10%, var(--paper));
+  --danger: #9f1239;
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, var(--paper));
+  --warning: #92400e;
+  --warning-soft: color-mix(in srgb, var(--warning) 10%, var(--paper));
+  --caution: #c2410c;
+  --caution-soft: color-mix(in srgb, var(--caution) 10%, var(--paper));
+  /* Authoring chrome actions (SIM-426): teal=clone; navy=view (stable across themes). */
+  --teal: #0f766e;
+  --teal-soft: color-mix(in srgb, var(--teal) 10%, var(--paper));
+  --navy: #1e3a5f;
+  --navy-soft: color-mix(in srgb, var(--navy) 10%, var(--paper));
+  /* Chart chrome: disabled series / muted marks (SIM-520). */
+  --chart-muted: #78716c;
+  color-scheme: light;
+}
+
+/* Skin pack: Dark Normal (legacy data-theme="dark") */
+html[data-skin="dark-normal"],
+html[data-theme="dark"] {
+  --paper: #161412;
+  --paper-deep: #1e1b18;
+  --paper-raised: #221f1b;
+  --ink: #f0ebe3;
+  --ink-muted: #b7aea3;
+  --ink-faint: #8a8176;
+  /* City/location role — semantic secondary text, never team palette. */
+  --city-text: var(--ink-muted);
+  --rule: #3a342e;
+  --rule-strong: #5c534a;
+  --link: #9eb6d4;
+  --link-hover: #c5d4e8;
+  --accent: #d64545;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  --success: #4ade80;
+  --success-soft: color-mix(in srgb, var(--success) 14%, var(--paper));
+  --danger: #fb7185;
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, var(--paper));
+  --warning: #fbbf24;
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, var(--paper));
+  --caution: #fb923c;
+  --caution-soft: color-mix(in srgb, var(--caution) 14%, var(--paper));
+  --teal: #2dd4bf;
+  --teal-soft: color-mix(in srgb, var(--teal) 14%, var(--paper));
+  --navy: #1e3a5f;
+  --navy-soft: color-mix(in srgb, var(--navy) 18%, var(--paper));
+  /* Chart chrome: disabled series / muted marks (SIM-520). */
+  --chart-muted: #8a8176;
+  color-scheme: dark;
+}
+
+@theme {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-city: var(--city-text);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+  --color-chart-muted: var(--chart-muted);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100vh;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+/*
+ * SIM-513: shared city/location role. Brand rows/panels may set
+ * --brand-city-text to a readable, tokenized on-brand-muted color.
+ */
+.text-city {
+  color: var(--brand-city-text, var(--city-text));
+}
+
+.hairline {
+  border-color: var(--rule);
+}
+
+.rule-b {
+  border-bottom: 1px solid var(--rule);
+}
+
+.rule-t {
+  border-top: 1px solid var(--rule);
+}
+
+/*
+ * Logo Management thumbnails (SIM-385): checkerboard behind RGBA previews.
+ * Do not bake opaque fills into thumb assets — only UI chrome shows transparency.
+ */
+.logo-thumb-checker {
+  background-color: var(--paper-deep);
+  background-image:
+    linear-gradient(45deg, var(--rule) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--rule) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--rule) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--rule) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* Branded standings rows set type color on the row. Links must keep it. */
+tr.brand-row a,
+tr.brand-row a:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* SIM-513: the row-level brand link rule must not flatten city text. */
+tr.brand-row a .text-city,
+tr.brand-row a:hover .text-city {
+  color: var(--brand-city-text, var(--city-text));
+}
+
+/* SIM-342: yearly report Save as PDF — hide chrome, keep the yearbook pages. */
+@media print {
+  aside,
+  nav,
+  .print\:hidden,
+  [data-sidebar],
+  [data-sim-chrome] {
+    display: none !important;
+  }
+
+  body,
+  #root {
+    background: white !important;
+    color: black !important;
+  }
+
+  .yearly-report-pages {
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .yearly-report-chapter {
+    break-inside: avoid;
+  }
+}
+
+
+/* SIM-342: yearly report print / save-as-PDF */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .yearly-report-pages {
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .yearly-report-chapter,
+  .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

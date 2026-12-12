@@ -8,7 +8,7 @@
 // --- Section: Imports ---
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
-import { EmptyState, ErrorState, LoadingState, PageHeader, Panel, StatGrid } from '../components/AppSection.jsx'
+import { EmptyState, ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
 import { HelpTip } from '../components/AuthoringKit.jsx'
 import DataTable from '../components/DataTable.jsx'
 import EditButton from '../components/EditButton.jsx'
@@ -34,6 +34,8 @@ import {
 import {
   buildPlayerStatTable,
   careerYearBounds,
+  ipToOuts,
+  outsToIp,
   parsePlayerStatFilters,
   rowHasPlayingTime,
   selectionAfterToggle,
@@ -82,36 +84,135 @@ function formatFaMoney(value) {
   return `$${n}`
 }
 
-/** Compact hard/soft-no labels for the SIM-514 player panel. */
-function summarizeFaNos(nos) {
+function faRange(label, minValue, maxValue, formatValue = (value) => String(value)) {
+  if (minValue == null && maxValue == null) return null
+  if (minValue != null && maxValue != null) return `${label} between ${formatValue(minValue)} and ${formatValue(maxValue)}`
+  if (minValue != null) return `${label} of at least ${formatValue(minValue)}`
+  return `${label} of at most ${formatValue(maxValue)}`
+}
+
+/** Readable hard/soft-no sentences for the player panel. */
+function summarizeFaNos(nos, { hard = false } = {}) {
   if (!nos || typeof nos !== 'object') return []
+  const verb = hard ? 'Will not sign' : 'Less interested'
   const parts = []
-  if (nos.hometown_team) parts.push('hometown club')
-  if (nos.hometown_nation) parts.push('hometown nation')
-  if (nos.home_region) parts.push('home region')
-  if (nos.no_location_change) parts.push('no location change')
-  if (Array.isArray(nos.team_ids) && nos.team_ids.length) parts.push(`teams ${nos.team_ids.join(', ')}`)
-  if (Array.isArray(nos.nation_ids) && nos.nation_ids.length) parts.push(`nations ${nos.nation_ids.join(', ')}`)
-  if (Array.isArray(nos.regions) && nos.regions.length) parts.push(`regions ${nos.regions.join(', ')}`)
-  if (nos.min_prestige != null) parts.push(`prestige ≥ ${nos.min_prestige}`)
-  if (nos.min_years != null || nos.max_years != null) {
-    parts.push(`years ${nos.min_years ?? '…'}–${nos.max_years ?? '…'}`)
+  if (nos.hometown_team) parts.push(`${verb} unless the club is the hometown team.`)
+  if (nos.hometown_nation) parts.push(`${verb} outside the hometown nation.`)
+  if (nos.home_region) parts.push(`${verb} outside the home region.`)
+  if (nos.no_location_change) parts.push(`${verb} if the move changes location.`)
+  if (Array.isArray(nos.team_ids) && nos.team_ids.length) {
+    parts.push(`${verb} with clubs ${nos.team_ids.join(', ')}.`)
   }
-  if (nos.min_aav != null || nos.max_aav != null) {
+  if (Array.isArray(nos.nation_ids) && nos.nation_ids.length) {
+    parts.push(`${verb} with clubs in nations ${nos.nation_ids.join(', ')}.`)
+  }
+  if (Array.isArray(nos.regions) && nos.regions.length) {
+    parts.push(`${verb} with clubs in ${nos.regions.join(', ')}.`)
+  }
+  if (nos.min_prestige != null) {
     parts.push(
-      `AAV ${nos.min_aav != null ? formatFaMoney(nos.min_aav) : '…'}–${
-        nos.max_aav != null ? formatFaMoney(nos.max_aav) : '…'
-      }`,
+      hard
+        ? `Will not sign with a league below prestige ${nos.min_prestige}.`
+        : `Loses interest below league prestige ${nos.min_prestige}.`,
     )
   }
-  if (nos.min_total != null || nos.max_total != null) {
-    parts.push(
-      `total ${nos.min_total != null ? formatFaMoney(nos.min_total) : '…'}–${
-        nos.max_total != null ? formatFaMoney(nos.max_total) : '…'
-      }`,
-    )
-  }
+  const years = faRange('contract length', nos.min_years, nos.max_years, (value) => `${value} year${Number(value) === 1 ? '' : 's'}`)
+  if (years) parts.push(hard ? `Will not sign unless the ${years}.` : `Interested in a ${years}.`)
+  const aav = faRange('average annual value', nos.min_aav, nos.max_aav, formatFaMoney)
+  if (aav) parts.push(hard ? `Will not sign unless the ${aav}.` : `Cools when the ${aav} is missed.`)
+  const total = faRange('total money', nos.min_total, nos.max_total, formatFaMoney)
+  if (total) parts.push(hard ? `Will not sign unless the ${total}.` : `Cools when the ${total} is missed.`)
   return parts
+}
+
+function describeFaPreference(prefs, weightRows) {
+  const top = weightRows.slice(0, 2).map((row) => row.key.replace(/_/g, ' '))
+  const prefers = []
+  if (Array.isArray(prefs?.preferred_team_ids) && prefs.preferred_team_ids.length) {
+    prefers.push(`clubs ${prefs.preferred_team_ids.join(', ')}`)
+  }
+  if (Array.isArray(prefs?.preferred_nation_ids) && prefs.preferred_nation_ids.length) {
+    prefers.push(`nations ${prefs.preferred_nation_ids.join(', ')}`)
+  }
+  if (Array.isArray(prefs?.preferred_regions) && prefs.preferred_regions.length) {
+    prefers.push(prefs.preferred_regions.join(', '))
+  }
+  const weightText = top.length ? `Cares most about ${top.join(' and ')}.` : 'No weight profile stored.'
+  const placeText = prefers.length
+    ? ` Prefers ${prefers.join('; ')}.`
+    : prefs?.location_care
+      ? ' Cares about location, with no named preferred club, nation, or region.'
+      : ' Location is not a deciding preference.'
+  return `${weightText}${placeText}`
+}
+
+function IdentityRow({ items }) {
+  return (
+    <div className="grid grid-cols-2 border-y border-rule sm:grid-cols-3 lg:grid-cols-6">
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0 border-rule bg-paper-raised p-4">
+          <p className="text-[11px] font-semibold uppercase leading-snug tracking-[0.18em] text-ink-faint break-words">
+            {item.label}
+          </p>
+          {typeof item.value === 'string' || typeof item.value === 'number' ? (
+            <p className="mt-2 font-display text-2xl font-bold leading-snug text-ink break-words">{item.value}</p>
+          ) : (
+            <div className="mt-2 min-w-0 break-words">{item.value}</div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function percent(part, whole) {
+  if (!whole) return '—'
+  return `${((part / whole) * 100).toFixed(1)}%`
+}
+
+function careerSnapshot(rows, role) {
+  const lines = rows || []
+  const sum = (key) => lines.reduce((total, row) => total + (Number(row?.[key]) || 0), 0)
+  const hits = sum('hits')
+  const ab = sum('ab')
+  const bb = sum('bb')
+  const hbp = sum('hbp')
+  const sf = sum('sf')
+  const pa = sum('pa')
+  const hr = sum('hr')
+  const so = sum('so')
+  const doubles = sum('doubles')
+  const triples = sum('triples')
+  const outs = lines.reduce((total, row) => total + ipToOuts(row?.ip), 0)
+  const innings = outs / 3
+  const er = sum('er')
+  const hitsAllowed = sum('h')
+  const walksAllowed = sum('bb_allowed')
+  const strikeoutsPitched = sum('so_pitched')
+  const wins = sum('w')
+  const losses = sum('l')
+  const battersFaced = outs + hitsAllowed + walksAllowed + sum('hbp')
+  const singles = hits - doubles - triples - hr
+  const slg = ab ? (singles + doubles * 2 + triples * 3 + hr * 4) / ab : null
+  const obpDen = ab + bb + hbp + sf
+  if (role === 'pitching') {
+    return [
+      { label: 'IP', value: outs ? String(outsToIp(outs)) : '—' },
+      { label: 'ERA', value: innings ? (er * 9 / innings).toFixed(2) : '—' },
+      { label: 'WHIP', value: innings ? ((walksAllowed + hitsAllowed) / innings).toFixed(2) : '—' },
+      { label: 'K%', value: percent(strikeoutsPitched, battersFaced) },
+      { label: 'BB%', value: percent(walksAllowed, battersFaced) },
+      { label: 'W%', value: wins + losses ? percent(wins, wins + losses) : '—' },
+    ]
+  }
+  return [
+    { label: 'AVG', value: ab ? (hits / ab).toFixed(3).replace(/^0/, '') : '—' },
+    { label: 'OBP', value: obpDen ? ((hits + bb + hbp) / obpDen).toFixed(3).replace(/^0/, '') : '—' },
+    { label: 'SLG', value: slg == null ? '—' : slg.toFixed(3).replace(/^0/, '') },
+    { label: 'HR', value: hr },
+    { label: 'SO%', value: percent(so, pa) },
+    { label: 'PA', value: pa },
+  ]
 }
 
 function faWeightRows(prefs) {
@@ -245,21 +346,8 @@ function Player() {
       : null
   const faPrefs = player.data.fa_preferences
   const faWeightList = faPrefs ? faWeightRows(faPrefs) : []
-  const faHardNos = faPrefs ? summarizeFaNos(faPrefs.hard_nos) : []
+  const faHardNos = faPrefs ? summarizeFaNos(faPrefs.hard_nos, { hard: true }) : []
   const faSoftNos = faPrefs ? summarizeFaNos(faPrefs.soft_nos) : []
-  const faPreferred = faPrefs
-    ? [
-        ...(Array.isArray(faPrefs.preferred_team_ids) && faPrefs.preferred_team_ids.length
-          ? [`teams ${faPrefs.preferred_team_ids.join(', ')}`]
-          : []),
-        ...(Array.isArray(faPrefs.preferred_nation_ids) && faPrefs.preferred_nation_ids.length
-          ? [`nations ${faPrefs.preferred_nation_ids.join(', ')}`]
-          : []),
-        ...(Array.isArray(faPrefs.preferred_regions) && faPrefs.preferred_regions.length
-          ? [`regions ${faPrefs.preferred_regions.join(', ')}`]
-          : []),
-      ]
-    : []
 
   const statusValue = player.data.retired_season
     ? `Retired (${player.data.retired_season})`
@@ -288,12 +376,29 @@ function Player() {
     (player.data.trophy_case || []).length > 0 ||
     (player.data.awards || []).length > 0 ||
     (player.data.milestones || []).length > 0
+  const birthNation = player.data.birth_nation || nationalityEntries.find((entry) => entry?.primary)?.name || ''
+  const birthplaceLabel = player.data.birthplace
+    ? birthNation
+      ? `${player.data.birthplace}, ${birthNation}`
+      : player.data.birthplace
+    : birthNation || '—'
+  const nationalTeamLabel = player.data.nt_duty_status || nationalityLabel || '—'
+  const skillValue = (key) => {
+    const value = latestSkills?.[key]
+    return value == null || value === '' ? '—' : value
+  }
+  const skillItems = (keys) =>
+    keys.map(([key, label]) => ({
+      label,
+      value: skillValue(key),
+    }))
   const pageSections = [
     { id: 'player-identity', label: 'Identity' },
     ...(faPrefs ? [{ id: 'player-fa', label: 'Free agency' }] : []),
     { id: 'player-skills', label: 'Skills' },
     { id: 'player-stats', label: 'Stats' },
-    { id: 'player-ledger', label: hasHonors ? 'Honors & moves' : 'Transactions' },
+    ...(hasHonors ? [{ id: 'player-trophies', label: 'Trophy case' }] : []),
+    { id: 'player-ledger', label: 'Transactions' },
   ]
 
   return (
@@ -379,7 +484,7 @@ function Player() {
           </div>
         </div>
 
-        <StatGrid
+        <IdentityRow
           items={[
             {
               label: 'Team',
@@ -388,66 +493,53 @@ function Player() {
               ) : (
                 clubLabel
               ),
-              help: player.data.player_status === 'amateur'
-                ? 'Unsigned — not on a pro club roster'
-                : player.data.player_status === 'free_agent'
-                  ? 'Unsigned pro — clubs can sign them in the offseason'
-                  : 'Current club assignment',
             },
-            {
-              label: nationalityEntries.length > 1 ? 'Nationalities' : 'Nationality',
-              value: <NationalitiesMark nationalities={nationalityEntries} fallbackLabel="Unknown" className="mt-1" />,
-              help: nationalityEntries.length > 1
-                ? player.data.nt_lock_label
-                  ? `Heritage stays on the card. ${player.data.nt_lock_label}.`
-                  : 'Birth nation plus heritage nation'
-                : player.data.nationality_abbreviation
-                  ? `${player.data.nationality_abbreviation} · birth nation`
-                  : 'Birth nation',
-            },
-            {
-              label: 'Birth nation',
-              value: player.data.birth_nation || nationalityEntries.find((entry) => entry?.primary)?.name || '—',
-              help: 'Country of birth, and always a national-team candidate',
-            },
-            {
-              label: 'Birthplace',
-              value: player.data.birthplace || '—',
-              help: 'City and state, in the birth country or the second nationality',
-            },
-            ...(player.data.nt_duty_status
-              ? [{
-                  label: 'National team',
-                  value: player.data.nt_duty_status,
-                  help: 'Unavailable to the club until the tournament ends. Club contract stays.',
-                }]
-              : []),
-            {
-              label: 'Eligible NTs',
-              value: eligibleLabel,
-              help: player.data.nt_lock_label
-                ? player.data.nt_lock_label
-                : switchMode === 'off'
-                  ? 'Switch rule is off, so both heritage nations can play'
-                  : 'Birth always; second nation when heritage is set',
-            },
-            { label: 'Latest Skill Season', value: latestSkills?.season || '-', help: 'Most recent scouting snapshot' },
-            { label: 'Career Seasons', value: playedSeasons.length, help: 'Seasons with games, PA, or IP' },
-            {
-              label: 'Trophies',
-              value: player.data.trophy_case?.length || 0,
-              help: 'Championships with playing time on the winning club or national team',
-            },
-            { label: 'Awards', value: player.data.awards?.length || 0, help: 'League and tournament honors' },
-            { label: 'Milestones', value: player.data.milestones?.length || 0, help: 'Career and season landmarks' },
+            { label: 'National team', value: nationalTeamLabel },
+            { label: 'National team options', value: eligibleLabel },
+            { label: 'Birthplace', value: birthplaceLabel },
+            { label: 'Last scout season', value: latestSkills?.season || '—' },
+            { label: 'Career seasons', value: playedSeasons.length },
+          ]}
+        />
+        <IdentityRow
+          items={[
+            { label: 'Trophies', value: player.data.trophy_case?.length || 0 },
+            { label: 'Awards', value: player.data.awards?.length || 0 },
+            { label: 'Milestones', value: player.data.milestones?.length || 0 },
+            { label: 'Number retired', value: player.data.retired_numbers?.length || 0 },
             {
               label: 'Hall of Fame',
               value: player.data.hall_of_fame ? `Class of ${player.data.hall_of_fame.class_season}` : 'No',
-              help: 'Induction plaque if enshrined',
             },
-            { label: 'Retired', value: player.data.retired_season || 'No', help: 'Retirement marker if applicable' },
+            { label: 'Retired', value: player.data.retired_season || 'No' },
           ]}
         />
+        {twoWay || !pitcher ? (
+          <IdentityRow
+            items={skillItems([
+              ['overall', 'Overall'],
+              ['contact', 'Contact'],
+              ['power', 'Power'],
+              ['eye', 'Eye'],
+              ['speed', 'Speed'],
+              ['defense', 'Defense'],
+            ])}
+          />
+        ) : null}
+        {twoWay || pitcher ? (
+          <IdentityRow
+            items={skillItems([
+              ['overall', 'Overall'],
+              ['stuff', 'Stuff'],
+              ['control', 'Control'],
+              ['velocity', 'Velo'],
+              ['stamina', 'Stamina'],
+              ['defense', 'Defense'],
+            ])}
+          />
+        ) : null}
+        {twoWay || !pitcher ? <IdentityRow items={careerSnapshot(playedSeasons, 'batting')} /> : null}
+        {twoWay || pitcher ? <IdentityRow items={careerSnapshot(playedSeasons, 'pitching')} /> : null}
       </section>
 
       {faPrefs ? (
@@ -455,10 +547,11 @@ function Player() {
           id="player-fa"
           className="scroll-mt-24"
           title="Free-agency preferences"
-          subtitle="SIM-514 profile: relative weights plus hard vetoes and soft dislikes. Offers/utility UI lands in later tickets."
+          subtitle="What this player wants in an offer, plus the deals they refuse or discount."
         >
-          <div className="space-y-4 text-sm text-ink">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="space-y-6 text-base text-ink">
+            <p className="text-lg leading-relaxed">{describeFaPreference(faPrefs, faWeightList)}</p>
+            <div className="flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-1">
                 <PillBadge
                   label="Location care"
@@ -467,44 +560,64 @@ function Player() {
                 />
                 <HelpTip content={FA_SECTION_TIPS.locationCare} label="About location care" />
               </span>
-              {faPreferred.length ? (
-                <PillBadge label="Prefers" value={faPreferred.join(' · ')} tone="accent" />
-              ) : null}
             </div>
             <div>
-              <p className="mb-2 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                Weights
+              <p className="mb-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                What they weigh
                 <HelpTip content={FA_SECTION_TIPS.weights} label="About weights" />
               </p>
-              <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-2 sm:grid-cols-2">
                 {faWeightList.map((row) => (
-                  <li key={row.key} className="flex justify-between gap-3 border border-rule bg-paper-raised px-3 py-1.5">
-                    <span className="inline-flex items-center gap-1 capitalize text-ink-muted">
-                      {row.key.replace(/_/g, ' ')}
-                      <HelpTip
-                        content={FA_WEIGHT_TIPS[row.key]}
-                        label={`About ${row.key.replace(/_/g, ' ')}`}
-                      />
-                    </span>
-                    <span className="font-semibold tabular-nums">{(row.value * 100).toFixed(1)}%</span>
+                  <li key={row.key} className="border border-rule bg-paper-raised px-4 py-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-1 capitalize text-ink">
+                        {row.key.replace(/_/g, ' ')}
+                        <HelpTip
+                          content={FA_WEIGHT_TIPS[row.key]}
+                          label={`About ${row.key.replace(/_/g, ' ')}`}
+                        />
+                      </span>
+                      <span className="font-semibold tabular-nums">{(row.value * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="mt-2 h-2 bg-paper-deep">
+                      <div className="h-2 bg-accent" style={{ width: `${Math.max(0, Math.min(100, row.value * 100))}%` }} />
+                    </div>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div>
-                <p className="mb-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                  Hard nos (vetoes)
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="border border-rule bg-paper-raised p-4">
+                <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                  Hard nos
                   <HelpTip content={FA_SECTION_TIPS.hardNos} label="About hard nos" />
                 </p>
-                <p>{faHardNos.length ? faHardNos.join(' · ') : 'None'}</p>
+                <p className="mb-2 text-sm text-ink-muted">These reject an offer outright.</p>
+                {faHardNos.length ? (
+                  <ul className="list-disc space-y-1 pl-5">
+                    {faHardNos.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No hard nos.</p>
+                )}
               </div>
-              <div>
-                <p className="mb-1 inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                  Soft nos (penalties)
+              <div className="border border-rule bg-paper-raised p-4">
+                <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                  Soft nos
                   <HelpTip content={FA_SECTION_TIPS.softNos} label="About soft nos" />
                 </p>
-                <p>{faSoftNos.length ? faSoftNos.join(' · ') : 'None'}</p>
+                <p className="mb-2 text-sm text-ink-muted">These lower an offer without automatically rejecting it.</p>
+                {faSoftNos.length ? (
+                  <ul className="list-disc space-y-1 pl-5">
+                    {faSoftNos.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No soft nos.</p>
+                )}
               </div>
             </div>
           </div>
@@ -730,23 +843,27 @@ function Player() {
                     ),
                 },
                 { key: 'games', header: 'G', render: (row) => countCell(row, 'games') },
-                { key: 'pa', header: 'PA', render: (row) => countCell(row, 'pa') },
-                { key: 'ab', header: 'AB', render: (row) => countCell(row, 'ab') },
-                { key: 'hits', header: 'H', render: (row) => countCell(row, 'hits') },
-                { key: 'doubles', header: '2B', render: (row) => countCell(row, 'doubles') },
-                { key: 'triples', header: '3B', render: (row) => countCell(row, 'triples') },
-                { key: 'hr', header: 'HR', render: (row) => countCell(row, 'hr') },
-                { key: 'rbi', header: 'RBI', render: (row) => countCell(row, 'rbi') },
-                { key: 'bb', header: 'BB', render: (row) => countCell(row, 'bb') },
-                { key: 'so', header: 'SO', render: (row) => countCell(row, 'so') },
-                { key: 'sb', header: 'SB', render: (row) => countCell(row, 'sb') },
-                { key: 'cs', header: 'CS', render: (row) => countCell(row, 'cs') },
-                { key: 'hbp', header: 'HBP', render: (row) => countCell(row, 'hbp') },
-                { key: 'sf', header: 'SF', render: (row) => countCell(row, 'sf') },
-                { key: 'gdp', header: 'GIDP', render: (row) => countCell(row, 'gdp') },
-                { key: 'ph', header: 'PH', render: (row) => countCell(row, 'ph') },
-                { key: 'pr', header: 'PR', render: (row) => countCell(row, 'pr') },
-                { key: 'errors', header: 'E', render: (row) => countCell(row, 'errors') },
+                ...(twoWay || !pitcher
+                  ? [
+                      { key: 'pa', header: 'PA', render: (row) => countCell(row, 'pa') },
+                      { key: 'ab', header: 'AB', render: (row) => countCell(row, 'ab') },
+                      { key: 'hits', header: 'H', render: (row) => countCell(row, 'hits') },
+                      { key: 'doubles', header: '2B', render: (row) => countCell(row, 'doubles') },
+                      { key: 'triples', header: '3B', render: (row) => countCell(row, 'triples') },
+                      { key: 'hr', header: 'HR', render: (row) => countCell(row, 'hr') },
+                      { key: 'rbi', header: 'RBI', render: (row) => countCell(row, 'rbi') },
+                      { key: 'bb', header: 'BB', render: (row) => countCell(row, 'bb') },
+                      { key: 'so', header: 'SO', render: (row) => countCell(row, 'so') },
+                      { key: 'sb', header: 'SB', render: (row) => countCell(row, 'sb') },
+                      { key: 'cs', header: 'CS', render: (row) => countCell(row, 'cs') },
+                      { key: 'hbp', header: 'HBP', render: (row) => countCell(row, 'hbp') },
+                      { key: 'sf', header: 'SF', render: (row) => countCell(row, 'sf') },
+                      { key: 'gdp', header: 'GIDP', render: (row) => countCell(row, 'gdp') },
+                      { key: 'ph', header: 'PH', render: (row) => countCell(row, 'ph') },
+                      { key: 'pr', header: 'PR', render: (row) => countCell(row, 'pr') },
+                      { key: 'errors', header: 'E', render: (row) => countCell(row, 'errors') },
+                    ]
+                  : []),
                 ...(showFielding
                   ? [
                       { key: 'putouts', header: 'PO', render: (row) => countCell(row, 'putouts') },
@@ -754,53 +871,62 @@ function Player() {
                       { key: 'double_plays', header: 'DP', render: (row) => countCell(row, 'double_plays') },
                     ]
                   : []),
-                {
-                  key: 'avg',
-                  header: 'AVG',
-                  render: (row) => (row.statsHidden || row.avg == null ? '—' : showRate(row, 'avg', 3)),
-                },
-                {
-                  key: 'obp',
-                  header: 'OBP',
-                  render: (row) => (row.statsHidden || row.obp == null ? '—' : showRate(row, 'obp', 3)),
-                },
-                {
-                  key: 'slg',
-                  header: 'SLG',
-                  render: (row) => (row.statsHidden || row.slg == null ? '—' : showRate(row, 'slg', 3)),
-                },
-                { key: 'w', header: 'W', render: (row) => countCell(row, 'w') },
-                { key: 'l', header: 'L', render: (row) => countCell(row, 'l') },
-                { key: 'sv', header: 'SV', render: (row) => countCell(row, 'sv') },
-                { key: 'hld', header: 'HLD', render: (row) => countCell(row, 'hld') },
-                { key: 'bs', header: 'BS', render: (row) => countCell(row, 'bs') },
-                { key: 'cg', header: 'CG', render: (row) => countCell(row, 'cg') },
-                { key: 'sho', header: 'SHO', render: (row) => countCell(row, 'sho') },
-                { key: 'qs', header: 'QS', render: (row) => countCell(row, 'qs') },
-                { key: 'gf', header: 'GF', render: (row) => countCell(row, 'gf') },
-                { key: 'irs', header: 'IRS', render: (row) => countCell(row, 'irs') },
-                {
-                  key: 'ip',
-                  header: 'IP',
-                  render: (row) => (row.statsHidden || row.ip == null ? '—' : formatDecimal(row.ip, 1)),
-                },
-                {
-                  key: 'era',
-                  header: 'ERA',
-                  render: (row) => (row.statsHidden || row.era == null ? '—' : showRate(row, 'era', 2)),
-                },
-                {
-                  key: 'whip',
-                  header: 'WHIP',
-                  render: (row) => (row.statsHidden || row.whip == null ? '—' : showRate(row, 'whip', 2)),
-                },
+                ...(twoWay || !pitcher
+                  ? [
+                      {
+                        key: 'avg',
+                        header: 'AVG',
+                        render: (row) => (row.statsHidden || row.avg == null ? '—' : showRate(row, 'avg', 3)),
+                      },
+                      {
+                        key: 'obp',
+                        header: 'OBP',
+                        render: (row) => (row.statsHidden || row.obp == null ? '—' : showRate(row, 'obp', 3)),
+                      },
+                      {
+                        key: 'slg',
+                        header: 'SLG',
+                        render: (row) => (row.statsHidden || row.slg == null ? '—' : showRate(row, 'slg', 3)),
+                      },
+                    ]
+                  : []),
+                ...(twoWay || pitcher
+                  ? [
+                      { key: 'w', header: 'W', render: (row) => countCell(row, 'w') },
+                      { key: 'l', header: 'L', render: (row) => countCell(row, 'l') },
+                      { key: 'sv', header: 'SV', render: (row) => countCell(row, 'sv') },
+                      { key: 'hld', header: 'HLD', render: (row) => countCell(row, 'hld') },
+                      { key: 'bs', header: 'BS', render: (row) => countCell(row, 'bs') },
+                      { key: 'cg', header: 'CG', render: (row) => countCell(row, 'cg') },
+                      { key: 'sho', header: 'SHO', render: (row) => countCell(row, 'sho') },
+                      { key: 'qs', header: 'QS', render: (row) => countCell(row, 'qs') },
+                      { key: 'gf', header: 'GF', render: (row) => countCell(row, 'gf') },
+                      { key: 'irs', header: 'IRS', render: (row) => countCell(row, 'irs') },
+                      {
+                        key: 'ip',
+                        header: 'IP',
+                        render: (row) => (row.statsHidden || row.ip == null ? '—' : formatDecimal(row.ip, 1)),
+                      },
+                      {
+                        key: 'era',
+                        header: 'ERA',
+                        render: (row) => (row.statsHidden || row.era == null ? '—' : showRate(row, 'era', 2)),
+                      },
+                      {
+                        key: 'whip',
+                        header: 'WHIP',
+                        render: (row) => (row.statsHidden || row.whip == null ? '—' : showRate(row, 'whip', 2)),
+                      },
+                    ]
+                  : []),
               ]}
             />
           </div>
         </div>
       </Panel>
 
-      <div id="player-ledger" className="scroll-mt-24 space-y-6">
+      {hasHonors ? (
+      <div id="player-trophies" className="scroll-mt-24 space-y-6">
         {(player.data.retired_numbers || []).length ? (
           <Panel title="Retired numbers" subtitle="Clubs that retired this player's number.">
             <ul className="space-y-2">
@@ -926,8 +1052,11 @@ function Player() {
             </div>
           </Panel>
         ) : null}
+      </div>
+      ) : null}
 
-        <Panel title="Transaction History" subtitle="Recent signings, retirements, and roster moves involving this player.">
+      <div id="player-ledger" className="scroll-mt-24">
+        <Panel title="Transaction logs" subtitle="Recent signings, retirements, and roster moves involving this player.">
           <div className="overflow-x-auto">
             <DataTable
               rows={transactions.data || []}

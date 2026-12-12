@@ -586,6 +586,8 @@ def season_stats_payload(stats: PlayerSeasonStats) -> dict:
         "rbi": stats.rbi,
         "bb": stats.bb,
         "so": stats.so,
+        "bb_allowed": int(getattr(stats, "bb_allowed", 0) or 0),
+        "so_pitched": int(getattr(stats, "so_pitched", 0) or 0),
         "sb": stats.sb,
         "cs": stats.cs,
         "hbp": getattr(stats, "hbp", 0) or 0,

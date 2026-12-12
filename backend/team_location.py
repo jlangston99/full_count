@@ -111,6 +111,7 @@ CITY_NAME_ALIASES: dict[str, str] = {
     "Qurgonteppa": "Bokhtar",
     "Samarkand": "Samarqand",
     "Buhoro": "Bukhara",
+    "Tanger": "Tangier",  # Morocco
 }
 
 

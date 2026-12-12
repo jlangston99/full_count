@@ -81,6 +81,12 @@ def test_resolve_lebanon_tripoli_does_not_steal_libya() -> None:
     assert resolve_team_city("USA", "Santa Cruz") == ("Santa Cruz", True)
     # Argentina has a CITY named Santa Cruz under its Santa Cruz state
     assert resolve_team_city("Argentina", "Santa Cruz") == ("Santa Cruz", True)
+    assert resolve_team_city("Niger", "Niamey") == ("Niamey", True)
+    assert resolve_team_city("Senegal", "Touba") == ("Touba", True)
+    assert resolve_team_city("Catalonia", "Lleida") == ("Lleida", True)
+    assert resolve_team_city("Catalonia", "Girona") == ("Girona", True)
+    assert resolve_team_city("Morocco", "Tangier") == ("Tangier", True)
+    assert resolve_team_city("Morocco", "Tanger") == ("Tangier", True)
 
     lebanon = resolve_city_place("Lebanon", "Tripoli")
     assert lebanon["matched"] is True

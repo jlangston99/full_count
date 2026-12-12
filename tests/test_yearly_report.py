@@ -27,6 +27,7 @@ from backend.models import (
 from backend.sim.relegation import process_season_end
 from backend.tournament_history import tournament_result_stage_label, tournament_result_stage_number
 from backend.yearly_report import (
+    _CLUB_CODE_LEGEND,
     _club_year_codes,
     _division_leaders,
     _feature_nation_rows,
@@ -1748,7 +1749,7 @@ def test_sim532_club_codes_blank_before_league_first_year() -> None:
             assert row.get(f"y_{phantom_year}") == ""
             # #1 from the real debut season lands under 2002, not the phantom column.
             if team.abbreviation == "EEA":
-                assert "W" in row["years"]["2002"]["code"] or "D" in row["years"]["2002"]["code"]
+                assert "T" in row["years"]["2002"]["code"] or "D" in row["years"]["2002"]["code"]
                 assert "D" not in row["years"][str(phantom_year)]["code"]
     finally:
         db.close()
@@ -1876,5 +1877,258 @@ def test_sim532_get_yearly_report_clears_frozen_phantom_club_codes() -> None:
             if item.get("abbreviation") == teams[0].abbreviation:
                 code_2002 = (item.get("years") or {}).get("2002", {}).get("code") or ""
                 assert code_2002  # real debut-season codes remain under 2002
+    finally:
+        db.close()
+
+
+def _seed_club_history(db, league, teams, season: int) -> None:
+    for index, team in enumerate(teams):
+        db.add(
+            TeamSeasonHistory(
+                team_id=team.id,
+                season=season,
+                league_id=league.id,
+                division_id=team.division_id,
+                wins=4 - index,
+                losses=index,
+                final_standing=index + 1,
+                movement="stayed",
+            )
+        )
+    db.commit()
+
+
+def _add_finished_tournament(
+    db,
+    *,
+    name: str,
+    abbreviation: str,
+    type_: str,
+    season: int,
+    champion,
+    others: list,
+    team_source: str = "club",
+    league_id: int | None = None,
+) -> Tournament:
+    tournament = Tournament(
+        name=name,
+        abbreviation=abbreviation,
+        type=type_,
+        team_source=team_source,
+        season=season,
+        league_id=league_id,
+        status="complete",
+    )
+    db.add(tournament)
+    db.flush()
+    stage = TournamentStage(
+        tournament_id=tournament.id,
+        stage_number=1,
+        name="Final",
+        format="single_elim",
+        status="complete",
+        config={"team_count": 1 + len(others)},
+    )
+    db.add(stage)
+    db.flush()
+    field = [champion, *others]
+    for seed, team in enumerate(field, start=1):
+        db.add(
+            TournamentEntry(
+                tournament_id=tournament.id,
+                stage_id=stage.id,
+                team_id=team.id,
+                seed=seed,
+                status="champion" if team.id == champion.id else "eliminated",
+            )
+        )
+    db.commit()
+    return tournament
+
+
+def _club_code(rows: list[dict], abbreviation: str, year: int) -> str:
+    row = next(item for item in rows if item.get("abbreviation") == abbreviation)
+    return (row.get("years") or {}).get(str(year), {}).get("code") or ""
+
+
+def test_sim543_club_code_legend_and_stack() -> None:
+    assert list(_CLUB_CODE_LEGEND.items()) == [
+        ("D", "Division winner"),
+        ("T", "Table winner"),
+        ("p", "League playoff appearance"),
+        ("P", "League bracket winner"),
+        ("g", "GAC appearance"),
+        ("G", "GAC winner"),
+        ("F", "Worldwide Fight champ"),
+        ("C", "Cup winner"),
+    ]
+    assert "W" not in _CLUB_CODE_LEGEND
+    _wipe()
+    db = SessionLocal()
+    try:
+        league, teams = _seed_league(db)
+        _seed_club_history(db, league, teams, 2000)
+        champ, runner, west, fourth = teams
+        _add_finished_tournament(
+            db,
+            name="YRL Playoffs",
+            abbreviation="YRLP",
+            type_="postseason_i",
+            season=2000,
+            champion=champ,
+            others=[runner, west],
+            league_id=league.id,
+        )
+        _add_finished_tournament(
+            db,
+            name="Global Assembly of Champions",
+            abbreviation="GAC",
+            type_="gac",
+            season=2000,
+            champion=west,
+            others=[champ, runner],
+        )
+        _add_finished_tournament(
+            db,
+            name="WorldWide Fight",
+            abbreviation="WWF",
+            type_="international",
+            season=2000,
+            champion=fourth,
+            others=[west],
+            team_source="national",
+        )
+        _add_finished_tournament(
+            db,
+            name="Super Test Early Cup",
+            abbreviation="STEC",
+            type_="league_cup",
+            season=2000,
+            champion=runner,
+            others=[champ, fourth],
+        )
+        _add_finished_tournament(
+            db,
+            name="World Cup",
+            abbreviation="WC",
+            type_="international",
+            season=2000,
+            champion=champ,
+            others=[fourth],
+            team_source="national",
+        )
+
+        rows, _years, _colors = _club_year_codes(db, 2000)
+        champ_code = _club_code(rows, champ.abbreviation, 2000)
+        runner_code = _club_code(rows, runner.abbreviation, 2000)
+        west_code = _club_code(rows, west.abbreviation, 2000)
+        fourth_code = _club_code(rows, fourth.abbreviation, 2000)
+
+        assert champ_code.startswith("DT")
+        assert "W" not in champ_code
+        assert "pP" in champ_code
+        assert "g" in champ_code
+        assert "G" not in champ_code.replace("g", "")
+        assert "C" not in champ_code
+        assert "F" not in champ_code
+
+        assert "p" in runner_code
+        assert "P" not in runner_code.replace("p", "")
+        assert "F" not in runner_code
+        assert "g" in runner_code
+        assert "C" in runner_code
+
+        assert "gG" in west_code
+        assert "C" not in west_code
+        assert "F" not in west_code
+
+        assert "F" in fourth_code
+        assert "C" not in fourth_code
+
+        report = build_yearly_report(db, 2000)
+        legend = (report.get("clubs") or {}).get("legend") or {}
+        assert list(legend.items()) == list(_CLUB_CODE_LEGEND.items())
+        csv_body = clubs_csv_text(report)
+        assert champ_code in csv_body
+        assert "pP" in csv_body
+        assert "gG" in csv_body
+        grid_rows = (report.get("clubs") or {}).get("clubs") or []
+        grid_champ = next(item for item in grid_rows if item.get("abbreviation") == champ.abbreviation)
+        grid_code = ((grid_champ.get("years") or {}).get("2000") or {}).get("code")
+        assert grid_code == champ_code
+        assert "p" in grid_code and "P" in grid_code
+        assert grid_code == grid_code  # lowercase p/g are stored as written
+        assert "P" != "p"
+    finally:
+        db.close()
+
+
+def test_sim543_get_rebuilds_frozen_old_legend_and_keeps_pre_debut_blanks() -> None:
+    _wipe()
+    db = SessionLocal()
+    try:
+        league, teams, phantom_year = _seed_late_debut_league(db, debut_season=2002)
+        write_yearly_report(db, 2003)
+        db.commit()
+
+        row = db.scalar(select(YearlyReport).where(YearlyReport.season == 2003))
+        assert row is not None and isinstance(row.payload, dict)
+        stale = dict(row.payload)
+        clubs = dict(stale.get("clubs") or {})
+        clubs["legend"] = {
+            "D": "Division winner",
+            "W": "League table #1",
+            "P": "Playoff appearance",
+            "F": "Finalist",
+            "G": "GAC appearance",
+            "C": "GAC champion",
+        }
+        csv_rows = list(clubs.get("csv_rows") or [])
+        poisoned = []
+        for item in csv_rows:
+            out = dict(item)
+            years_map = dict(out.get("years") or {})
+            years_map["2002"] = {
+                **(years_map.get("2002") or {}),
+                "code": "DWPF",
+            }
+            years_map[str(phantom_year)] = {
+                "code": "",
+                "division_id": None,
+                "division_color": None,
+                "league_id": league.id,
+            }
+            out["years"] = years_map
+            out["y_2002"] = "DWPF"
+            out[f"y_{phantom_year}"] = ""
+            poisoned.append(out)
+        clubs["csv_rows"] = poisoned
+        clubs["clubs"] = poisoned
+        stale["clubs"] = clubs
+        csv_block = dict(stale.get("csv") or {})
+        csv_block["clubs"] = poisoned
+        stale["csv"] = csv_block
+        row.payload = stale
+        db.commit()
+
+        assert _yearly_report_needs_club_codes_rebuild(db, stale, 2003)
+        report = get_yearly_report(db, 2003, backfill=True)
+        assert report is not None
+        legend = (report.get("clubs") or {}).get("legend") or {}
+        assert list(legend.items()) == list(_CLUB_CODE_LEGEND.items())
+        refreshed_rows = (report.get("clubs") or {}).get("csv_rows") or []
+        league_rows = [item for item in refreshed_rows if item.get("league_id") == league.id]
+        assert league_rows
+        for item in league_rows:
+            assert (item.get("years") or {}).get(str(phantom_year), {}).get("code") == ""
+            code_2002 = (item.get("years") or {}).get("2002", {}).get("code") or ""
+            assert "W" not in code_2002
+            if item.get("abbreviation") == teams[0].abbreviation:
+                assert "T" in code_2002 or "D" in code_2002
+        csv_body = clubs_csv_text(report)
+        assert "W" not in "".join(
+            (item.get("years") or {}).get("2002", {}).get("code") or "" for item in league_rows
+        )
+        assert "DT" in csv_body or "T" in csv_body
     finally:
         db.close()

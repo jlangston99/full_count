@@ -1294,6 +1294,16 @@ def _series_handicap_payload(config: dict | None, slot_key: str) -> dict | None:
     return {"team_id": team_id, "wins": wins}
 
 
+def _bracket_label_round(row: dict) -> int:
+    """Round used for display labels. Zero is the losers play-in, not a missing round."""
+    for key in ("bracket_round", "round_number"):
+        value = row.get(key)
+        if value is None or value == "":
+            continue
+        return int(value)
+    return 1
+
+
 def _add_bracket_best_of(
     config: dict | None,
     rows: list[dict],
@@ -1313,7 +1323,7 @@ def _add_bracket_best_of(
     max_by_tree: dict[str, int] = dict(locked_max)
     for row in rows:
         tree = row.get("bracket_tree") or _bracket_tree_from_slot(row.get("bracket_slot") or "")
-        round_number = int(row.get("bracket_round") or row.get("round_number") or 1)
+        round_number = _bracket_label_round(row)
         if tree in locked_max:
             continue
         max_by_tree[tree] = max(max_by_tree.get(tree, 1), round_number)
@@ -1321,7 +1331,7 @@ def _add_bracket_best_of(
     for row in rows:
         slot_key = row.get("bracket_slot") or ""
         tree = row.get("bracket_tree") or _bracket_tree_from_slot(slot_key)
-        round_number = int(row.get("bracket_round") or row.get("round_number") or 1)
+        round_number = _bracket_label_round(row)
         if row.get("bracket_tree") is None and tree:
             row["bracket_tree"] = tree
         row["best_of"] = _bracket_best_of(
@@ -1511,6 +1521,7 @@ def _multi_elim_bracket_games_payload(
         _maybe_apply_losers_round_reseed,
         _maybe_apply_play_in_reseed,
         _maybe_apply_winners_round_reseed,
+        _maybe_pair_full_split_winners_r2,
         _resolve_slot_participants,
         play_in_byes_count,
     )
@@ -1529,6 +1540,8 @@ def _multi_elim_bracket_games_payload(
         _maybe_apply_losers_round_reseed(db, stage, blueprint, config)
 
     play_in_byes = play_in_byes_count(config)
+    if blueprint is not None:
+        _maybe_pair_full_split_winners_r2(db, stage, blueprint, config, persist=False)
     me_state = config.get("me_state") or {}
     gf_pair_losses = me_state.get("gf_pair_losses") or {}
     payload: list[dict] = []
@@ -1563,6 +1576,8 @@ def _multi_elim_bracket_games_payload(
         "slot_teams": slot_teams,
         "slot_winners": slot_winners,
         "play_in_reseed_applied": me_state.get("play_in_reseed_applied"),
+        "full_split_wr2_paired": me_state.get("full_split_wr2_paired"),
+        "split_entry_losers_seeded": me_state.get("split_entry_losers_seeded"),
         "winners_reseeded_rounds": me_state.get("winners_reseeded_rounds"),
         "losers_reseeded_rounds": me_state.get("losers_reseeded_rounds"),
     }
@@ -1581,7 +1596,7 @@ def _multi_elim_bracket_games_payload(
                 reseed_each_round=reseed_each_round,
                 play_in_byes=play_in_byes,
             )
-        if team_a_id is None or team_b_id is None:
+        if team_a_id is None and team_b_id is None:
             continue
         preview = _preview_matchup_payload(
             db,
@@ -2100,6 +2115,12 @@ def tournament_stage_payload(
     entry_count_source = "unknown"
     if stage_counts is not None:
         entry_count, entry_count_source = stage_counts.get(stage.id, (0, "unknown"))
+    if include_games and stage.format == "triple_elim":
+        from backend.sim.multi_elim_sim import repair_unseated_split_losers
+
+        if repair_unseated_split_losers(db, stage):
+            db.info["pending_bracket_repair"] = True
+            db.refresh(stage)
     games = db.query(TournamentGame).filter(TournamentGame.stage_id == stage.id).all()
     pool_stage_formats = frozenset({"pool_play", "swiss", "swiss_pool_race", "round_robin"})
     # SIM-349: reclaim pool games wrongly stored as bracket before counting / standings.

@@ -362,6 +362,9 @@ export function roundLabel(roundNumber, { tree = 'W', maxRound = null, apiLabel 
   }
 
   if (tree === 'L' || tree === 'L2') {
+    if (roundNumber <= 0) {
+      return 'Losers Play-In'
+    }
     return (
       lateRoundLabel(roundNumber, maxRound, [
         'Losers Finals',
@@ -584,6 +587,10 @@ export function shouldCollapseL2OpeningRounds(series = []) {
     return false
   }
   const rounds = new Set(series.map((entry) => entry.round))
+  // Play-in series live in round 0. Collapsing R1+R2 would drop that column.
+  if (rounds.has(0)) {
+    return false
+  }
   return rounds.has(1) && rounds.has(2) && rounds.has(3)
 }
 

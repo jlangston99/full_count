@@ -22,6 +22,7 @@ import {
   matchupGridClassName,
   parseBracketSlot,
   bracketTreeTitle,
+  roundLabel,
   shouldCollapseL2OpeningRounds,
   treeLayoutHasOverlap,
   treeLayoutIsFeasible,
@@ -309,6 +310,13 @@ describe('L2 opening column collapse (SIM-428 Option C)', () => {
     assert.equal(shouldCollapseL2OpeningRounds(seriesSlots('L2', [1, 1])), false)
     assert.equal(shouldCollapseL2OpeningRounds(seriesSlots('L1', [1, 1, 1])), false)
     assert.equal(shouldCollapseL2OpeningRounds(seriesSlots('L', [2, 2, 1])), false)
+    const withPlayIn = [
+      { slot: 'L2-R0-M1', tree: 'L2', round: 0, matchIndex: 1 },
+      ...seriesSlots('L2', [1, 1, 1]),
+    ]
+    assert.equal(shouldCollapseL2OpeningRounds(withPlayIn), false)
+    assert.equal(roundLabel(0, { tree: 'L2' }), 'Losers Play-In')
+    assert.equal(parseBracketSlot('L2-R0-M1').round, 0)
   })
 
   it('labels the shared opening column as Losers Rounds 1–2', () => {

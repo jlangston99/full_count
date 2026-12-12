@@ -708,6 +708,7 @@ def get_db() -> Generator[Session, None, None]:
             or db.info.get("pending_yearbook_backfill")
             or db.info.get("pending_yearly_report_backfill")
             or db.info.get("pending_pool_game_repair")
+            or db.info.get("pending_bracket_repair")
             or db.info.get("pending_fa_preferences_backfill")
             or db.info.get("pending_free_agent_offers")
         ):

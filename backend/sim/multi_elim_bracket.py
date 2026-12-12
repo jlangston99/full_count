@@ -1119,7 +1119,11 @@ def bracket_round_label(
       GF: Grand Finals (· Game N for reset / extra finals games)
     """
     tree_key = (tree or "W").upper()
-    round_number = int(round_number or 1)
+    # Round 0 is the losers play-in. `0 or 1` would rename it as round 1.
+    if round_number is None or round_number == "":
+        round_number = 1
+    else:
+        round_number = int(round_number)
 
     if tree_key == "GF":
         if round_number <= 1:
@@ -1142,6 +1146,8 @@ def bracket_round_label(
             "Losers Quarterfinals",
         ]
         early_prefix = "Losers Round"
+        if round_number <= 0:
+            return "Losers Play-In"
     else:
         finals_label = (winners_finals_label or "Winner Finals").strip() or "Winner Finals"
         names_from_end = [finals_label, "Semifinals", "Quarterfinals"]

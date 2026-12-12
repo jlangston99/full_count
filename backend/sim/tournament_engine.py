@@ -3764,14 +3764,20 @@ def _multi_elim_wave_slot_is_blocked(
 ) -> bool:
     """True only when a wave slot has no participants and no recorded winner."""
     from backend.sim.multi_elim_sim import (
+        is_full_split_vacated_winners_slot,
         is_unused_grand_final_reset_slot,
         is_unused_triple_elim_gf_slot,
         is_vacated_loser_slot,
         play_in_vacated_loser_slot,
+        _full_split_empty_winners_opener,
     )
 
     if blueprint is not None:
         if is_vacated_loser_slot(slot_key, blueprint, config, slot_teams=slot_teams):
+            return False
+        if config is not None and _full_split_empty_winners_opener(slot_key, blueprint, config):
+            return False
+        if config is not None and is_full_split_vacated_winners_slot(slot_key, blueprint, config):
             return False
         if is_unused_grand_final_reset_slot(slot_key, blueprint, config):
             return False

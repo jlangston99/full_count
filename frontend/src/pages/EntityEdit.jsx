@@ -42,7 +42,6 @@ import { leagueLockedCreatePath } from '../lib/teamCreate.js'
 const PLAYER_BAT_OPTIONS = ['R', 'L', 'S']
 const PLAYER_THROW_OPTIONS = ['R', 'L']
 const LEAGUE_TYPE_OPTIONS = [HARDCODED_LEAGUE_TYPE, 'Winter', 'Independent', 'Amateur', 'Minor']
-const LEAGUE_LEVEL_OPTIONS = ['1', '2', '3', '4', '5', '6', 'None']
 const PRESTIGE_OPTIONS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
 
 function selectOptionsWithCurrent(options, current) {
@@ -157,7 +156,6 @@ const ENTITY_CONFIG = {
       abbreviation: data.abbreviation || '',
       region: data.region || '',
       type: data.type || '',
-      level: data.level ?? '',
       prestige: data.prestige != null ? String(data.prestige) : '5',
       ...rulePackFormFields(data),
       logo_path: data.logo_path || '',
@@ -169,7 +167,6 @@ const ENTITY_CONFIG = {
       abbreviation: cleanText(form.abbreviation),
       region: cleanText(form.region),
       type: cleanText(form.type),
-      level: cleanText(form.level),
       prestige: optionalInteger(form.prestige),
       ...rulePackToApi(form),
       logo_path: cleanText(form.logo_path),
@@ -558,16 +555,6 @@ function EntityEditForm({ entity, config, data, id, onSaved }) {
                   {selectOptionsWithCurrent(LEAGUE_TYPE_OPTIONS, form.type).map((type) => (
                     <option key={type} value={type}>
                       {type}
-                    </option>
-                  ))}
-                </SelectInput>
-              </Field>
-              <Field label="Level">
-                <SelectInput value={form.level} onChange={(event) => updateField('level', event.target.value)}>
-                  <option value="">Not set</option>
-                  {selectOptionsWithCurrent(LEAGUE_LEVEL_OPTIONS, form.level).map((level) => (
-                    <option key={level} value={level}>
-                      {level}
                     </option>
                   ))}
                 </SelectInput>

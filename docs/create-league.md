@@ -31,7 +31,6 @@ Draft autosaves to `localStorage` key `full-count-authoring:create-league` (lega
 | League Name | Yes | `name` | Display name |
 | Abbreviation | Yes | `abbreviation` | Short code; used in relegation CSV targets |
 | Region | Yes | `region` | **Catalog** — world-map region from `LeagueRegion` **or** a nation name for single-country leagues. Same list as `GET /api/regions` (`kind`: `region` \| `country`). Not free text. |
-| Level | No | `level` | Display tier label; default `"1"` |
 | Logo Path | No | `logo_path` | Auto-resolved from name/abbr if blank |
 | Primary / Secondary Color | No | `color_primary`, `color_secondary` | Hex e.g. `#0f172a` |
 | Use designated hitter | No | `uses_dh` | Default `true` |
@@ -177,7 +176,6 @@ Full payload sent to `POST /api/leagues`:
   "abbreviation": "GDL",
   "region": "Europe",
   "type": "Club",
-  "level": "1",
   "logo_path": null,
   "color_primary": "#0f172a",
   "color_secondary": "#22d3ee",
@@ -245,14 +243,15 @@ Four sections separated by **blank lines**.
 ### Section 1 — League header (one row)
 
 ```csv
-league_name,abbreviation,region,type,level,uses_dh,schedule_type,total_games,games_vs_div,games_vs_subleague,games_vs_other
-Global Diamond League,GDL,Europe,Club,1,true,total_games,162,,,
+league_name,abbreviation,region,type,uses_dh,schedule_type,total_games,games_vs_div,games_vs_subleague,games_vs_other
+Global Diamond League,GDL,Europe,Club,true,total_games,162,,,
 ```
 
 | Column | Notes |
 |--------|-------|
 | `region` | World-map region or nation name from `GET /api/regions` |
 | `type` | `Club` preferred; `major` also accepted → stored as `Club` |
+| `level` | Optional leftover column. Old files may still include it; new files omit it. |
 | `uses_dh` | `true` / `false` |
 | `schedule_type` | `total_games` or `by_opponent_class` |
 | Opponent-class columns | Required when `schedule_type=by_opponent_class` |
@@ -298,8 +297,8 @@ Main|East,European Super League,Main,2,top_n
 ### Full CSV template (copy-paste)
 
 ```csv
-league_name,abbreviation,region,type,level,uses_dh,schedule_type,total_games,games_vs_div,games_vs_subleague,games_vs_other
-Global Diamond League,GDL,Europe,Club,1,true,total_games,162,,,
+league_name,abbreviation,region,type,uses_dh,schedule_type,total_games,games_vs_div,games_vs_subleague,games_vs_other
+Global Diamond League,GDL,Europe,Club,true,total_games,162,,,
 
 subleague_name,division_name
 Main,East

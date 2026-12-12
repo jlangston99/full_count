@@ -753,7 +753,9 @@ def update_league_from_payload(db: Session, league_id: int, payload: dict) -> Le
     if "type" in payload:
         league.type = _clean_text(payload["type"]) or league.type
     if "level" in payload and payload["level"] is not None:
-        league.level = int(payload["level"])
+        # Unused display column. Keep accepting old payloads as text so
+        # None / Top / 1 all persist instead of failing an int() cast.
+        league.level = str(payload["level"])
     # SIM-293: preset or rule_pack writes the shared pack, then explicit keys below win.
     _apply_league_rule_pack_payload(db, league, payload)
     _apply_explicit_rule_fields(league, payload)

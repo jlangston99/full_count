@@ -132,6 +132,11 @@ function Calendar() {
             mode="confirmed"
             signingDetails={confirmSummary?.free_agency?.signing_details}
           />
+          {confirmSummary?.timing_ms?.total != null ? (
+            <p className="mt-3 text-xs text-ink-muted">
+              Confirm finished in {Math.round(Number(confirmSummary.timing_ms.total) / 1000)}s.
+            </p>
+          ) : null}
         </Panel>
       ) : null}
 

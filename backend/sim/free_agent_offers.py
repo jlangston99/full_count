@@ -25,6 +25,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.models import FreeAgentOffer, League, Player, Team
+from backend.sql_chunks import iter_id_chunks
 
 MIN_YEARS = 1
 MAX_YEARS = 8
@@ -258,10 +259,15 @@ def get_offer(
 ) -> FreeAgentOffer | None:
     """Return the live offer for a club/player/season, if one exists."""
     season_value = _season_value(season)
+    team_key = _integer(team_id, "team_id")
+    player_key = _integer(player_id, "player_id")
+    cached = db.info.get("fa_offers")
+    if isinstance(cached, dict) and cached.get("season") == season_value:
+        return cached.get("by_pair", {}).get((team_key, player_key))
     return db.scalar(
         select(FreeAgentOffer).where(
-            FreeAgentOffer.team_id == _integer(team_id, "team_id"),
-            FreeAgentOffer.player_id == _integer(player_id, "player_id"),
+            FreeAgentOffer.team_id == team_key,
+            FreeAgentOffer.player_id == player_key,
             FreeAgentOffer.season == season_value,
         )
     )
@@ -330,17 +336,24 @@ def offers_by_player_for_ids(
     grouped: dict[int, list[dict[str, Any]]] = {player_id: [] for player_id in ids}
     if not ids:
         return grouped
-    query = select(FreeAgentOffer).where(FreeAgentOffer.player_id.in_(ids))
-    if season is not None:
-        query = query.where(FreeAgentOffer.season == int(season))
-    offers = db.scalars(
-        query.order_by(
-            FreeAgentOffer.player_id,
-            FreeAgentOffer.team_id,
-            FreeAgentOffer.season,
-            FreeAgentOffer.id,
+    offers = []
+    for chunk in iter_id_chunks(ids):
+        query = select(FreeAgentOffer).where(FreeAgentOffer.player_id.in_(chunk))
+        if season is not None:
+            query = query.where(FreeAgentOffer.season == int(season))
+        offers.extend(
+            db.scalars(
+                query.order_by(
+                    FreeAgentOffer.player_id,
+                    FreeAgentOffer.team_id,
+                    FreeAgentOffer.season,
+                    FreeAgentOffer.id,
+                )
+            ).all()
         )
-    ).all()
+    offers.sort(
+        key=lambda offer: (offer.player_id, offer.team_id, offer.season, offer.id)
+    )
     for offer in offers:
         grouped.setdefault(offer.player_id, []).append(offer_to_dict(offer))
     return grouped

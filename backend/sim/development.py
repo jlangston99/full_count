@@ -48,7 +48,7 @@ from backend.sim.career_curve import (
 )
 from backend.sim.development_pt import (
     PT_MULTIPLIER_MIN,
-    aggregate_playing_time,
+    aggregate_playing_time_by_player,
     development_multiplier,
 )
 from backend.sim.free_agent_preferences import fork_rng, generate_preferences
@@ -662,6 +662,13 @@ def run_development_pass(
             for row in db.scalars(select(PlayerSeasonStats).where(PlayerSeasonStats.season == next_season)).all()
         }
 
+    pro_ids = [
+        player.id
+        for player in players
+        if getattr(player, "player_status", None) != "amateur"
+    ]
+    playing_time = aggregate_playing_time_by_player(db, pro_ids, season)
+
     for player in players:
         skills = current_skills.get(player.id)
         if skills is None:
@@ -674,7 +681,7 @@ def run_development_pass(
             pt_mult = PT_MULTIPLIER_MIN
             injury_days = 0
         else:
-            pt_mult = development_multiplier(aggregate_playing_time(db, player.id, season))
+            pt_mult = development_multiplier(playing_time.get(player.id))
             injury_days = il_days.get(player.id, 0)
         developed = develop_player(
             player,

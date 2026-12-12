@@ -645,6 +645,11 @@ def _nation_by_country(db: Session, country: str | None) -> Any | None:
     if not country or not str(country).strip():
         return None
     name = str(country).strip()
+    cached = db.info.get("fa_geo")
+    if isinstance(cached, dict):
+        found = cached.get("nations_by_country", {}).get(name.casefold())
+        if found is not None:
+            return found
     nation = db.scalar(select(Nation).where(Nation.name == name))
     if nation is not None:
         return nation
@@ -661,9 +666,13 @@ def resolve_geography(
     """One shared resolver for hometown/location hard/soft signals."""
     from backend.models import Nation, PlayerSeasonStats
 
-    player_nation = (
-        db.get(Nation, player.nation_id) if getattr(player, "nation_id", None) else None
-    )
+    geo_cache = db.info.get("fa_geo") if isinstance(db.info.get("fa_geo"), dict) else None
+    if geo_cache and getattr(player, "nation_id", None):
+        player_nation = geo_cache.get("nations", {}).get(int(player.nation_id))
+    else:
+        player_nation = (
+            db.get(Nation, player.nation_id) if getattr(player, "nation_id", None) else None
+        )
     team_nation = _nation_by_country(db, getattr(team, "country", None))
     league_region = getattr(league, "region", None) if league is not None else None
     raw_prestige = getattr(league, "prestige", 5) if league is not None else 5
@@ -681,17 +690,20 @@ def resolve_geography(
     prior_on_team = False
     player_id = getattr(player, "id", None)
     if player_id is not None:
-        prior_on_team = (
-            db.scalar(
-                select(PlayerSeasonStats.id)
-                .where(
-                    PlayerSeasonStats.player_id == int(player_id),
-                    PlayerSeasonStats.team_id == team_id,
+        if geo_cache is not None:
+            prior_on_team = team_id in geo_cache.get("prior_teams", {}).get(int(player_id), set())
+        else:
+            prior_on_team = (
+                db.scalar(
+                    select(PlayerSeasonStats.id)
+                    .where(
+                        PlayerSeasonStats.player_id == int(player_id),
+                        PlayerSeasonStats.team_id == team_id,
+                    )
+                    .limit(1)
                 )
-                .limit(1)
+                is not None
             )
-            is not None
-        )
     city_match = (
         _norm_text(birth_city) is not None
         and _norm_text(birth_city) == _norm_text(team_city)

@@ -1749,7 +1749,8 @@ def test_sim532_club_codes_blank_before_league_first_year() -> None:
             assert row.get(f"y_{phantom_year}") == ""
             # #1 from the real debut season lands under 2002, not the phantom column.
             if team.abbreviation == "EEA":
-                assert "T" in row["years"]["2002"]["code"] or "D" in row["years"]["2002"]["code"]
+                assert "Δ" in row["years"]["2002"]["code"] or "δ" in row["years"]["2002"]["code"]
+                assert "δ" not in row["years"][str(phantom_year)]["code"]
                 assert "D" not in row["years"][str(phantom_year)]["code"]
     finally:
         db.close()
@@ -1953,16 +1954,17 @@ def _club_code(rows: list[dict], abbreviation: str, year: int) -> str:
 
 def test_sim543_club_code_legend_and_stack() -> None:
     assert list(_CLUB_CODE_LEGEND.items()) == [
-        ("D", "Division winner"),
-        ("T", "Table winner"),
-        ("p", "League playoff appearance"),
-        ("P", "League bracket winner"),
-        ("g", "GAC appearance"),
-        ("G", "GAC winner"),
-        ("F", "Worldwide Fight champ"),
-        ("C", "Cup winner"),
+        ("Θ", "Cup winner"),
+        ("δ", "Division winner"),
+        ("Δ", "Table winner"),
+        ("Ψ", "League playoff appearance"),
+        ("Φ", "League bracket winner"),
+        ("γ", "GAC appearance"),
+        ("Γ", "GAC winner"),
+        ("Ξ", "Worldwide Fight champ"),
     ]
     assert "W" not in _CLUB_CODE_LEGEND
+    assert "D" not in _CLUB_CODE_LEGEND
     _wipe()
     db = SessionLocal()
     try:
@@ -2009,6 +2011,15 @@ def test_sim543_club_code_legend_and_stack() -> None:
         )
         _add_finished_tournament(
             db,
+            name="Super Test Late Cup",
+            abbreviation="STLC",
+            type_="league_cup",
+            season=2000,
+            champion=runner,
+            others=[west],
+        )
+        _add_finished_tournament(
+            db,
             name="World Cup",
             abbreviation="WC",
             type_="international",
@@ -2024,41 +2035,46 @@ def test_sim543_club_code_legend_and_stack() -> None:
         west_code = _club_code(rows, west.abbreviation, 2000)
         fourth_code = _club_code(rows, fourth.abbreviation, 2000)
 
-        assert champ_code.startswith("DT")
+        assert champ_code.startswith("δΔ")
         assert "W" not in champ_code
-        assert "pP" in champ_code
-        assert "g" in champ_code
-        assert "G" not in champ_code.replace("g", "")
-        assert "C" not in champ_code
-        assert "F" not in champ_code
+        assert "ΨΦ" in champ_code
+        assert "γ" in champ_code
+        assert "Γ" not in champ_code
+        assert "Θ" not in champ_code
+        assert "Ξ" not in champ_code
+        assert champ_code == "δΔΨΦγ"
 
-        assert "p" in runner_code
-        assert "P" not in runner_code.replace("p", "")
-        assert "F" not in runner_code
-        assert "g" in runner_code
-        assert "C" in runner_code
+        assert runner_code.startswith("ΘΘ")
+        assert "Ψ" in runner_code
+        assert "Φ" not in runner_code
+        assert "Ξ" not in runner_code
+        assert "γ" in runner_code
+        assert "C" not in runner_code
 
-        assert "gG" in west_code
-        assert "C" not in west_code
-        assert "F" not in west_code
+        assert "γΓ" in west_code
+        assert "Θ" not in west_code
+        assert "Ξ" not in west_code
 
-        assert "F" in fourth_code
-        assert "C" not in fourth_code
+        assert "Ξ" in fourth_code
+        assert "Θ" not in fourth_code
+        assert "F" not in fourth_code
 
         report = build_yearly_report(db, 2000)
         legend = (report.get("clubs") or {}).get("legend") or {}
         assert list(legend.items()) == list(_CLUB_CODE_LEGEND.items())
         csv_body = clubs_csv_text(report)
         assert champ_code in csv_body
-        assert "pP" in csv_body
-        assert "gG" in csv_body
+        assert "ΨΦ" in csv_body
+        assert "γΓ" in csv_body
+        assert "ΘΘ" in csv_body
         grid_rows = (report.get("clubs") or {}).get("clubs") or []
         grid_champ = next(item for item in grid_rows if item.get("abbreviation") == champ.abbreviation)
         grid_code = ((grid_champ.get("years") or {}).get("2000") or {}).get("code")
         assert grid_code == champ_code
-        assert "p" in grid_code and "P" in grid_code
-        assert grid_code == grid_code  # lowercase p/g are stored as written
-        assert "P" != "p"
+        assert "Ψ" in grid_code and "Φ" in grid_code
+        assert "δ" in grid_code and "Δ" in grid_code
+        assert "δ" != "Δ"
+        assert "γ" != "Γ"
     finally:
         db.close()
 
@@ -2124,11 +2140,38 @@ def test_sim543_get_rebuilds_frozen_old_legend_and_keeps_pre_debut_blanks() -> N
             code_2002 = (item.get("years") or {}).get("2002", {}).get("code") or ""
             assert "W" not in code_2002
             if item.get("abbreviation") == teams[0].abbreviation:
-                assert "T" in code_2002 or "D" in code_2002
+                assert "Δ" in code_2002 or "δ" in code_2002
         csv_body = clubs_csv_text(report)
-        assert "W" not in "".join(
+        rebuilt_codes = "".join(
             (item.get("years") or {}).get("2002", {}).get("code") or "" for item in league_rows
         )
-        assert "DT" in csv_body or "T" in csv_body
+        assert "W" not in rebuilt_codes
+        assert "D" not in rebuilt_codes
+        assert "T" not in rebuilt_codes
+        assert "δΔ" in csv_body or "Δ" in csv_body
+    finally:
+        db.close()
+
+
+def test_sim545_get_does_not_rebuild_just_written_report(monkeypatch) -> None:
+    _wipe()
+    db = SessionLocal()
+    try:
+        _seed_league(db)
+        process_season_end(2000, db)
+        written = write_yearly_report(db, 2000)
+        db.commit()
+        assert written is not None
+        assert written.payload.get("sim545_complete") is True
+
+        def _no_rebuild(*_args, **_kwargs):
+            raise AssertionError("GET rebuilt a just-written yearly report")
+
+        monkeypatch.setattr("backend.yearly_report.write_yearly_report", _no_rebuild)
+        monkeypatch.setattr("backend.yearly_report._club_year_codes", _no_rebuild)
+        report = get_yearly_report(db, 2000, backfill=True)
+        assert report is not None
+        assert report["kind"] == "yearly_report"
+        assert report.get("sim545_complete") is True
     finally:
         db.close()

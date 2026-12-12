@@ -72,10 +72,12 @@ PUBLIC API (typical callers)
 
 from __future__ import annotations
 
+import logging
 import random
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import date, timedelta
+from time import perf_counter
 from typing import Any
 
 from sqlalchemy import and_, func, select
@@ -119,6 +121,8 @@ from backend.sim.headlines import (
     build_tournament_round_headline,
     merge_highlights_into_payload,
 )
+
+logger = logging.getLogger(__name__)
 
 
 # =============================================================================
@@ -882,18 +886,24 @@ def _apply_offseason_and_advance(
         "reason": "already_applied",
     }
     division_assignment_summary: list[dict] = []
+    timing_ms: dict[str, float] = {}
+    apply_started = perf_counter()
     if int(state.offseason_applied_season or 0) == int(state.season):
         movement_summary = {"applied_moves": [], "warnings": [], "playoffs": [], "already_applied": True}
         bq_summary = {"changed": [], "already_applied": True}
         development_summary = {"retired_players": [], "new_players": [], "already_applied": True}
     else:
         bq_as_of = prior_season if prior_season is not None else int(state.season)
+        step = perf_counter()
         bq_summary = run_bq_auto_adjust(db, as_of_season=bq_as_of)
+        timing_ms["bq"] = round((perf_counter() - step) * 1000, 1)
+        step = perf_counter()
         movement_summary = (
             process_season_end(prior_season, db, division_overrides=overrides)
             if prior_season is not None
             else {"applied_moves": [], "warnings": []}
         )
+        timing_ms["season_end"] = round((perf_counter() - step) * 1000, 1)
         moved_with_division = {
             int(row["team_id"])
             for row in (movement_summary.get("applied_moves") or [])
@@ -904,12 +914,16 @@ def _apply_offseason_and_advance(
             for team_id, division_id in overrides.items()
             if team_id not in moved_with_division
         }
+        step = perf_counter()
         division_assignment_summary = apply_division_assignments(db, leftover)
+        timing_ms["divisions"] = round((perf_counter() - step) * 1000, 1)
         if prior_season is not None:
             # BQ has already been applied; fold those deltas into the frozen yearbook.
             from backend.yearbook import write_yearbook_snapshot
 
+            step = perf_counter()
             write_yearbook_snapshot(db, prior_season, bq_summary=bq_summary)
+            timing_ms["yearbook"] = round((perf_counter() - step) * 1000, 1)
         # Develop from the season that has skill rows. Post-GAC offseason uses
         # prior_season; a fresh seed already in offseason only has state.season skills.
         development_from = None
@@ -919,18 +933,24 @@ def _apply_offseason_and_advance(
             development_from = prior_season
         elif db.scalar(select(PlayerSkills.id).where(PlayerSkills.season == int(state.season)).limit(1)):
             development_from = int(state.season)
+        step = perf_counter()
         development_summary = (
             run_offseason_development(db, development_from, rng=rng)
             if development_from is not None
             else {"retired_players": [], "new_players": []}
         )
+        timing_ms["development"] = round((perf_counter() - step) * 1000, 1)
         # SIM-240: HOF class after retirement processing (wait years use retired_season).
         from backend.hall_of_fame import run_hall_of_fame_induction
 
+        step = perf_counter()
         hof_summary = run_hall_of_fame_induction(db, class_season=int(state.season))
+        timing_ms["hall_of_fame"] = round((perf_counter() - step) * 1000, 1)
         # SIM-225 / SIM-224: trade window on post-retirement holes, then FA
         # fills remaining spots (amateurs enter the pool in that pass; no draft).
+        step = perf_counter()
         trade_summary = _run_offseason_trade_window(db, int(state.season), rng)
+        timing_ms["trades_fa"] = round((perf_counter() - step) * 1000, 1)
         fa_names = list((trade_summary.get("free_agency") or {}).get("new_players") or [])
         if fa_names:
             development_summary["new_players"] = [
@@ -950,6 +970,9 @@ def _apply_offseason_and_advance(
     payload["division_assignments"] = division_assignment_summary
     payload["needs_confirm"] = False
     payload["checkpoint"] = None
+    timing_ms["apply"] = round((perf_counter() - apply_started) * 1000, 1)
+    payload["timing_ms"] = timing_ms
+    logger.info("offseason confirm timing_ms=%s", timing_ms)
     return payload
 
 

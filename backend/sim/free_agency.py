@@ -29,8 +29,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.models import League, Nation, Player, PlayerSeasonStats, PlayerSkills, Team, TransactionLog
+from backend.sql_chunks import iter_id_chunks
 from backend.sim.career_curve import AMATEUR_POOL_MAX_AGE
-from backend.sim.free_agent_offers import resolve_offer_for_signing
+from backend.sim.free_agent_offers import list_offers_for_season, resolve_offer_for_signing
 from backend.sim.free_agent_preferences import (
     WEIGHT_KEYS,
     ensure_player_preferences,
@@ -337,6 +338,41 @@ def query_free_agents(
     return page
 
 
+def prime_free_agency_lookups(db: Session, season: int) -> None:
+    """Prefetch offers, nations, and prior-club rows for Confirm FA scoring."""
+    season_value = int(season)
+    offers = {
+        (int(offer.team_id), int(offer.player_id)): offer
+        for offer in list_offers_for_season(db, season_value)
+    }
+    db.info["fa_offers"] = {"season": season_value, "by_pair": offers}
+
+    nations = {nation.id: nation for nation in db.scalars(select(Nation)).all()}
+    nations_by_country = {
+        (nation.name or "").strip().casefold(): nation
+        for nation in nations.values()
+        if (nation.name or "").strip()
+    }
+    prior_teams: dict[int, set[int]] = {}
+    for player_id, team_id in db.execute(
+        select(PlayerSeasonStats.player_id, PlayerSeasonStats.team_id)
+    ):
+        if player_id is None or team_id is None:
+            continue
+        prior_teams.setdefault(int(player_id), set()).add(int(team_id))
+    db.info["fa_geo"] = {
+        "nations": nations,
+        "nations_by_country": nations_by_country,
+        "prior_teams": prior_teams,
+    }
+    db.info["fa_clubs"] = [
+        team
+        for team in db.scalars(select(Team).order_by(Team.id)).all()
+        if team.league_id is not None
+    ]
+    db.info["fa_leagues"] = {league.id: league for league in db.scalars(select(League)).all()}
+
+
 def run_free_agency(
     db: Session,
     season: int,
@@ -360,15 +396,19 @@ def run_free_agency(
     season = int(season)
     amateurs_entered = enter_amateurs_into_free_agency(db, rng=rng)
     entered = normalize_free_agent_pool(db, rng=rng)
+    prime_free_agency_lookups(db, season)
     generator = get_name_generator()
     max_tx_before = int(db.scalar(select(func.max(TransactionLog.id))) or 0)
 
-    teams = [
+    cached_clubs = db.info.get("fa_clubs")
+    teams = cached_clubs if isinstance(cached_clubs, list) else [
         team
         for team in db.scalars(select(Team).order_by(Team.id)).all()
         if team.league_id is not None
     ]
-    leagues = {league.id: league for league in db.scalars(select(League)).all()}
+    leagues = db.info.get("fa_leagues") or {
+        league.id: league for league in db.scalars(select(League)).all()
+    }
     # Hole counts are stable across the pass: a signing only changes the club
     # that is currently filling, and that club is filled completely before
     # the next one starts.
@@ -412,14 +452,14 @@ def run_free_agency(
     )
     player_ids = {row.player_id for row in sign_rows if row.player_id is not None}
     team_ids = {row.team_id for row in sign_rows if row.team_id is not None}
-    players_by_id = {
-        row.id: row
-        for row in db.scalars(select(Player).where(Player.id.in_(player_ids))).all()
-    } if player_ids else {}
-    teams_by_id = {
-        row.id: row
-        for row in db.scalars(select(Team).where(Team.id.in_(team_ids))).all()
-    } if team_ids else {}
+    players_by_id = {}
+    for chunk in iter_id_chunks(player_ids):
+        for row in db.scalars(select(Player).where(Player.id.in_(chunk))).all():
+            players_by_id[row.id] = row
+    teams_by_id = {}
+    for chunk in iter_id_chunks(team_ids):
+        for row in db.scalars(select(Team).where(Team.id.in_(chunk))).all():
+            teams_by_id[row.id] = row
     signing_details = [
         signing_detail_from_row(
             row,
@@ -737,14 +777,16 @@ def _best_rejected_offer_for_player(
 ) -> tuple[Team, Any] | None:
     """Highest-utility non-vetoed offer from another club (best rejected)."""
     profile = prefs or ensure_player_preferences(player)
-    leagues = league_by_id or {
+    leagues = league_by_id or db.info.get("fa_leagues") or {
         league.id: league for league in db.scalars(select(League)).all()
     }
-    other_clubs = [
+    cached_clubs = db.info.get("fa_clubs")
+    source_clubs = cached_clubs if isinstance(cached_clubs, list) else [
         team
         for team in db.scalars(select(Team).order_by(Team.id)).all()
-        if team.league_id is not None and team.id != winning_team.id
+        if team.league_id is not None
     ]
+    other_clubs = [team for team in source_clubs if team.id != winning_team.id]
     best: tuple[float, int, Team, Any] | None = None
     for club in other_clubs:
         league = leagues.get(club.league_id) if club.league_id is not None else None
@@ -795,9 +837,11 @@ def _overalls(db: Session, players: list[Player], season: int | None) -> dict[in
     if not players:
         return overalls
     best_rank = {player.id: -1 for player in players}
-    rows = db.scalars(
-        select(PlayerSkills).where(PlayerSkills.player_id.in_([player.id for player in players]))
-    ).all()
+    rows: list[PlayerSkills] = []
+    for chunk in iter_id_chunks(player.id for player in players):
+        rows.extend(
+            db.scalars(select(PlayerSkills).where(PlayerSkills.player_id.in_(chunk))).all()
+        )
     preferred = int(season) if season is not None else None
     for row in rows:
         rank = int(row.season)

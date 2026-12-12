@@ -428,14 +428,52 @@ def post_offseason_confirm(payload: dict | None = Body(default=None), db: Sessio
                 division_assignments[int(team_id)] = int(division_id)
             except (TypeError, ValueError):
                 continue
-    db.rollback()
-    capture_sim_checkpoint(label="offseason_confirm")
+    if not _advance_lock.acquire(blocking=False):
+        raise HTTPException(
+            status_code=409,
+            detail="Simulation is already running. Wait for it to finish, then try again.",
+        )
+    _mark_interactive_advance("offseason-confirm")
+    from time import perf_counter
+
+    t0 = perf_counter()
     try:
-        result = confirm_offseason(db, division_assignments=division_assignments or None)
-    except ValueError as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    commit_simulation(db, repair_brackets=False)
-    return result
+        db.rollback()
+        t_checkpoint = perf_counter()
+        capture_sim_checkpoint(label="offseason_confirm")
+        checkpoint_ms = round((perf_counter() - t_checkpoint) * 1000, 1)
+        try:
+            t_apply = perf_counter()
+            result = confirm_offseason(db, division_assignments=division_assignments or None)
+            apply_ms = round((perf_counter() - t_apply) * 1000, 1)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except OperationalError as exc:
+            db.rollback()
+            _raise_if_database_locked(exc)
+            raise
+        try:
+            t_commit = perf_counter()
+            commit_simulation(db, repair_brackets=False)
+            commit_ms = round((perf_counter() - t_commit) * 1000, 1)
+        except OperationalError as exc:
+            db.rollback()
+            _raise_if_database_locked(exc)
+            raise
+        timing = dict(result.get("timing_ms") or {})
+        timing.update(
+            {
+                "total": round((perf_counter() - t0) * 1000, 1),
+                "checkpoint": checkpoint_ms,
+                "apply": apply_ms,
+                "commit": commit_ms,
+            }
+        )
+        result["timing_ms"] = timing
+        return result
+    finally:
+        _clear_interactive_advance()
+        _advance_lock.release()
 
 
 @router.post("/process-season-end")

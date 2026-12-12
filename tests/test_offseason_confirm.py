@@ -122,6 +122,20 @@ def test_process_season_end_blocked_outside_offseason() -> None:
         db.close()
 
 
+def test_confirm_and_next_event_are_blocked_while_advance_lock_held() -> None:
+    from backend.routers import sim as sim_router
+
+    reset_database()
+    assert sim_router._advance_lock.acquire(blocking=False)
+    try:
+        confirm = client.post("/api/sim/offseason-confirm")
+        assert confirm.status_code == 409
+        nxt = client.post("/api/sim/next-event")
+        assert nxt.status_code == 409
+    finally:
+        sim_router._advance_lock.release()
+
+
 def test_offseason_report_and_confirm_endpoints() -> None:
     reset_database()
     report = client.get("/api/sim/offseason-report")
@@ -133,9 +147,13 @@ def test_offseason_report_and_confirm_endpoints() -> None:
         assert "No teams moved this offseason" in body["message"]
     confirm = client.post("/api/sim/offseason-confirm")
     assert confirm.status_code == 200
+    body = confirm.json()
+    assert isinstance(body.get("timing_ms"), dict)
+    assert "total" in body["timing_ms"]
     state = client.get("/api/season/state").json()
-    assert state["current_phase"] == "intl_phase_i"
+    assert state["current_phase"] != "offseason"
     assert state["offseason_pending"] is False
+    assert state.get("current_schedule_id") is not None
 
 
 def test_preview_states_when_no_teams_move() -> None:

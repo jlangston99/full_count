@@ -387,7 +387,9 @@ def record_proposal_decision(
 
 
 def llm_refine_settings(db_path: Path | None = None) -> dict[str, Any]:
-    """Effective feature flag + key status (flag default OFF)."""
+    """Effective feature flag + local CLIP status (flag default OFF)."""
+    from backend.logo_management import clip_text
+
     flag = bool(config.LLM_REFINE_ENABLED)
     model = config.LLM_MODEL
     base_url = config.LLM_BASE_URL
@@ -396,26 +398,34 @@ def llm_refine_settings(db_path: Path | None = None) -> dict[str, Any]:
         llm = saved.get("llm_refine") if isinstance(saved.get("llm_refine"), dict) else {}
         if "enabled" in llm:
             flag = bool(llm.get("enabled"))
-        if llm.get("model"):
-            model = str(llm["model"])
-        if llm.get("base_url"):
-            base_url = str(llm["base_url"])
+        saved_model = str(llm.get("model") or "").strip()
+        saved_base = str(llm.get("base_url") or "").strip()
+        if saved_model and saved_model not in {"gpt-4o-mini", "gpt-4o"}:
+            model = saved_model
+        if saved_base and saved_base not in {
+            "https://api.openai.com/v1",
+            "https://api.openai.com/v1/",
+        }:
+            base_url = saved_base
     except Exception:  # noqa: BLE001
         pass
 
-    key = (config.LLM_API_KEY or "").strip()
+    local_ready = bool(clip_text.local_refine_available())
+    runtime_ok = bool(clip_text.runtime_available())
     return {
         "llm_refine_default": False,
         "llm_refine_enabled": flag,
-        "llm_api_key_configured": bool(key),
-        "llm_refine_available": bool(flag and key),
-        "llm_model": model,
-        "llm_base_url": base_url,
+        "llm_api_key_configured": False,
+        "llm_local_ready": local_ready,
+        "llm_backend": "clip-local",
+        "llm_refine_available": bool(flag and runtime_ok),
+        "llm_model": model or "clip-vit-base-patch32",
+        "llm_base_url": base_url or "local",
     }
 
 
 def resolve_llm_refine(requested: bool, *, db_path: Path | None = None) -> bool:
-    """Request wins only when feature flag is on and an API key is configured."""
+    """Request wins only when the feature flag is on and local CLIP is ready."""
     if not requested:
         return False
     settings = llm_refine_settings(db_path=db_path)
@@ -423,7 +433,7 @@ def resolve_llm_refine(requested: bool, *, db_path: Path | None = None) -> bool:
 
 
 def set_llm_refine_enabled(enabled: bool, db_path: Path | None = None) -> dict[str, Any]:
-    """Persist feature flag via LM Settings (API key remains env-only)."""
+    """Persist feature flag via LM Settings. Refine runs locally in-game."""
     current = config.load_settings(db_path)
     payload = {
         "new_library_root": current.get("new_library_root"),

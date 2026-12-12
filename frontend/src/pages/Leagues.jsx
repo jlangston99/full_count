@@ -51,27 +51,35 @@ function Leagues() {
         <DataTable
           rows={leagues.data || []}
           emptyText="No leagues found."
+          sortable
+          defaultSort={{ key: 'name', direction: 'asc' }}
           columns={[
-            LIST_ABBR_COLUMN,
+            { ...LIST_ABBR_COLUMN, sortable: true },
             {
               key: 'name',
               header: 'League',
               render: (row) => <LeagueMark league={row} size="sm" showName link />,
             },
-            { key: 'region', header: 'Region' },
-            { key: 'type', header: 'Type', render: (row) => <PillBadge value={row.type} /> },
-            { key: 'level', header: 'Level' },
+            { key: 'region', header: 'Region', sortable: false },
+            { key: 'type', header: 'Type', sortable: false, render: (row) => <PillBadge value={row.type} /> },
+            {
+              key: 'prestige',
+              header: 'Prestige',
+              sortAccessor: (row) => Number(row.prestige),
+            },
             {
               key: 'roster_ready',
               header: 'Rosters',
+              sortable: false,
               render: (row) => (
                 <PillBadge value={row.roster_ready ? 'Ready' : 'Incomplete'} tone={row.roster_ready ? 'accent' : 'warning'} />
               ),
             },
-            { key: 'uses_dh', header: 'DH', render: (row) => (row.uses_dh ? 'Yes' : 'No') },
+            { key: 'uses_dh', header: 'DH', sortable: false, render: (row) => (row.uses_dh ? 'Yes' : 'No') },
             {
               key: 'actions',
               header: '',
+              sortable: false,
               render: (row) => (
                 <div className="flex flex-wrap gap-2">
                   <EditButton to={`/leagues/${row.id}/edit`} compact />

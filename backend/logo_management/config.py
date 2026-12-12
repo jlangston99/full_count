@@ -76,18 +76,16 @@ def _env_bool(name: str, default: bool = False) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-# SIM-542: optional vision LLM refine (feature flag default OFF).
-# Core Organize never requires a cloud key; refine only when flag + key present.
+# SIM-542: optional in-game CLIP refine (feature flag default OFF).
+# Core Organize never requires a cloud key. Refine uses local CLIP text+vision.
 LLM_REFINE_ENABLED = _env_bool("OOTP_LOGO_LLM_REFINE", False)
 LLM_API_KEY = (
     os.environ.get("OOTP_LOGO_LLM_API_KEY")
     or os.environ.get("OPENAI_API_KEY")
     or ""
 )
-LLM_MODEL = os.environ.get("OOTP_LOGO_LLM_MODEL") or "gpt-4o-mini"
-LLM_BASE_URL = (
-    os.environ.get("OOTP_LOGO_LLM_BASE_URL") or "https://api.openai.com/v1"
-)
+LLM_MODEL = os.environ.get("OOTP_LOGO_LLM_MODEL") or "clip-vit-base-patch32"
+LLM_BASE_URL = os.environ.get("OOTP_LOGO_LLM_BASE_URL") or "local"
 
 # Spec §4 statuses. Phase 1 actively assigns Active / Historical / New / Error.
 STATUS_ACTIVE = "Active"

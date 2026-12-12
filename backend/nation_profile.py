@@ -36,24 +36,34 @@ from backend.team_records import build_intl_season_records_for_team, resolve_sea
 from backend.team_scope import is_national_team
 
 
+def _national_team_index(db: Session) -> dict[str, int]:
+    """Country/name → national-team id, built once per session (SIM-545)."""
+    cached = db.info.get("national_team_index")
+    if isinstance(cached, dict):
+        return cached
+    by_country: dict[str, int] = {}
+    by_name: dict[str, int] = {}
+    shells = db.scalars(select(Team).where(Team.league_id.is_(None))).all()
+    for team in shells:
+        if not is_national_team(team):
+            continue
+        country = (team.country or "").strip().lower()
+        name = (team.name or "").strip().lower()
+        if country and country not in by_country:
+            by_country[country] = team.id
+        if name and name not in by_name:
+            by_name[name] = team.id
+    index = {**by_name, **by_country}
+    db.info["national_team_index"] = index
+    return index
+
+
 def national_team_id_for_nation(db: Session, nation: Nation) -> int | None:
     """Resolve the national team shell id for a nation (match by country/name)."""
-    teams = [
-        team
-        for team in db.scalars(select(Team)).all()
-        if is_national_team(team)
-        and (
-            (team.country or "").strip().lower() == (nation.name or "").strip().lower()
-            or (team.name or "").strip().lower() == (nation.name or "").strip().lower()
-        )
-    ]
-    if not teams:
+    key = (nation.name or "").strip().lower()
+    if not key:
         return None
-    # Prefer exact country match when multiple shells exist.
-    for team in teams:
-        if (team.country or "").strip().lower() == (nation.name or "").strip().lower():
-            return team.id
-    return teams[0].id
+    return _national_team_index(db).get(key)
 
 
 def nation_id_for_national_team(db: Session, team_id: int) -> int | None:
@@ -211,6 +221,9 @@ def _nation_header(db: Session, nation: Nation, team_id: int | None) -> dict:
 
 def build_nation_profile(db: Session, nation_id: int) -> dict | None:
     """Build the full nation almanac/profile payload, or None if nation missing."""
+    cached = db.info.get("nation_profiles")
+    if isinstance(cached, dict) and nation_id in cached:
+        return cached[nation_id]
     nation = db.get(Nation, nation_id)
     if nation is None:
         return None
@@ -273,7 +286,7 @@ def build_nation_profile(db: Session, nation_id: int) -> dict | None:
         "rank": ratings.get("legacy_rank"),
     }
 
-    return {
+    payload = {
         "nation_id": nation_id,
         "team_id": team_id,
         "header": header,
@@ -286,6 +299,8 @@ def build_nation_profile(db: Session, nation_id: int) -> dict | None:
         "last_championship": team_profile.get("last_championship") if team_profile else None,
         "current_season": season,
     }
+    db.info.setdefault("nation_profiles", {})[nation_id] = payload
+    return payload
 
 
 def build_nation_history(db: Session, nation_id: int) -> dict | None:

@@ -2311,7 +2311,7 @@ def import_league_from_csv_text(db: Session, csv_text: str) -> League:
         "abbreviation": league_info["abbreviation"],
         "region": league_info["region"],
         "type": league_info["type"],
-        "level": league_info["level"],
+        "level": league_info.get("level") or "None",
         "uses_dh": league_info["uses_dh"].lower() == "true",
         "schedule": {
             "config_type": "total_games" if league_info["schedule_type"] == "total_games" else "by_opponent_class",

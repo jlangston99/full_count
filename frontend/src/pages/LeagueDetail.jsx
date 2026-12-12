@@ -275,7 +275,6 @@ function LeagueDetail() {
           <div className="flex flex-wrap gap-2">
             <PillBadge label="Abbr" value={league.data.abbreviation} tone="accent" />
             <PillBadge label="Type" value={league.data.type} />
-            <PillBadge label="Level" value={String(league.data.level ?? '-')} />
             <PillBadge label="DH" value={league.data.uses_dh ? 'Enabled' : 'Off'} />
             <PillBadge label="Innings" value={String(league.data.regulation_innings || 9)} />
             {league.data.extra_inning_ghost_runner ? (
@@ -312,7 +311,6 @@ function LeagueDetail() {
             : []),
           { label: 'Abbr', value: league.data.abbreviation, tone: 'accent' },
           { label: 'Type', value: league.data.type },
-          { label: 'Level', value: String(league.data.level ?? '-') },
           { label: 'DH', value: league.data.uses_dh ? 'Enabled' : 'Off', tone: league.data.uses_dh ? 'success' : 'default' },
           { label: 'Innings', value: String(league.data.regulation_innings || 9) },
           ...(league.data.extra_inning_ghost_runner

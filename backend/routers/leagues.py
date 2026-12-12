@@ -75,12 +75,12 @@ router = APIRouter(prefix="/api/leagues", tags=["leagues"])
 @router.get("")
 def list_leagues(db: Session = Depends(get_db)) -> list[dict]:
     """
-    Return every league sorted by level (highest first), with team counts.
+    Return every league sorted by name, with team counts.
 
-    The Leagues page and league dropdowns show name, abbreviation, level, and
+    The Leagues page and league dropdowns show name, abbreviation, prestige, and
     whether rosters are populated (`roster_ready` when every team has players).
     """
-    leagues = db.scalars(select(League).order_by(League.level.desc(), League.name)).all()
+    leagues = db.scalars(select(League).order_by(League.name)).all()
     team_counts = {
         league_id: count
         for league_id, count in db.execute(
@@ -531,7 +531,7 @@ def post_league(payload: dict = Body(...), db: Session = Depends(get_db)) -> dic
     Create a new league from the JSON body built on Create League.
 
     On success the user is redirected or sees the new league card with name,
-    abbreviation, level, and structure as submitted in the form.
+    abbreviation, and structure as submitted in the form.
     """
     # Plain: request body is the full league authoring payload (teams, divisions, etc.).
     try:

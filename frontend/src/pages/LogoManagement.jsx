@@ -2081,11 +2081,11 @@ function OverviewPanel({
             disabled={busy || proposalJob?.running || !assist.llm_refine_available || !visualAssist}
             onChange={(event) => onLlmRefineChange?.(event.target.checked)}
           />
-          LLM refine low-confidence suggestions
+          Local CLIP refine low-confidence suggestions
           {!assist.llm_refine_enabled
             ? ' (feature flag off — enable in Settings / OOTP_LOGO_LLM_REFINE)'
-            : !assist.llm_api_key_configured
-              ? ' (set OPENAI_API_KEY or OOTP_LOGO_LLM_API_KEY)'
+            : !assist.llm_local_ready
+              ? ' (local CLIP text model not ready yet)'
               : ''}
         </label>
         <p className="mt-2 text-xs text-ink-faint">
@@ -2098,7 +2098,7 @@ function OverviewPanel({
             ? `index ${assist.index_folders || 0} folders (${assist.index_backend || '—'})`
             : 'no embed index yet (OCR/heuristics still run)'}
           {' · '}
-          LLM {assist.llm_refine_available ? 'available' : 'off by default'}
+          Local CLIP {assist.llm_refine_available ? 'available' : 'off by default'}
         </p>
         {proposalJob?.running || proposalJob?.message ? (
           <div className="mt-4">
@@ -4562,7 +4562,7 @@ function SettingsPanel({ overview, onReloadOverview }) {
 
       <Panel
         title="Optional LLM refine"
-        subtitle="SIM-542: feature flag default OFF. Core Organize never needs a cloud key. API keys stay in env only."
+        subtitle="SIM-542: feature flag default OFF. Refine runs in-game with local CLIP text+vision. No cloud API key."
       >
         <label className="flex items-center gap-3 text-sm text-ink">
           <input
@@ -4571,20 +4571,20 @@ function SettingsPanel({ overview, onReloadOverview }) {
             checked={llmRefineEnabled}
             onChange={(e) => setLlmRefineEnabled(e.target.checked)}
           />
-          Enable LLM refine feature flag (still requires a key for runs)
+          Enable local CLIP refine feature flag
         </label>
         <p className="mt-2 text-xs text-ink-faint">
-          Key configured:{' '}
-          {settingsPayload?.settings?.llm_refine?.api_key_configured ||
-          overview?.organize_assist?.llm_api_key_configured
-            ? 'yes'
-            : 'no (set OPENAI_API_KEY or OOTP_LOGO_LLM_API_KEY)'}
+          Local CLIP:{' '}
+          {settingsPayload?.settings?.llm_refine?.local_ready ||
+          overview?.organize_assist?.llm_local_ready
+            ? 'ready'
+            : 'downloads on first refine'}
           {' · '}
           Model:{' '}
           <code className="text-ink">
             {settingsPayload?.settings?.llm_refine?.model ||
               overview?.organize_assist?.llm_model ||
-              'gpt-4o-mini'}
+              'clip-vit-base-patch32'}
           </code>
         </p>
       </Panel>

@@ -19,6 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.models import PlayerSeasonStats, Team
+from backend.sql_chunks import iter_id_chunks
 
 
 # Full-time benchmarks for the 0.5 … 1.5 multiplier curve.
@@ -105,6 +106,65 @@ def aggregate_playing_time(db: Session, player_id: int, season: int) -> PlayingT
         minor_pa=minor_pa,
         minor_ip=minor_ip,
     )
+
+
+def aggregate_playing_time_by_player(
+    db: Session,
+    player_ids: list[int] | set[int],
+    season: int,
+) -> dict[int, PlayingTimeTotals]:
+    """Batch version of ``aggregate_playing_time`` for the offseason pass."""
+    ids = [int(player_id) for player_id in player_ids]
+    totals = {player_id: PlayingTimeTotals(season=season) for player_id in ids}
+    if not ids:
+        return totals
+
+    rows: list[PlayerSeasonStats] = []
+    for chunk in iter_id_chunks(ids):
+        rows.extend(
+            db.scalars(
+                select(PlayerSeasonStats).where(
+                    PlayerSeasonStats.season == season,
+                    PlayerSeasonStats.player_id.in_(chunk),
+                )
+            ).all()
+        )
+    team_ids = {row.team_id for row in rows if row.team_id is not None}
+    teams = {
+        team.id: team
+        for chunk in iter_id_chunks(team_ids)
+        for team in db.scalars(select(Team).where(Team.id.in_(chunk))).all()
+    } if team_ids else {}
+
+    grouped: dict[int, list[PlayerSeasonStats]] = {player_id: [] for player_id in ids}
+    for row in rows:
+        grouped.setdefault(row.player_id, []).append(row)
+
+    for player_id, player_rows in grouped.items():
+        if not player_rows:
+            continue
+        major_pa = 0
+        major_ip = 0.0
+        minor_pa = 0
+        minor_ip = 0.0
+        for row in player_rows:
+            team = teams.get(row.team_id) if row.team_id is not None else None
+            pa = int(row.pa or 0)
+            ip = float(row.ip or 0.0)
+            if _is_affiliate_team(team):
+                minor_pa += pa
+                minor_ip += ip
+            else:
+                major_pa += pa
+                major_ip += ip
+        totals[player_id] = PlayingTimeTotals(
+            season=season,
+            major_pa=major_pa,
+            major_ip=major_ip,
+            minor_pa=minor_pa,
+            minor_ip=minor_ip,
+        )
+    return totals
 
 
 def development_multiplier(pt: PlayingTimeTotals | None) -> float:

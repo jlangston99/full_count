@@ -4,9 +4,9 @@ FILE GUIDE — logo_management/suggest_assist.py
 SIM-537 / SIM-542: CLIP/OCR organize assist for proposal generation.
 
 Ports standalone suggest.py heuristics (OCR letter/location, opaque-name
-rename, visual folder ranking) into Full Count category IDs. Optional LLM
-refine (SIM-542) is behind a feature flag default OFF and only runs when
-the flag is on, an API key is configured, and callers pass llm_refine=True.
+rename, visual folder ranking) into Full Count category IDs. Optional
+refine (SIM-542) is an in-game CLIP text+vision pass behind a feature
+flag default OFF. Callers pass llm_refine=True. No cloud API key.
 
 Graceful degrade: missing Tesseract / onnxruntime / embed index → empty
 visual/OCR fields; callers still get heuristic-only proposals. Cloud LLM
@@ -15,17 +15,12 @@ is never required for core Organize.
 
 from __future__ import annotations
 
-import base64
-import json
-import os
 import re
-import urllib.error
-import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from backend.logo_management import config, folder_embed_index as embed_index
+from backend.logo_management import clip_text, config, folder_embed_index as embed_index
 
 DEFAULT_TOP_K = 8
 DEFAULT_PRECHECK_THRESHOLD = 0.55
@@ -77,8 +72,8 @@ class SuggestConfig:
     precheck_threshold: float = DEFAULT_PRECHECK_THRESHOLD
     llm_refine: bool = False
     llm_api_key: str = ""
-    llm_model: str = "gpt-4o-mini"
-    llm_base_url: str = "https://api.openai.com/v1"
+    llm_model: str = "clip-vit-base-patch32"
+    llm_base_url: str = "local"
 
 
 @dataclass
@@ -344,19 +339,10 @@ def _is_low_confidence(folders: list[FolderSuggestion]) -> bool:
     return False
 
 
-def _image_data_url(path: str | Path) -> str:
-    data = Path(path).read_bytes()
-    b64 = base64.b64encode(data).decode("ascii")
-    suffix = Path(path).suffix.lower().lstrip(".") or "png"
-    mime = "image/png" if suffix == "png" else f"image/{suffix}"
-    return f"data:{mime};base64,{b64}"
-
-
 def suggest_config_from_env(*, llm_refine: bool = False) -> SuggestConfig:
-    """Build SuggestConfig from SIM-542 env defaults (flag/key/model)."""
+    """Build SuggestConfig from SIM-542 env defaults (local CLIP refine)."""
     return SuggestConfig(
         llm_refine=bool(llm_refine),
-        llm_api_key=config.LLM_API_KEY,
         llm_model=config.LLM_MODEL,
         llm_base_url=config.LLM_BASE_URL,
     )
@@ -368,86 +354,30 @@ def refine_with_llm(
     all_theme_folders: list[str],
     cfg: SuggestConfig,
 ) -> list[FolderSuggestion] | None:
-    """Optional vision LLM refine — off unless llm_refine + key (SIM-542)."""
-    api_key = (
-        cfg.llm_api_key
-        or config.LLM_API_KEY
-        or os.environ.get("OPENAI_API_KEY", "")
-    )
-    if not api_key or not cfg.llm_refine:
+    """Optional in-game CLIP refine — off unless llm_refine is enabled (SIM-542)."""
+    if not cfg.llm_refine:
         return None
 
     candidate_names = [c.folder for c in candidates[:12]]
     theme_sample = candidate_names + [
         n for n in all_theme_folders if n not in candidate_names
     ][:40]
-
-    prompt = (
-        "You classify baseball/sports logos into existing folder tags.\n"
-        "Pick up to 3 folders from this list that best fit the logo.\n"
-        'Return JSON only: {"folders":[{"folder":"name","score":0.0-1.0,"reason":"..."}]}\n'
-        f"Allowed folders:\n{json.dumps(theme_sample)}\n"
-    )
-    body = {
-        "model": cfg.llm_model,
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    {
-                        "type": "image_url",
-                        "image_url": {"url": _image_data_url(image_path)},
-                    },
-                ],
-            }
-        ],
-        "max_tokens": 300,
-        "temperature": 0.1,
-    }
-    req = urllib.request.Request(
-        f"{cfg.llm_base_url.rstrip('/')}/chat/completions",
-        data=json.dumps(body).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-        content = payload["choices"][0]["message"]["content"]
-        content = content.strip()
-        if content.startswith("```"):
-            content = re.sub(r"^```(?:json)?\s*", "", content)
-            content = re.sub(r"\s*```$", "", content)
-        parsed = json.loads(content)
-        allowed = set(theme_sample)
-        out: list[FolderSuggestion] = []
-        for item in parsed.get("folders", []):
-            name = str(item.get("folder", "")).strip()
-            if name not in allowed:
-                continue
-            score = float(item.get("score", 0.7))
-            out.append(
-                FolderSuggestion(
-                    folder=name,
-                    score=max(0.0, min(1.0, score)),
-                    reason=str(item.get("reason", "llm")),
-                    precheck=score >= cfg.precheck_threshold,
-                )
-            )
-        return out or None
-    except (
-        urllib.error.URLError,
-        urllib.error.HTTPError,
-        KeyError,
-        ValueError,
-        json.JSONDecodeError,
-        OSError,
-    ):
+    if not theme_sample:
         return None
+    scored = clip_text.score_folders_for_image(image_path, theme_sample)
+    if not scored:
+        return None
+    out: list[FolderSuggestion] = []
+    for name, score in scored[:3]:
+        out.append(
+            FolderSuggestion(
+                folder=name,
+                score=score,
+                reason="clip-local",
+                precheck=score >= cfg.precheck_threshold,
+            )
+        )
+    return out or None
 
 
 def _resolve_category(

@@ -2012,11 +2012,13 @@ def _nation_csv_and_summaries(db: Session, season: int) -> tuple[list[dict], lis
     return rows, summaries, years
 
 
-_CLUB_CODE_STACK = ("D", "T", "p", "P", "g", "G", "F", "C")
+_CLUB_CODE_STACK = ("Θ", "δ", "Δ", "Ψ", "Φ", "γ", "Γ", "Ξ")
+_CLUB_CUP_CODE = "Θ"
+_OLD_CLUB_CODE_LATIN = frozenset("DTWPFGCpg")
 
 
 def _is_worldwide_fight(tournament: Tournament) -> bool:
-    """Worldwide Fight champ letter F — abbrev WWF or the stored event name."""
+    """Worldwide Fight champ letter Ξ — abbrev WWF or the stored event name."""
     abbr = (tournament.abbreviation or "").strip().upper()
     if abbr == "WWF":
         return True
@@ -2058,8 +2060,13 @@ def _placement_is_champion(label: str | None, entry_status: str | None) -> bool:
 
 
 def _stack_club_codes(codes: list[str]) -> str:
+    """Chronological stack: each cup win, then league, playoff, GAC, Worldwide Fight."""
+    cup_wins = sum(1 for letter in codes if letter == _CLUB_CUP_CODE)
     present = set(codes)
-    return "".join(letter for letter in _CLUB_CODE_STACK if letter in present)
+    rest = "".join(
+        letter for letter in _CLUB_CODE_STACK if letter != _CLUB_CUP_CODE and letter in present
+    )
+    return (_CLUB_CUP_CODE * cup_wins) + rest
 
 
 def _club_year_codes(db: Session, season: int) -> tuple[list[dict], list[int], dict[int, str]]:
@@ -2088,16 +2095,22 @@ def _club_year_codes(db: Session, season: int) -> tuple[list[dict], list[int], d
         ).all()
     ) if tournaments else []
     tournaments_by_id = {t.id: t for t in tournaments}
+    latest_stage: dict[int, TournamentStage] = {}
+    if tournaments:
+        for stage in db.scalars(
+            select(TournamentStage).where(
+                TournamentStage.tournament_id.in_([t.id for t in tournaments])
+            )
+        ).all():
+            current = latest_stage.get(stage.tournament_id)
+            if current is None or int(stage.stage_number or 0) >= int(current.stage_number or 0):
+                latest_stage[stage.tournament_id] = stage
     placements: dict[tuple[int, int], list[tuple[Tournament, str, str | None]]] = defaultdict(list)
     for entry in entries:
         tournament = tournaments_by_id.get(entry.tournament_id)
         if tournament is None or entry.team_id is None:
             continue
-        stage = db.scalar(
-            select(TournamentStage)
-            .where(TournamentStage.tournament_id == tournament.id)
-            .order_by(TournamentStage.stage_number.desc())
-        )
+        stage = latest_stage.get(tournament.id)
         label = ""
         if stage is not None:
             label = tournament_team_result_label(
@@ -2165,10 +2178,10 @@ def _club_year_codes(db: Session, season: int) -> tuple[list[dict], list[int], d
             division_id = hist.division_id if hist else club.division_id
             color = division_colors.get(division_id) if division_id else None
             if hist and hist.final_standing == 1:
-                codes.append("T")  # table / league #1
+                codes.append("Δ")  # table / league #1
             # Division win: best standing among clubs sharing that division that year
             if hist and hist.division_id and hist.final_standing == 1:
-                codes.append("D")
+                codes.append("δ")
             elif hist and hist.division_id:
                 rivals = [
                     row
@@ -2181,26 +2194,26 @@ def _club_year_codes(db: Session, season: int) -> tuple[list[dict], list[int], d
                         default=None,
                     )
                     if best is not None and hist.final_standing == best:
-                        codes.append("D")
+                        codes.append("δ")
             for tournament, label, entry_status in placements.get((club.id, year), []):
                 won = _placement_is_champion(label, entry_status)
                 if _is_worldwide_fight(tournament):
                     if won:
-                        codes.append("F")
+                        codes.append("Ξ")
                     continue
                 if _is_national_team_event(tournament):
                     continue
                 cat = _tournament_category(tournament)
                 if cat == "league_playoffs":
-                    codes.append("p")
+                    codes.append("Ψ")
                     if won:
-                        codes.append("P")
+                        codes.append("Φ")
                 elif cat == "gac":
-                    codes.append("g")
+                    codes.append("γ")
                     if won:
-                        codes.append("G")
+                        codes.append("Γ")
                 elif won and _is_club_cup(tournament):
-                    codes.append("C")
+                    codes.append(_CLUB_CUP_CODE)
             stacked = _stack_club_codes(codes)
             year_cells[str(year)] = {
                 "code": stacked,
@@ -2315,14 +2328,14 @@ def _club_history_sections(club_rows: list[dict]) -> list[dict]:
 
 
 _CLUB_CODE_LEGEND = {
-    "D": "Division winner",
-    "T": "Table winner",
-    "p": "League playoff appearance",
-    "P": "League bracket winner",
-    "g": "GAC appearance",
-    "G": "GAC winner",
-    "F": "Worldwide Fight champ",
-    "C": "Cup winner",
+    "Θ": "Cup winner",
+    "δ": "Division winner",
+    "Δ": "Table winner",
+    "Ψ": "League playoff appearance",
+    "Φ": "League bracket winner",
+    "γ": "GAC appearance",
+    "Γ": "GAC winner",
+    "Ξ": "Worldwide Fight champ",
 }
 
 
@@ -2566,6 +2579,7 @@ def build_yearly_report_payload(db: Session, season: int) -> dict[str, Any] | No
         "season": season,
         "template_version": _TEMPLATE_VERSION,
         "frozen": True,
+        "sim545_complete": True,
         "cover": cover,
         "league_chapters": league_chapters,
         "tournament_chapters": tournament_chapters,
@@ -2942,6 +2956,10 @@ def _club_row_year_code(row: dict, year: int) -> Any:
     return code
 
 
+def _club_code_has_old_latin(code: str) -> bool:
+    return any(letter in _OLD_CLUB_CODE_LATIN for letter in code)
+
+
 def _club_legend_matches_current(legend: Any) -> bool:
     if not isinstance(legend, dict):
         return False
@@ -2962,10 +2980,10 @@ def _yearly_report_needs_club_codes_rebuild(db: Session, payload: dict, season: 
         year_map = row.get("years") or {}
         for cell in year_map.values():
             code = cell.get("code") if isinstance(cell, dict) else cell
-            if isinstance(code, str) and "W" in code:
+            if isinstance(code, str) and _club_code_has_old_latin(code):
                 return True
         for key, value in row.items():
-            if str(key).startswith("y_") and isinstance(value, str) and "W" in value:
+            if str(key).startswith("y_") and isinstance(value, str) and _club_code_has_old_latin(value):
                 return True
     first_years = _league_first_years(db)
     if not first_years:
@@ -3087,6 +3105,22 @@ def get_yearly_report(db: Session, season: int, *, backfill: bool = True) -> dic
     row = db.scalar(select(YearlyReport).where(YearlyReport.season == season))
     if row is not None and isinstance(row.payload, dict) and row.payload.get("kind") == "yearly_report":
         payload = row.payload
+        if (
+            payload.get("sim545_complete")
+            and payload.get("template_version") == _TEMPLATE_VERSION
+        ):
+            needs_repair = backfill and (
+                _yearly_report_needs_nation_codes_rebuild(payload, season)
+                or _yearly_report_needs_nation_panel_refresh(payload)
+                or _yearly_report_needs_club_codes_rebuild(db, payload, season)
+                or _yearly_report_needs_division_refresh(db, payload, season)
+            )
+            if not needs_repair:
+                if backfill and _yearly_report_has_pre_epoch_years(payload):
+                    payload = _clamp_payload_history_years(payload, season)
+                    row.payload = payload
+                    _mark_persist(db)
+                return payload
         if backfill and _yearly_report_has_pre_epoch_years(payload):
             payload = _clamp_payload_history_years(payload, season)
             row.payload = payload

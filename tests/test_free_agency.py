@@ -20,6 +20,34 @@ client = TestClient(app)
 SEASON = 2094
 
 
+def test_query_free_agents_chunks_skill_lookup_past_sqlite_limit() -> None:
+    """Live worlds can put tens of thousands of unsigned pros in one IN list."""
+    token = uuid4().hex[:8]
+    db = SessionLocal()
+    try:
+        nation = _nation(db, token)
+        created = []
+        for index in range(1100):
+            created.append(
+                _player(
+                    db,
+                    f"Pool {index:04d} {token}",
+                    "1B",
+                    50 + (index % 20),
+                    team_id=None,
+                    status="free_agent",
+                    nation_id=nation.id,
+                )
+            )
+        rows = query_free_agents(db, nation_id=nation.id, season=SEASON, limit=100000)
+        assert len(rows) == 1100
+        assert {row["id"] for row in rows} == {player.id for player in created}
+        assert all(row["overall"] is not None for row in rows)
+    finally:
+        db.rollback()
+        db.close()
+
+
 def test_unsigned_pros_enter_the_pool_and_stay_queryable() -> None:
     token = uuid4().hex[:8]
     db = SessionLocal()

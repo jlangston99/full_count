@@ -528,7 +528,7 @@ function CreateLeague() {
                   items={[
                     'Required: league name, abbreviation, region (world map or country), schedule numbers for your chosen mode, and ≥1 team with name + nickname + abbreviation + country.',
                     'Structure names: optional when you have only one subleague and/or only one division (blank uses the league abbreviation). Required once you add a second of either.',
-                    'Optional: level label, logo/colors, playoffs (who advances + series length), team branding, promo/rel rules (form section or CSV §4).',
+                    'Optional: logo/colors, playoffs (who advances + series length), team branding, promo/rel rules (form section or CSV §4).',
                     'League type is fixed as a major Club league for now. Prestige is omitted here — it will track club prestige later.',
                     '1. Basic Info — identity, region or country, and the rule pack.',
                     '2. Structure — define subleagues and divisions before touching teams.',
@@ -718,7 +718,7 @@ function CreateLeague() {
                 <HelpPanel title="CSV section layout" summary="Four blocks separated by blank lines: league header, structure, teams, relegation.">
                   <HelpList
                     items={[
-                      'Section 1 — one row: league_name, abbreviation, region, type, level, uses_dh, schedule_type, total_games, games_vs_div, games_vs_subleague, games_vs_other',
+                      'Section 1 — one row: league_name, abbreviation, region, type, uses_dh, schedule_type, total_games, games_vs_div, games_vs_subleague, games_vs_other. An old level column is still accepted.',
                       'Section 2 — one row per division: subleague_name, division_name',
                       'Section 3 — one row per team: team_name, nick_name, abbreviation, subleague, division, country, logo_file, color1, color2',
                       'Section 4 — optional relegation: relegation_from_division (Subleague|Division), relegation_to_league, relegation_to_division, spots, rule_type',
@@ -747,8 +747,8 @@ Main|East,European Super League,Main,2,top_n`}
                       rows={14}
                       value={csvText}
                       onChange={(event) => setCsvText(event.target.value)}
-                      placeholder={`league_name,abbreviation,region,type,level,uses_dh,schedule_type,total_games,games_vs_div,games_vs_subleague,games_vs_other
-Global Diamond League,GDL,Europe,Club,1,true,total_games,162,,,
+                      placeholder={`league_name,abbreviation,region,type,uses_dh,schedule_type,total_games,games_vs_div,games_vs_subleague,games_vs_other
+Global Diamond League,GDL,Europe,Club,true,total_games,162,,,
 
 subleague_name,division_name
 Main,East

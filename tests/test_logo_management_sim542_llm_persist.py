@@ -93,7 +93,7 @@ def test_llm_refine_flag_off_ignores_request(logo_mgmt_env, monkeypatch):
     monkeypatch.setattr(suggest_assist, "refine_with_llm", _fake_refine)
     monkeypatch.setattr(suggest_assist, "try_ocr", lambda path: ("", ["no_tesseract"]))
     monkeypatch.setattr(config, "LLM_REFINE_ENABLED", False)
-    monkeypatch.setattr(config, "LLM_API_KEY", "sk-test")
+    monkeypatch.setattr("backend.logo_management.clip_text.local_refine_available", lambda: True)
 
     # Even if caller asks for refine, resolve_llm_refine must stay false when flag off.
     assert suggestion_store.resolve_llm_refine(True, db_path=env["db_path"]) is False
@@ -107,20 +107,21 @@ def test_llm_refine_flag_off_ignores_request(logo_mgmt_env, monkeypatch):
     assert called["n"] == 0
 
 
-def test_llm_refine_runs_when_flag_on_and_key(logo_mgmt_env, monkeypatch):
+def test_llm_refine_runs_when_flag_on_and_local_clip(logo_mgmt_env, monkeypatch):
     env = logo_mgmt_env
     called = {"n": 0}
 
     def _fake_refine(*args, **kwargs):
         called["n"] += 1
         return [
-            suggest_assist.FolderSuggestion("birds", 0.91, reason="llm", precheck=True)
+            suggest_assist.FolderSuggestion("birds", 0.91, reason="clip-local", precheck=True)
         ]
 
     monkeypatch.setattr(suggest_assist, "refine_with_llm", _fake_refine)
     monkeypatch.setattr(suggest_assist, "try_ocr", lambda path: ("", ["no_tesseract"]))
     monkeypatch.setattr(config, "LLM_REFINE_ENABLED", True)
-    monkeypatch.setattr(config, "LLM_API_KEY", "sk-test")
+    monkeypatch.setattr("backend.logo_management.clip_text.runtime_available", lambda: True)
+    monkeypatch.setattr("backend.logo_management.clip_text.local_refine_available", lambda: True)
 
     assert suggestion_store.resolve_llm_refine(True, db_path=env["db_path"]) is True
 
@@ -131,9 +132,7 @@ def test_llm_refine_runs_when_flag_on_and_key(logo_mgmt_env, monkeypatch):
         env["birds"],
         tags_root=env["new_root"],
         category_index={},
-        config_assist=suggest_assist.SuggestConfig(
-            llm_refine=True, llm_api_key="sk-test"
-        ),
+        config_assist=suggest_assist.SuggestConfig(llm_refine=True),
     )
     assert called["n"] == 1
     assert result.llm_used is True
@@ -242,7 +241,8 @@ def test_generation_skips_persisted_rejects(logo_mgmt_env, monkeypatch):
 def test_settings_llm_refine_flag_roundtrip(logo_mgmt_env, monkeypatch):
     env = logo_mgmt_env
     monkeypatch.setattr(config, "LLM_REFINE_ENABLED", False)
-    monkeypatch.setattr(config, "LLM_API_KEY", "sk-test")
+    monkeypatch.setattr("backend.logo_management.clip_text.runtime_available", lambda: True)
+    monkeypatch.setattr("backend.logo_management.clip_text.local_refine_available", lambda: True)
 
     before = suggestion_store.llm_refine_settings(db_path=env["db_path"])
     assert before["llm_refine_enabled"] is False
@@ -250,14 +250,16 @@ def test_settings_llm_refine_flag_roundtrip(logo_mgmt_env, monkeypatch):
 
     after = suggestion_store.set_llm_refine_enabled(True, db_path=env["db_path"])
     assert after["llm_refine_enabled"] is True
-    assert after["llm_api_key_configured"] is True
+    assert after["llm_local_ready"] is True
     assert after["llm_refine_available"] is True
+    assert after["llm_backend"] == "clip-local"
 
-    # Flag on without key → not available.
-    monkeypatch.setattr(config, "LLM_API_KEY", "")
-    no_key = suggestion_store.llm_refine_settings(db_path=env["db_path"])
-    assert no_key["llm_refine_enabled"] is True
-    assert no_key["llm_refine_available"] is False
+    # Flag on without the local runtime → not available. No cloud key is required.
+    monkeypatch.setattr("backend.logo_management.clip_text.runtime_available", lambda: False)
+    monkeypatch.setattr("backend.logo_management.clip_text.local_refine_available", lambda: False)
+    no_runtime = suggestion_store.llm_refine_settings(db_path=env["db_path"])
+    assert no_runtime["llm_refine_enabled"] is True
+    assert no_runtime["llm_refine_available"] is False
 
 
 def test_api_overview_exposes_llm_flags(client, logo_mgmt_env, monkeypatch):
@@ -281,13 +283,29 @@ def test_api_overview_exposes_llm_flags(client, logo_mgmt_env, monkeypatch):
     assert llm.json().get("llm_refine_default") is False
 
 
-def test_refine_with_llm_noop_without_key(logo_mgmt_env, monkeypatch):
+def test_refine_with_llm_uses_local_clip_not_cloud(logo_mgmt_env, monkeypatch):
     env = logo_mgmt_env
-    monkeypatch.setattr(config, "LLM_API_KEY", "")
+    monkeypatch.setattr(
+        "backend.logo_management.clip_text.score_folders_for_image",
+        lambda path, folders: [("birds", 0.88), ("mammals", 0.41)],
+    )
+    out = suggest_assist.refine_with_llm(
+        env["birds"],
+        [suggest_assist.FolderSuggestion("birds", 0.4)],
+        ["birds", "mammals"],
+        suggest_assist.SuggestConfig(llm_refine=True),
+    )
+    assert out is not None
+    assert out[0].folder == "birds"
+    assert out[0].reason == "clip-local"
+
+
+def test_refine_with_llm_noop_when_flag_path_disabled(logo_mgmt_env):
+    env = logo_mgmt_env
     out = suggest_assist.refine_with_llm(
         env["birds"],
         [suggest_assist.FolderSuggestion("birds", 0.4)],
         ["birds"],
-        suggest_assist.SuggestConfig(llm_refine=True, llm_api_key=""),
+        suggest_assist.SuggestConfig(llm_refine=False),
     )
     assert out is None

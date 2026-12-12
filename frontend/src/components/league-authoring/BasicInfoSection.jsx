@@ -42,7 +42,6 @@ export function BasicInfoSection({
                   'World-map region (Pacific, Europe, …, World) or a country for single-country leagues. Same catalog as GET /api/regions (kind: region | country).',
                 example: 'Europe or Japan',
               },
-              { label: 'Level', required: false, description: 'Tier label for display; does not auto-wire relegation.', example: '1' },
               { label: 'Logo + colors', required: false, description: 'Optional branding. Blank logo auto-resolves from name/abbreviation.', example: '#0f172a / #22d3ee' },
               {
                 label: 'Rule pack',
@@ -124,18 +123,6 @@ export function BasicInfoSection({
                 </optgroup>
               ) : null}
             </SelectInput>
-          </Field>
-          <Field
-            label="Level"
-            hint="Optional"
-            tip="Display-only tier label (for example 1). Does not create promotion or relegation links by itself."
-          >
-            <TextInput
-              value={basic.level}
-              onChange={(event) => onUpdate('level', event.target.value)}
-              placeholder="1"
-              disabled={disabled}
-            />
           </Field>
           {showPrestige ? (
             <Field label="Prestige (1–10)">

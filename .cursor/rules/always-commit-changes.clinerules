@@ -1,0 +1,23 @@
+---
+description: Always commit new changed code after finishing work; never push unless asked
+alwaysApply: true
+---
+
+# Always commit new changed code
+
+The user can push later. Committing is expected after code changes.
+
+## Rules
+
+1. After you create or modify code in this repo, commit those changes before finishing the turn. Do not wait for a separate “please commit” request.
+2. Do **not** push unless the user explicitly asks.
+3. Commit only the files you just changed for the current task. Leave unrelated dirty work unstaged unless the user asked you to include it.
+4. Never commit secrets (`.env`, credentials, tokens). Warn the user if those files would otherwise be included.
+5. If there are no new code changes, do not create an empty commit.
+6. Follow the usual git safety protocol: inspect `git status`, `git diff`, and recent `git log`; draft a concise why-focused message; never skip hooks, amend published history, or force-push unless the user explicitly asks.
+
+## Examples
+
+- Finished a bugfix → commit the bugfix files.
+- Added this rule → commit the new rule file.
+- User says “push” → then push; otherwise leave the commit local.

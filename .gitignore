@@ -53,3 +53,10 @@ logs/
 /.logo_review/
 /.venv/
 /.git-backup-before-clean-push/
+
+# SIM-546: do not re-commit removed UAT leftovers or generated snapshots
+/sim474-*.png
+/sim478-transcript.txt
+/*.pid
+/_uv_*.txt
+/logo_inventory.csv

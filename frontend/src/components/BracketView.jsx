@@ -12,6 +12,7 @@ import SeriesView from './SeriesView.jsx'
 import EntityLink from './EntityLink.jsx'
 import TeamMark, { TeamNameText } from './TeamMark.jsx'
 import { useCollapsibleExpanded } from '../lib/collapsePrefs.js'
+import { formatSeedBadge } from '../lib/seedDisplay.js'
 import {
   initialShowBracketSeeds,
   writeShowBracketSeeds,
@@ -203,7 +204,7 @@ function BracketTeamRow({
                 : { backgroundColor: 'var(--paper-deep)', color: 'var(--ink)' }
             }
           >
-            #{seed}
+            {formatSeedBadge(seed)}
           </span>
         ) : null}
         {team && linkTeam ? (
@@ -298,6 +299,7 @@ function BracketMatchupCard({
   style,
   compact = false,
   seedByTeamId = {},
+  seedLabelByTeamId = {},
   showSeeds = true,
   higherSeedOnTop = false,
   lossesByTeamId = {},
@@ -398,7 +400,7 @@ function BracketMatchupCard({
       <div>
         <BracketTeamRow
           team={topTeam}
-          seed={seedByTeamId[topTeam?.id]}
+          seed={seedLabelByTeamId[topTeam?.id] ?? seedByTeamId[topTeam?.id]}
           showSeeds={showSeeds}
           scoreColumns={scoreColumns}
           scoreKey="topScore"
@@ -413,7 +415,7 @@ function BracketMatchupCard({
         <div className="h-px bg-rule" />
         <BracketTeamRow
           team={bottomTeam}
-          seed={seedByTeamId[bottomTeam?.id]}
+          seed={seedLabelByTeamId[bottomTeam?.id] ?? seedByTeamId[bottomTeam?.id]}
           showSeeds={showSeeds}
           scoreColumns={scoreColumns}
           scoreKey="bottomScore"
@@ -516,6 +518,7 @@ function GrandFinalsLane({
   series,
   roundFilter = 'all',
   seedByTeamId = {},
+  seedLabelByTeamId = {},
   showSeeds = true,
   higherSeedOnTop = false,
 }) {
@@ -575,6 +578,7 @@ function GrandFinalsLane({
               <BracketMatchupCard
                 node={entry}
                 seedByTeamId={seedByTeamId}
+                seedLabelByTeamId={seedLabelByTeamId}
                 showSeeds={showSeeds}
                 higherSeedOnTop={higherSeedOnTop}
                 preferPairLosses
@@ -595,6 +599,7 @@ function BracketChartLane({
   series,
   roundFilter = 'all',
   seedByTeamId = {},
+  seedLabelByTeamId = {},
   showSeeds = true,
   higherSeedOnTop = false,
 }) {
@@ -673,6 +678,7 @@ function BracketChartLane({
               key={entry.slot}
               node={entry}
               seedByTeamId={seedByTeamId}
+              seedLabelByTeamId={seedLabelByTeamId}
               showSeeds={showSeeds}
               higherSeedOnTop={higherSeedOnTop}
             />
@@ -748,6 +754,7 @@ function BracketChartLane({
                         node={node}
                         compact
                         seedByTeamId={seedByTeamId}
+                        seedLabelByTeamId={seedLabelByTeamId}
                         showSeeds={showSeeds}
                         higherSeedOnTop={higherSeedOnTop}
                       />
@@ -815,6 +822,7 @@ function BracketRoundColumn({ roundKey, roundGames, maxRoundByTree = {}, apiLabe
 function BracketView({
   games = [],
   seedByTeamId = {},
+  seedLabelByTeamId = {},
   preferChartView = true,
   initialRoundFilter = 'all',
   bracketLabels = null,
@@ -979,6 +987,7 @@ function BracketView({
                         series={groupByTree[tree]}
                         roundFilter={roundFilter}
                         seedByTeamId={seedByTeamId}
+                        seedLabelByTeamId={seedLabelByTeamId}
                         showSeeds={showSeeds}
                         higherSeedOnTop={higherSeedOnTop}
                       />
@@ -989,6 +998,7 @@ function BracketView({
                         series={groupByTree[tree]}
                         roundFilter={roundFilter}
                         seedByTeamId={seedByTeamId}
+                        seedLabelByTeamId={seedLabelByTeamId}
                         showSeeds={showSeeds}
                         higherSeedOnTop={higherSeedOnTop}
                       />

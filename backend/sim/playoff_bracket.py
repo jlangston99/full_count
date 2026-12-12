@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import itertools
 import random
 
 from backend.models import Team, TournamentEntry
@@ -317,20 +318,130 @@ def cross_pool_interweave_seed_map(
             for slot, (group_index, rank) in enumerate(opening)
         }
 
-    # For other power-of-two pool counts, rotate each pool's finish bands across
-    # separate bracket regions so same-pool teams are kept apart as early as possible.
-    group_count = len(group_ids)
-    for group_index, group_id in enumerate(group_ids):
-        for rank, entry in by_group[group_id].items():
-            rank_offset = rank - 1
-            region = (group_index + rank_offset) % group_count
-            slot = region * pool_size + rank_offset
-            seed_map[entry.team_id] = start_seed - 1 + slot_order[slot]
-    return seed_map
+    # Other power-of-two pool counts still pair the best finisher with the worst:
+    # rank 1 vs pool_size, rank 2 vs pool_size-1, and so on. Opponent pools are
+    # rotated so same-pool clubs stay apart for as long as a higher-seed win allows.
+    opening = _pool_avoid_opening(len(group_ids), pool_size)
+    return {
+        by_group[group_ids[group_index]][rank].team_id: start_seed - 1 + slot_order[slot]
+        for slot, (group_index, rank) in enumerate(opening)
+    }
 
 
 def _is_power_of_two(value: int) -> bool:
     return value > 0 and value & (value - 1) == 0
+
+
+def _pool_avoid_bands(pool_size: int) -> list[tuple[int, int]]:
+    """First-round rank pairs: 1 vs n, 2 vs n-1, and a middle rank against itself."""
+    bands = [(rank, pool_size + 1 - rank) for rank in range(1, pool_size // 2 + 1)]
+    if pool_size % 2 == 1:
+        middle = pool_size // 2 + 1
+        bands.append((middle, middle))
+    return bands
+
+
+def _pool_avoid_opening_for_offsets(
+    group_count: int,
+    pool_size: int,
+    offsets: tuple[int, ...],
+) -> list[tuple[int, int]] | None:
+    """Place complementary finishes into adjacent bracket slots."""
+    opening: list[tuple[int, int]] = []
+    for band_index, (better_rank, worse_rank) in enumerate(_pool_avoid_bands(pool_size)):
+        rotation = offsets[band_index]
+        if better_rank != worse_rank:
+            for group_index in range(group_count):
+                opening.append((group_index, better_rank))
+                opening.append(((group_index + rotation) % group_count, worse_rank))
+            continue
+        used: set[int] = set()
+        for group_index in range(group_count):
+            if group_index in used:
+                continue
+            opponent = (group_index + rotation) % group_count
+            if opponent == group_index or opponent in used:
+                opponent = next(
+                    (
+                        candidate
+                        for candidate in range(group_count)
+                        if candidate != group_index and candidate not in used
+                    ),
+                    None,
+                )
+            if opponent is None:
+                return None
+            opening.append((group_index, better_rank))
+            opening.append((opponent, better_rank))
+            used.add(group_index)
+            used.add(opponent)
+    if len(opening) != group_count * pool_size or len(set(opening)) != len(opening):
+        return None
+    return opening
+
+
+def _predicted_same_pool_round(opening: list[tuple[int, int]]) -> int:
+    """Return the first round a same-pool meeting is predicted if the better finish wins.
+
+    A result past the final means the bracket never forces a same-pool game.
+    """
+    winners: list[tuple[int, int]] = []
+    for index in range(0, len(opening), 2):
+        left, right = opening[index], opening[index + 1]
+        if left[0] == right[0]:
+            return 1
+        winners.append(left if _better_pool_finish(left, right) else right)
+    round_number = 2
+    while len(winners) > 1:
+        next_winners: list[tuple[int, int]] = []
+        for index in range(0, len(winners), 2):
+            left, right = winners[index], winners[index + 1]
+            if left[0] == right[0]:
+                return round_number
+            next_winners.append(left if _better_pool_finish(left, right) else right)
+        winners = next_winners
+        round_number += 1
+    return round_number
+
+
+def _better_pool_finish(left: tuple[int, int], right: tuple[int, int]) -> bool:
+    if left[1] != right[1]:
+        return left[1] < right[1]
+    return left[0] <= right[0]
+
+
+def _pool_avoid_opening(group_count: int, pool_size: int) -> list[tuple[int, int]]:
+    """Build a high-vs-low first round that delays same-pool meetings."""
+    if group_count == 1:
+        opening: list[tuple[int, int]] = []
+        for better_rank, worse_rank in _pool_avoid_bands(pool_size):
+            opening.append((0, better_rank))
+            opening.append((0, worse_rank))
+        return opening
+
+    bands = _pool_avoid_bands(pool_size)
+    rotation_choices = range(1, group_count)
+    search_space = (group_count - 1) ** len(bands)
+    if search_space > 20000:
+        offset_sets = [tuple(1 for _ in bands)]
+    else:
+        offset_sets = list(itertools.product(rotation_choices, repeat=len(bands)))
+
+    best_opening: list[tuple[int, int]] | None = None
+    best_score = -1
+    best_offsets: tuple[int, ...] | None = None
+    for offsets in offset_sets:
+        opening = _pool_avoid_opening_for_offsets(group_count, pool_size, offsets)
+        if opening is None:
+            continue
+        score = _predicted_same_pool_round(opening)
+        if score > best_score or (score == best_score and (best_offsets is None or offsets < best_offsets)):
+            best_opening = opening
+            best_score = score
+            best_offsets = offsets
+    if best_opening is None:
+        raise ValueError("POOL_AVOID could not place every pool finisher")
+    return best_opening
 
 
 def _same_pool_seed_map(

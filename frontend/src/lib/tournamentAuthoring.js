@@ -63,6 +63,7 @@ export const bracketSeedingInitialOptions = [
 export const bracketReseedMetricOptions = [
   { value: 'entry_seed', label: 'Original entry seed' },
   { value: 'national_ranking', label: 'National ranking (Elo)' },
+  { value: 'club_power', label: 'Club power' },
   { value: 'league_standing', label: 'League standing' },
   { value: 'pool_finish', label: 'Pool finish rank' },
   { value: 'random', label: 'Random' },

@@ -225,7 +225,7 @@ def format_pool_seed_label(
     team_id: int | None,
     config: dict | None,
 ) -> str | None:
-    """Return a pool-finish label like '1a' when pool-finish seeds are in use."""
+    """Return a pool-finish label like 'A1' when pool-finish seeds are in use."""
     if seed is None or team_id is None:
         return None
     config = config or {}
@@ -234,11 +234,11 @@ def format_pool_seed_label(
     letter = config.get("entry_pool_groups", {}).get(str(team_id))
     if not letter:
         return None
-    # Prefer recorded pool finish when present (matches 1a/8b meaning).
+    # Prefer recorded pool finish when present (matches A1/B3 meaning).
     ranks = config.get("entry_pool_ranks") or {}
     rank = ranks.get(str(team_id))
     number = rank if rank is not None else seed
-    return f"{number}{str(letter).lower()}"
+    return f"{str(letter).upper()}{number}"
 
 
 # =============================================================================

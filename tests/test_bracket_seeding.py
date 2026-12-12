@@ -277,6 +277,50 @@ def test_pool_avoid_eight_pool_tree_matches_round_of_32_and_quarterfinal_spec() 
     ]
 
 
+def test_pool_avoid_four_pool_top_eight_pairs_best_with_worst() -> None:
+    """A 32-team pool-avoid bracket pairs 1 vs 8, 2 vs 7, 3 vs 6, and 4 vs 5."""
+    selected = [
+        (_FakeEntry(group_index * 10 + rank, group_index), rank)
+        for group_index in range(4)
+        for rank in range(1, 9)
+    ]
+    seed_map = cross_pool_interweave_seed_map(selected, placement="POOL_AVOID")  # type: ignore[arg-type]
+    label_by_id = {
+        entry.team_id: f"{chr(ord('A') + entry.group_id)}{rank}"
+        for entry, rank in selected
+    }
+    ordered_teams = [
+        _FakeTeam(team_id, label_by_id[team_id])
+        for team_id, _ in sorted(seed_map.items(), key=lambda row: row[1])
+    ]
+    first_round = locked_bracket_pairings(ordered_teams)  # type: ignore[arg-type]
+    place_pairs = []
+    for home, away in first_round:
+        home_label = label_by_id[home.id]
+        away_label = label_by_id[away.id]
+        assert home_label[0] != away_label[0]
+        place_pairs.append(frozenset((int(home_label[1:]), int(away_label[1:]))))
+    assert sorted(place_pairs, key=lambda pair: min(pair)) == (
+        [frozenset((1, 8))] * 4
+        + [frozenset((2, 7))] * 4
+        + [frozenset((3, 6))] * 4
+        + [frozenset((4, 5))] * 4
+    )
+
+    winners = [
+        min((home.name, away.name), key=lambda label: int(label[1:]))
+        for home, away in first_round
+    ]
+    round_number = 2
+    while len(winners) > 1 and round_number < 4:
+        next_winners = []
+        for left, right in zip(winners[::2], winners[1::2]):
+            assert left[0] != right[0]
+            next_winners.append(min((left, right), key=lambda label: int(label[1:])))
+        winners = next_winners
+        round_number += 1
+
+
 def test_same_pool_non_power_of_two_advancers_get_top_seed_byes() -> None:
     selected = [
         (_FakeEntry(group_index * 10 + rank, group_index), rank)

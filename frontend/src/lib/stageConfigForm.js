@@ -55,6 +55,7 @@ const POOL_PLACEMENT_OPTIONS = ['SAME_POOL', 'POOL_PARTNER', 'POOL_AVOID']
 const RESEED_METRIC_OPTIONS = [
   'entry_seed',
   'national_ranking',
+  'club_power',
   'league_standing',
   'pool_finish',
   'random',

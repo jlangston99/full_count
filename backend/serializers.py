@@ -2204,19 +2204,25 @@ def tournament_stage_payload(
 
     if uses_pool_seed_labels(seed_label_config):
         pool_groups = dict(seed_label_config.get("entry_pool_groups") or {})
+        pool_ranks = dict(seed_label_config.get("entry_pool_ranks") or {})
         group_id_by_team = {
             entry.team_id: entry.group_id
             for entry in entries
             if entry.team_id is not None and entry.group_id is not None
         }
-        pool_ranks = seed_label_config.get("entry_pool_ranks") or {}
+        # Pool tables already know finish-in-group; use that instead of the global seed.
+        for team_id, rank in pool_standing_by_team.items():
+            if rank is not None:
+                pool_ranks.setdefault(str(team_id), rank)
         unresolved_team_ids = {
             entry.team_id
             for entry in entries
             if entry.team_id is not None
-            and str(entry.team_id) in pool_ranks
-            and str(entry.team_id) not in pool_groups
-            and entry.team_id not in group_id_by_team
+            and (
+                str(entry.team_id) not in pool_groups
+                or str(entry.team_id) not in pool_ranks
+                or entry.team_id not in group_id_by_team
+            )
         }
         if unresolved_team_ids and stage.tournament_id is not None:
             previous_stages = db.scalars(
@@ -2228,15 +2234,24 @@ def tournament_stage_payload(
                 .order_by(TournamentStage.stage_number.desc())
             ).all()
             for previous_stage in previous_stages:
+                if previous_stage.format not in pool_stage_formats:
+                    continue
                 previous_entries = db.scalars(
-                    select(TournamentEntry).where(
-                        TournamentEntry.stage_id == previous_stage.id,
-                        TournamentEntry.team_id.in_(unresolved_team_ids),
-                    )
+                    select(TournamentEntry).where(TournamentEntry.stage_id == previous_stage.id)
                 ).all()
+                previous_standings = compute_pool_standing_map(db, previous_stage, previous_entries)
                 for previous_entry in previous_entries:
+                    if previous_entry.team_id is None or previous_entry.team_id not in unresolved_team_ids:
+                        continue
                     if previous_entry.group_id is not None:
                         group_id_by_team.setdefault(previous_entry.team_id, previous_entry.group_id)
+                    rank = previous_standings.get(previous_entry.team_id)
+                    if rank is not None:
+                        pool_ranks.setdefault(str(previous_entry.team_id), rank)
+                    if (
+                        previous_entry.team_id in group_id_by_team
+                        and str(previous_entry.team_id) in pool_ranks
+                    ):
                         unresolved_team_ids.discard(previous_entry.team_id)
                 if not unresolved_team_ids:
                     break
@@ -2246,15 +2261,16 @@ def tournament_stage_payload(
             for group_id in group_ids
             if (group := db.get(TournamentGroup, group_id)) is not None
         }
-        for entry in entries:
-            group_id = group_id_by_team.get(entry.team_id)
-            if entry.team_id is None or group_id not in group_names:
+        for team_id, group_id in group_id_by_team.items():
+            if group_id not in group_names:
                 continue
             letter = group_letter_from_name(group_names[group_id])
             if letter:
-                pool_groups.setdefault(str(entry.team_id), letter)
+                pool_groups.setdefault(str(team_id), letter)
         if pool_groups:
             seed_label_config["entry_pool_groups"] = pool_groups
+        if pool_ranks:
+            seed_label_config["entry_pool_ranks"] = pool_ranks
 
     def _entry_payload(entry: TournamentEntry) -> dict:
         from backend.sim.bracket_seeding import format_pool_seed_label

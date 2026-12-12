@@ -11,6 +11,7 @@ import { ErrorState, LoadingState, PageHeader, Panel, PanelColumns, StatGrid } f
 import BracketView from '../components/BracketView.jsx'
 import CityText from '../components/CityText.jsx'
 import { lossesByTeamIdFromEntries } from '../lib/bracketLayout.js'
+import { seedByTeamIdFromEntries, seedLabelByTeamIdFromEntries } from '../lib/seedDisplay.js'
 import CollapsibleSection from '../components/CollapsibleSection.jsx'
 import DataTable from '../components/DataTable.jsx'
 import EntrantGrid from '../components/EntrantGrid.jsx'
@@ -34,24 +35,6 @@ import {
 } from '../lib/listColumns.jsx'
 
 const POOL_FORMATS = new Set(['pool_play', 'swiss', 'swiss_pool_race', 'round_robin'])
-
-function entrySeedDisplayValue(entry, preferEntrySeed) {
-  if (preferEntrySeed) {
-    return entry.seed ?? entry.seed_label ?? entry.elo_rank
-  }
-  return entry.elo_rank ?? entry.seed_label ?? entry.seed
-}
-
-function seedByTeamIdFromEntries(entries, preferEntrySeed) {
-  return Object.fromEntries(
-    (entries || [])
-      .filter((entry) => {
-        if (entry.team?.id == null) return false
-        return entrySeedDisplayValue(entry, preferEntrySeed) != null
-      })
-      .map((entry) => [entry.team.id, entrySeedDisplayValue(entry, preferEntrySeed)]),
-  )
-}
 
 /**
  * Map independent multi-bracket shells onto stage-level entries (same as live Tournament page).
@@ -246,6 +229,7 @@ function AlmanacStageBody({ stage, teamSource = 'club', isLastStage = false }) {
             preferChartView
             bracketLabels={bracketLabels}
             seedByTeamId={seedByTeamIdFromEntries(entries, preferEntrySeed)}
+            seedLabelByTeamId={seedLabelByTeamIdFromEntries(entries)}
             lossesByTeamId={lossesByTeamIdFromEntries(entries)}
             higherSeedOnTop={preferEntrySeed}
           />

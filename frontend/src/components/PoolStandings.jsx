@@ -301,7 +301,7 @@ function PoolStandings({
                             ? ` · ${Math.round(row.entry.elo_rating)} Elo`
                             : ''
                         }`
-                      : `Seed ${row.entry.seed || '-'}`}
+                      : row.entry.seed_label || `Seed ${row.entry.seed || '-'}`}
                     {row.pool_standing ? ` · Pool #${row.pool_standing}` : ''}
                   </p>
                 </div>

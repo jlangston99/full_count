@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, LoadingState, Panel } from '../components/AppSection.jsx'
 import BracketView from '../components/BracketView.jsx'
 import { lossesByTeamIdFromEntries } from '../lib/bracketLayout.js'
+import { seedByTeamIdFromEntries, seedLabelByTeamIdFromEntries } from '../lib/seedDisplay.js'
 import DataTable from '../components/DataTable.jsx'
 import LogoBadge from '../components/LogoBadge.jsx'
 import MatchupMark from '../components/MatchupMark.jsx'
@@ -104,26 +105,10 @@ function tournamentHubCard(tournament) {
 }
 
 /**
- * Seed map for BracketView from stage entries (club playoffs use entry.seed).
+ * Numeric seed map for BracketView from stage entries (club playoffs use entry.seed).
  */
 function stageSeedByTeamId(stage, teamSource = 'club') {
-  const preferEntrySeed = teamSource === 'club'
-  return Object.fromEntries(
-    (stage?.entries || [])
-      .filter((entry) => {
-        if (entry.team?.id == null) return false
-        const value = preferEntrySeed
-          ? (entry.seed ?? entry.seed_label ?? entry.elo_rank)
-          : (entry.elo_rank ?? entry.seed_label ?? entry.seed)
-        return value != null
-      })
-      .map((entry) => [
-        entry.team.id,
-        preferEntrySeed
-          ? (entry.seed ?? entry.seed_label ?? entry.elo_rank)
-          : (entry.elo_rank ?? entry.seed_label ?? entry.seed),
-      ]),
-  )
+  return seedByTeamIdFromEntries(stage?.entries, teamSource === 'club')
 }
 
 /**
@@ -215,6 +200,7 @@ function HomeTournamentStage({ tournamentId, fallbackCard }) {
             preferChartView={!largeBracket}
             initialRoundFilter={roundFilter}
             seedByTeamId={stageSeedByTeamId(stage, detail.data?.team_source)}
+            seedLabelByTeamId={seedLabelByTeamIdFromEntries(stage?.entries)}
             lossesByTeamId={lossesByTeamIdFromEntries(stage?.entries)}
             higherSeedOnTop={detail.data?.team_source === 'club'}
           />

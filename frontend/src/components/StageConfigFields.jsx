@@ -91,6 +91,7 @@ const RESEED_METRIC_TIPS = {
 const RESEED_METRIC_LABELS = {
   entry_seed: 'Entry seed',
   national_ranking: 'National ranking',
+  club_power: 'Club power',
   league_standing: 'League standing',
   pool_finish: 'Pool finish',
   random: 'Random',

@@ -13,6 +13,7 @@ import {
   defaultConfigFields,
   extractConfigExtra,
   resolveStageConfig,
+  RESEED_METRIC_OPTIONS,
   SEEDING_INITIAL_OPTIONS,
   validateStageConfigFields,
 } from './stageConfigForm.js'
@@ -47,6 +48,7 @@ describe('stageConfigForm defaults and validation', () => {
     assert.equal(SEEDING_INITIAL_OPTIONS.includes('interweave'), false)
     assert.equal(SEEDING_INITIAL_OPTIONS.includes('last_round'), false)
     assert.equal(SEEDING_INITIAL_OPTIONS.includes('club_power'), true)
+    assert.equal(RESEED_METRIC_OPTIONS.includes('club_power'), true)
 
     const config = buildStageConfig('single_elim', fields, [])
     assert.deepEqual(config.seeding, {

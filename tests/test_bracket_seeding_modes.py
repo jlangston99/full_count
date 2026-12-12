@@ -96,20 +96,20 @@ def test_parse_bracket_seeding_explicit_random() -> None:
 
 
 def test_pool_rank_seed_label_uses_group_letter() -> None:
-    """Dual-pool configs should expose 1a/8b style labels from entry_pool_groups."""
+    """Dual-pool configs should expose A1/B8 style labels from entry_pool_groups."""
     pool_rank_config = {
         "entry_pool_groups": {"10": "A", "20": "B"},
         "seeding": {"initial": "pool_rank"},
     }
-    assert format_pool_seed_label(1, 10, pool_rank_config) == "1a"
-    assert format_pool_seed_label(8, 20, pool_rank_config) == "8b"
+    assert format_pool_seed_label(1, 10, pool_rank_config) == "A1"
+    assert format_pool_seed_label(8, 20, pool_rank_config) == "B8"
     assert format_pool_seed_label(1, 10, {}) is None
 
     cross_group_config = {
         "entry_pool_groups": {"20": "B"},
         "pairing": "cross_group_play_in",
     }
-    assert format_pool_seed_label(8, 20, cross_group_config) == "8b"
+    assert format_pool_seed_label(8, 20, cross_group_config) == "B8"
 
 
 def test_last_round_seed_label_uses_pool_finish_instead_of_global_seed() -> None:
@@ -119,8 +119,8 @@ def test_last_round_seed_label_uses_pool_finish_instead_of_global_seed() -> None
         "entry_pool_ranks": {"10": 1, "20": 2},
         "seeding": bracket_seeding(initial="last_round"),
     }
-    assert format_pool_seed_label(1, 10, config) == "1a"
-    assert format_pool_seed_label(7, 20, config) == "2b"
+    assert format_pool_seed_label(1, 10, config) == "A1"
+    assert format_pool_seed_label(7, 20, config) == "B2"
     assert uses_pool_seed_labels(config) is True
 
 
@@ -131,8 +131,8 @@ def test_pool_seed_label_prefers_recorded_pool_rank() -> None:
         "entry_pool_ranks": {"10": 1},
         "seeding": {"initial": "pool_rank"},
     }
-    # Plain: bracket seed may differ; label still reflects pool finish 1a.
-    assert format_pool_seed_label(99, 10, config) == "1a"
+    # Plain: bracket seed may differ; label still reflects pool finish A1.
+    assert format_pool_seed_label(99, 10, config) == "A1"
 
 
 # ---------------------------------------------------------------------------
@@ -187,8 +187,8 @@ def test_pool_rank_records_groups_for_labels() -> None:
     )
     assert seed_map == {10: 1, 20: 8}
     assert uses_pool_seed_labels(config) is True
-    assert format_pool_seed_label(1, 10, config) == "1a"
-    assert format_pool_seed_label(8, 20, config) == "8b"
+    assert format_pool_seed_label(1, 10, config) == "A1"
+    assert format_pool_seed_label(8, 20, config) == "B8"
 
 
 def test_pool_rank_uses_partner_placement_for_four_pools() -> None:
@@ -213,8 +213,8 @@ def test_pool_rank_uses_partner_placement_for_four_pools() -> None:
         config=config,
     )
     assert len(set(seed_map.values())) == 16
-    assert format_pool_seed_label(seed_map[1], 1, config) == "1a"
-    assert format_pool_seed_label(seed_map[14], 14, config) == "4b"
+    assert format_pool_seed_label(seed_map[1], 1, config) == "A1"
+    assert format_pool_seed_label(seed_map[14], 14, config) == "B4"
 
 
 def test_same_pool_sets_byes_and_pairs_remaining_finishes_within_pool() -> None:

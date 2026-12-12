@@ -14,6 +14,7 @@ import { EmptyState, ErrorState, LoadingState, PageHeader, Panel, PanelColumns, 
 import AuthoringNextStrip from '../components/AuthoringNextStrip.jsx'
 import BracketView from '../components/BracketView.jsx'
 import { lossesByTeamIdFromEntries } from '../lib/bracketLayout.js'
+import { seedByTeamIdFromEntries, seedLabelByTeamIdFromEntries } from '../lib/seedDisplay.js'
 import CollapsibleSection from '../components/CollapsibleSection.jsx'
 import DataTable from '../components/DataTable.jsx'
 import EntrantGrid from '../components/EntrantGrid.jsx'
@@ -44,27 +45,6 @@ import {
 } from '../lib/tournamentAuthoring.js'
 import { statusLabel } from '../lib/format.js'
 import { tournamentNextActions } from '../lib/authoringNext.js'
-
-/**
- * Seed label for bracket/entrant display — club playoffs use entry.seed, not Elo.
- */
-function entrySeedDisplayValue(entry, preferEntrySeed) {
-  if (preferEntrySeed) {
-    return entry.seed ?? entry.seed_label ?? entry.elo_rank
-  }
-  return entry.elo_rank ?? entry.seed_label ?? entry.seed
-}
-
-function seedByTeamIdFromEntries(entries, preferEntrySeed) {
-  return Object.fromEntries(
-    (entries || [])
-      .filter((entry) => {
-        if (entry.team?.id == null) return false
-        return entrySeedDisplayValue(entry, preferEntrySeed) != null
-      })
-      .map((entry) => [entry.team.id, entrySeedDisplayValue(entry, preferEntrySeed)]),
-  )
-}
 
 function hostMetaItems(data) {
   const sites = (data.host_sites || []).filter((site) => site?.label)
@@ -605,6 +585,7 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
             preferChartView
             bracketLabels={bracketLabels}
             seedByTeamId={seedByTeamIdFromEntries(entries, preferEntrySeed)}
+            seedLabelByTeamId={seedLabelByTeamIdFromEntries(entries)}
             lossesByTeamId={lossesByTeamIdFromEntries(entries)}
             higherSeedOnTop={preferEntrySeed}
           />

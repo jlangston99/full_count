@@ -1,7 +1,7 @@
 """
 FILE GUIDE — logo_management/suggest_assist.py
 ==============================================
-SIM-537 / SIM-542: CLIP/OCR organize assist for proposal generation.
+SIM-537 / SIM-542 / SIM-565: CLIP/OCR organize assist for proposal generation.
 
 Ports standalone suggest.py heuristics (OCR letter/location, opaque-name
 rename, visual folder ranking) into Full Count category IDs. Optional
@@ -10,9 +10,13 @@ flag default OFF. Callers pass llm_refine=True. No cloud API key.
 Refine also uses filename tokens and persisted accept/reject history
 as suggestion evidence. CLIP weights are not retrained.
 
-Graceful degrade: missing Tesseract / onnxruntime / embed index → empty
-visual/OCR fields; callers still get heuristic-only proposals. Cloud LLM
-is never required for core Organize.
+SIM-565 reads logo text with RapidOCR (Tesseract fallback) and matches
+that image text to team / folder names. Filenames are not used by the
+image-text matcher.
+
+Graceful degrade: missing RapidOCR / Tesseract / onnxruntime / embed
+index → empty visual/OCR fields; callers still get heuristic-only
+proposals. Cloud LLM is never required for core Organize.
 """
 
 from __future__ import annotations
@@ -92,6 +96,7 @@ class FolderSuggestion:
     score: float
     reason: str = "visual"
     precheck: bool = False
+    neighbours: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -108,6 +113,9 @@ class SuggestConfig:
 class AssistResult:
     suggested_name: str = ""
     ocr_text: str = ""
+    ocr_words: list[dict[str, Any]] = field(default_factory=list)
+    ocr_backend: str = ""
+    text_match: dict[str, Any] = field(default_factory=dict)
     folders: list[FolderSuggestion] = field(default_factory=list)
     category_ids: list[str] = field(default_factory=list)
     category_notes: list[str] = field(default_factory=list)
@@ -121,6 +129,9 @@ class AssistResult:
         return {
             "suggested_name": self.suggested_name,
             "ocr_text": self.ocr_text,
+            "ocr_words": list(self.ocr_words),
+            "ocr_backend": self.ocr_backend,
+            "text_match": dict(self.text_match or {}),
             "folders": [asdict(f) for f in self.folders],
             "category_ids": list(self.category_ids),
             "low_confidence": self.low_confidence,
@@ -157,29 +168,166 @@ def sanitize_logo_name(text: str, *, max_len: int = 80) -> str:
     return name
 
 
-def try_ocr(image_path: str | Path) -> tuple[str, list[str]]:
-    """Best-effort OCR; returns (text, degrade_reasons)."""
-    path = Path(image_path)
-    if not path.is_file():
-        return "", ["missing_file"]
+_RAPIDOCR_ENGINE = None
+
+
+def rapidocr_available() -> bool:
+    try:
+        import rapidocr_onnxruntime  # noqa: F401
+
+        return True
+    except ImportError:
+        try:
+            import rapidocr  # noqa: F401
+
+            return True
+        except ImportError:
+            return False
+
+
+def tesseract_available() -> bool:
     try:
         import pytesseract
-        from PIL import Image
-    except ImportError:
-        return "", ["no_tesseract"]
+        from PIL import Image  # noqa: F401
 
-    try:
-        with Image.open(path) as img:
-            if img.mode == "RGBA":
-                bg = Image.new("RGB", img.size, (255, 255, 255))
-                bg.paste(img, mask=img.split()[3])
-                rgb = bg
-            else:
-                rgb = img.convert("RGB")
-            text = pytesseract.image_to_string(rgb, config="--psm 6")
-        return " ".join(text.split()), []
+        pytesseract.get_tesseract_version()
+        return True
     except Exception:
-        return "", ["ocr_failed"]
+        return False
+
+
+def ocr_backend_name() -> str:
+    if rapidocr_available():
+        return "rapidocr"
+    if tesseract_available():
+        return "tesseract"
+    return "none"
+
+
+def _composite_backgrounds(img) -> list:
+    from PIL import Image
+
+    rgba = img.convert("RGBA")
+    out = []
+    for color in ((255, 255, 255), (0, 0, 0)):
+        bg = Image.new("RGB", rgba.size, color)
+        bg.paste(rgba, mask=rgba.split()[3])
+        out.append(bg)
+    return out
+
+
+def _rapidocr_engine():
+    global _RAPIDOCR_ENGINE
+    if _RAPIDOCR_ENGINE is None:
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+        except ImportError:
+            from rapidocr import RapidOCR
+
+        _RAPIDOCR_ENGINE = RapidOCR()
+    return _RAPIDOCR_ENGINE
+
+
+def _parse_rapidocr_result(raw) -> list[dict[str, Any]]:
+    words: list[dict[str, Any]] = []
+    if not raw:
+        return words
+    rows = raw[0] if isinstance(raw, tuple) else raw
+    if not rows:
+        return words
+    for row in rows:
+        if not row or len(row) < 2:
+            continue
+        text = str(row[1] or "").strip()
+        if not text:
+            continue
+        conf = 0.0
+        if len(row) >= 3:
+            try:
+                conf = float(row[2])
+            except (TypeError, ValueError):
+                conf = 0.0
+        words.append({"text": text, "confidence": conf})
+    return words
+
+
+def _score_ocr_words(words: list[dict[str, Any]]) -> float:
+    if not words:
+        return 0.0
+    total = 0.0
+    for word in words:
+        total += float(word.get("confidence") or 0.0) * max(1, len(str(word.get("text") or "")))
+    return total
+
+
+def _run_rapidocr(image_path: Path) -> tuple[str, list[dict[str, Any]]]:
+    from PIL import Image
+    import numpy as np
+
+    engine = _rapidocr_engine()
+    best_words: list[dict[str, Any]] = []
+    best_score = -1.0
+    with Image.open(image_path) as img:
+        variants = _composite_backgrounds(img)
+        # Also try the original RGB in case compositing washed contrast out.
+        variants.append(img.convert("RGB"))
+        for variant in variants:
+            arr = np.asarray(variant)
+            raw = engine(arr)
+            words = _parse_rapidocr_result(raw)
+            score = _score_ocr_words(words)
+            if score > best_score:
+                best_score = score
+                best_words = words
+    text = " ".join(w["text"] for w in best_words)
+    return " ".join(text.split()), best_words
+
+
+def _run_tesseract(image_path: Path) -> tuple[str, list[dict[str, Any]]]:
+    import pytesseract
+    from PIL import Image
+
+    best_text = ""
+    best_words: list[dict[str, Any]] = []
+    with Image.open(image_path) as img:
+        for variant in _composite_backgrounds(img):
+            text = pytesseract.image_to_string(variant, config="--psm 6")
+            cleaned = " ".join((text or "").split())
+            words = [{"text": tok, "confidence": 0.5} for tok in cleaned.split() if tok]
+            if len(cleaned) > len(best_text):
+                best_text = cleaned
+                best_words = words
+    return best_text, best_words
+
+
+def read_image_text(image_path: str | Path) -> tuple[str, list[dict[str, Any]], str, list[str]]:
+    """Read logo text. Returns (text, words, backend, degrade_reasons)."""
+    path = Path(image_path)
+    if not path.is_file():
+        return "", [], "none", ["missing_file"]
+    if rapidocr_available():
+        try:
+            text, words = _run_rapidocr(path)
+            return text, words, "rapidocr", []
+        except Exception:
+            degrade = ["rapidocr_failed"]
+    else:
+        degrade = ["no_rapidocr"]
+    if tesseract_available():
+        try:
+            text, words = _run_tesseract(path)
+            return text, words, "tesseract", degrade
+        except Exception:
+            return "", [], "tesseract", [*degrade, "ocr_failed"]
+    if not rapidocr_available() and not tesseract_available():
+        return "", [], "none", ["no_ocr"]
+    return "", [], "none", [*degrade, "ocr_failed"]
+
+
+def try_ocr(image_path: str | Path) -> tuple[str, list[str]]:
+    """Best-effort OCR; returns (text, degrade_reasons). RapidOCR first."""
+    text, _words, _backend, degrade = read_image_text(image_path)
+    return text, degrade
 
 
 def _letter_from_ocr(text: str) -> str | None:
@@ -232,7 +380,13 @@ def _folder_exists(tags_root: Path, name: str) -> bool:
     return False
 
 
-def special_suggestions(tags_root: str | Path, ocr_text: str) -> list[FolderSuggestion]:
+def special_suggestions(
+    tags_root: str | Path,
+    ocr_text: str,
+    *,
+    matched_city: bool = False,
+    matched_nickname: bool = False,
+) -> list[FolderSuggestion]:
     out: list[FolderSuggestion] = []
     root = Path(tags_root)
 
@@ -249,11 +403,19 @@ def special_suggestions(tags_root: str | Path, ocr_text: str) -> list[FolderSugg
                 )
             )
 
-    if _looks_like_location(ocr_text):
-        for name, score in (
-            ("!! LOCATION", 0.78),
-            ("!! LOCATION NICKNAME", 0.55),
-        ):
+    use_location = matched_city or (
+        not matched_nickname and _looks_like_location(ocr_text)
+    )
+    use_nickname = matched_nickname or (
+        not matched_city and _looks_like_nickname(ocr_text)
+    )
+    if use_location:
+        names = [("!! LOCATION", 0.78)]
+        if matched_city and matched_nickname:
+            names.append(("!! LOCATION NICKNAME", 0.62))
+        else:
+            names.append(("!! LOCATION NICKNAME", 0.55))
+        for name, score in names:
             if _folder_exists(root, name):
                 out.append(
                     FolderSuggestion(
@@ -263,7 +425,7 @@ def special_suggestions(tags_root: str | Path, ocr_text: str) -> list[FolderSugg
                         precheck=name == "!! LOCATION",
                     )
                 )
-    elif _looks_like_nickname(ocr_text):
+    if use_nickname:
         name = "!! NICKNAME"
         if _folder_exists(root, name):
             out.append(
@@ -277,12 +439,38 @@ def special_suggestions(tags_root: str | Path, ocr_text: str) -> list[FolderSugg
     return out
 
 
+def image_text_folder_suggestions(
+    match: dict[str, Any] | None,
+) -> list[FolderSuggestion]:
+    out: list[FolderSuggestion] = []
+    if not match:
+        return out
+    for folder in match.get("folders") or []:
+        name = str(folder or "").strip()
+        if not name:
+            continue
+        out.append(
+            FolderSuggestion(
+                folder=name,
+                score=0.9,
+                reason="image_text",
+                precheck=True,
+            )
+        )
+    return out
+
+
 def suggest_filename(
     path: Path,
     ocr_text: str,
     folders: list[FolderSuggestion],
+    *,
+    matched_name: str = "",
 ) -> str:
     stem = path.stem
+    from_match = sanitize_logo_name(matched_name)
+    if from_match:
+        return from_match
     from_ocr = sanitize_logo_name(ocr_text)
     opaque = is_opaque_stem(stem)
 
@@ -306,14 +494,17 @@ def _merge_suggestions(
     *,
     threshold: float,
     top_k: int,
+    neighbours_by_folder: dict[str, list[dict[str, Any]]] | None = None,
 ) -> list[FolderSuggestion]:
     by_folder: dict[str, FolderSuggestion] = {}
+    neighbour_map = neighbours_by_folder or {}
     for folder, score in visual:
         by_folder[folder] = FolderSuggestion(
             folder=folder,
             score=score,
             reason="visual",
             precheck=False,
+            neighbours=list(neighbour_map.get(folder) or [])[:3],
         )
     for spec in specials:
         existing = by_folder.get(spec.folder)
@@ -442,7 +633,8 @@ def history_folder_adjustments(
     *,
     db_path: str | Path | None = None,
 ) -> dict[str, float]:
-    """Boost accepted tags / penalize rejected tags for similar filename tokens."""
+    """SIM-563: filename-token history boost is retired. Filename matching stays separate."""
+    return {}
     current = set(filename_tokens(path_or_name))
     if not current:
         return {}
@@ -653,6 +845,7 @@ def assist_for_image(
     category_index: dict[str, list[dict[str, str]]] | None = None,
     index: embed_index.FolderEmbedIndex | None = None,
     config_assist: SuggestConfig | None = None,
+    name_index: Any | None = None,
 ) -> AssistResult:
     """Run visual + OCR assist for one logo. Never raises for missing deps."""
     cfg = config_assist or SuggestConfig()
@@ -662,30 +855,72 @@ def assist_for_image(
     cat_index = category_index or {}
 
     visual: list[tuple[str, float]] = []
+    neighbours_by_folder: dict[str, list[dict[str, Any]]] = {}
     embed = index
     if embed is None:
         embed = embed_index.EmbedIndex(tags_root=root)
     try:
-        if not embed.prototypes:
+        ready = bool(getattr(embed, "is_ready", lambda: False)())
+        if not ready and not embed.prototypes:
             embed.load()
-        if embed.prototypes:
-            visual = embed.rank(path, top_k=cfg.top_k)
+            ready = bool(getattr(embed, "is_ready", lambda: False)())
+        if ready or embed.prototypes:
+            if hasattr(embed, "rank_detailed"):
+                detailed = embed.rank_detailed(path, top_k=cfg.top_k)
+                visual = [item.as_tuple() for item in detailed]
+                neighbours_by_folder = {
+                    item.folder: list(item.neighbours or [])[:3] for item in detailed
+                }
+            else:
+                visual = embed.rank(path, top_k=cfg.top_k)
             result.backend = embed.backend or "visual"
         else:
             result.degraded.append("no_embed_index")
     except Exception:
         result.degraded.append("embed_rank_failed")
 
-    ocr_text, ocr_degraded = try_ocr(path)
+    ocr_text, ocr_words, ocr_backend, ocr_degraded = read_image_text(path)
     result.ocr_text = ocr_text
+    result.ocr_words = ocr_words
+    result.ocr_backend = ocr_backend
     result.degraded.extend(ocr_degraded)
 
-    specials = special_suggestions(root, ocr_text) if ocr_text else []
+    text_match: dict[str, Any] = {}
+    if ocr_text:
+        try:
+            from backend.logo_management.name_index import build_name_index, match_image_text
+
+            idx = name_index
+            if idx is None:
+                idx = build_name_index(tags_root=root)
+            text_match = match_image_text(ocr_text, idx)
+        except Exception:
+            result.degraded.append("name_index_failed")
+            text_match = {
+                "ocr_text": ocr_text,
+                "matched": False,
+                "line": f"Text reads: {ocr_text}",
+                "folders": [],
+            }
+    result.text_match = text_match
+
+    specials = (
+        special_suggestions(
+            root,
+            ocr_text,
+            matched_city=bool(text_match.get("matched_city")),
+            matched_nickname=bool(text_match.get("matched_nickname")),
+        )
+        if ocr_text
+        else []
+    )
+    specials.extend(image_text_folder_suggestions(text_match))
     folders = _merge_suggestions(
         visual,
         specials,
         threshold=cfg.precheck_threshold,
         top_k=cfg.top_k,
+        neighbours_by_folder=neighbours_by_folder,
     )
     low = _is_low_confidence(folders)
     llm_used = False
@@ -719,6 +954,12 @@ def assist_for_image(
                 elif existing is not None:
                     existing.precheck = existing.precheck or spec.precheck
             folders = sorted(by_folder.values(), key=lambda s: s.score, reverse=True)
+            for suggestion in folders:
+                if suggestion.neighbours:
+                    continue
+                prior = neighbours_by_folder.get(suggestion.folder) or []
+                if prior:
+                    suggestion.neighbours = list(prior)[:3]
             themes = [s for s in folders if embed_index.is_theme_folder(s.folder)]
             if themes:
                 top = themes[0]
@@ -732,7 +973,12 @@ def assist_for_image(
         else:
             result.degraded.append("llm_refine_skipped_or_failed")
 
-    suggested_name = suggest_filename(path, ocr_text, folders)
+    suggested_name = suggest_filename(
+        path,
+        ocr_text,
+        folders,
+        matched_name=str(text_match.get("suggested_name") or text_match.get("team_name") or ""),
+    )
     cat_ids, cat_notes = map_folders_to_categories(folders, cat_index)
 
     if not result.backend or result.backend == "none":
@@ -752,19 +998,72 @@ def assist_for_image(
 
 def capability_status() -> dict[str, Any]:
     folder_caps = embed_index.capability_status()
-    ocr_ok = False
-    try:
-        import pytesseract  # noqa: F401
-        from PIL import Image  # noqa: F401
-
-        ocr_ok = True
-    except ImportError:
-        ocr_ok = False
+    backend = ocr_backend_name()
+    ocr_ok = backend != "none"
     from backend.logo_management import suggestion_store
 
     llm = suggestion_store.llm_refine_settings()
     return {
         **folder_caps,
         "ocr": ocr_ok,
+        "ocr_backend": backend,
+        "ocr_rapidocr": rapidocr_available(),
+        "ocr_tesseract": tesseract_available(),
         **llm,
+    }
+
+
+def measure_text_match_share(
+    records: list[dict[str, Any]],
+    *,
+    name_index: Any | None = None,
+    tags_root: str | Path | None = None,
+) -> dict[str, Any]:
+    """Share of records whose image text matches a real name / applied folder."""
+    from backend.logo_management.name_index import build_name_index, match_image_text
+
+    idx = name_index or build_name_index(tags_root=tags_root)
+    total = 0
+    hits = 0
+    details: list[dict[str, Any]] = []
+    for record in records:
+        path = Path(str(record.get("source_path") or record.get("path") or ""))
+        ocr_text = str(record.get("ocr_text") or "")
+        if not ocr_text and path.is_file():
+            ocr_text, _deg = try_ocr(path)
+        if not ocr_text:
+            continue
+        total += 1
+        match = match_image_text(ocr_text, idx)
+        applied = []
+        for item in record.get("applied_folders") or []:
+            name = item.get("folder") if isinstance(item, dict) else item
+            if name:
+                applied.append(str(name))
+        folder_hit = bool(set(f.lower() for f in match.get("folders") or []) & set(a.lower() for a in applied))
+        name_hit = False
+        suggested = str(match.get("suggested_name") or "")
+        filename = str(record.get("filename") or record.get("suggested_name") or "")
+        if suggested and suggested.lower() in filename.lower().replace("-", "_"):
+            name_hit = True
+        correct = bool(match.get("matched") and (folder_hit or name_hit or not applied))
+        if match.get("matched") and (folder_hit or name_hit or match.get("team_name")):
+            correct = True
+        if correct:
+            hits += 1
+        details.append(
+            {
+                "filename": filename,
+                "ocr_text": ocr_text,
+                "matched": bool(match.get("matched")),
+                "label": match.get("label") or "",
+                "correct": correct,
+            }
+        )
+    share = (hits / total) if total else 0.0
+    return {
+        "sampled": total,
+        "correct": hits,
+        "share": round(share, 4),
+        "details": details,
     }

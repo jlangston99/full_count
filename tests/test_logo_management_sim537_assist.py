@@ -101,7 +101,9 @@ def test_ocr_letter_and_location_specials(logo_mgmt_env):
 def test_assist_degrades_without_tesseract(logo_mgmt_env, monkeypatch):
     env = logo_mgmt_env
     monkeypatch.setattr(
-        suggest_assist, "try_ocr", lambda path: ("", ["no_tesseract"])
+        suggest_assist,
+        "read_image_text",
+        lambda path: ("", [], "none", ["no_tesseract"]),
     )
     result = suggest_assist.assist_for_image(
         env["opaque"],
@@ -197,7 +199,9 @@ def test_llm_refine_off_by_default(logo_mgmt_env, monkeypatch):
         return None
 
     monkeypatch.setattr(suggest_assist, "refine_with_llm", _fake_refine)
-    monkeypatch.setattr(suggest_assist, "try_ocr", lambda path: ("", ["no_tesseract"]))
+    monkeypatch.setattr(
+        suggest_assist, "read_image_text", lambda path: ("", [], "none", ["no_tesseract"])
+    )
 
     suggest_assist.assist_for_image(
         env["birds"],

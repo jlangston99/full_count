@@ -825,6 +825,47 @@ def cancel_variant_index_build() -> dict[str, Any]:
     return {"ok": ok, "job": embed_index.get_index_job_state()}
 
 
+def folder_index_status() -> dict[str, Any]:
+    from backend.logo_management import folder_embed_index
+
+    return folder_embed_index.folder_index_status()
+
+
+def start_folder_index_build(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    from backend.logo_management import folder_embed_index
+
+    body = payload or {}
+    return folder_embed_index.start_folder_index_build(
+        download_clip=bool(body.get("download_clip", False)),
+        incremental=bool(body.get("incremental", True)),
+        force_reembed=bool(body.get("force_reembed", False)),
+    )
+
+
+def run_folder_index_build(payload: dict[str, Any] | None = None) -> dict[str, Any]:
+    from backend.logo_management import folder_embed_index
+
+    body = payload or {}
+    return folder_embed_index.run_folder_index_build(
+        download_clip=bool(body.get("download_clip", False)),
+        incremental=bool(body.get("incremental", True)),
+        force_reembed=bool(body.get("force_reembed", False)),
+    )
+
+
+def cancel_folder_index_build() -> dict[str, Any]:
+    from backend.logo_management import folder_embed_index
+
+    ok = folder_embed_index.request_cancel_folder_index()
+    return {"ok": ok, "job": folder_embed_index.get_folder_index_job_state()}
+
+
+def library_thumb_path(content_hash: str):
+    from backend.logo_management import folder_embed_index
+
+    return folder_embed_index.ensure_library_thumb(content_hash)
+
+
 def duplicate_overview_counts(db_path: Path | None = None) -> dict[str, int]:
     return duplicates.duplicate_counts(db_path)
 

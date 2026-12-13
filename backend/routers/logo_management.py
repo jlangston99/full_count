@@ -48,6 +48,10 @@ Example URLs:
   GET  /api/logo-management/duplicates/variants/index
   POST /api/logo-management/duplicates/variants/index
   POST /api/logo-management/duplicates/variants/index/cancel
+  GET  /api/logo-management/folder-index
+  POST /api/logo-management/folder-index
+  POST /api/logo-management/folder-index/cancel
+  GET  /api/logo-management/library-thumb/{content_hash}
   GET  /api/logo-management/duplicates/variants/{group_id}
   PUT  /api/logo-management/duplicates/variants/{group_id}/canonical
   DELETE /api/logo-management/duplicates/variants/{group_id}/decision
@@ -254,6 +258,15 @@ class VariantIndexBuildBody(BaseModel):
     sync: bool = False  # True = run inline (tests / small libs)
 
 
+class FolderIndexBuildBody(BaseModel):
+    """SIM-562: kNN folder-vote index over the labeled library."""
+
+    download_clip: bool = False
+    incremental: bool = True
+    force_reembed: bool = False
+    sync: bool = False
+
+
 class SeedLibraryCategoriesBody(BaseModel):
     """Pre-seed Folder Manager from sorted logos tree."""
 
@@ -382,6 +395,15 @@ def asset_thumbnail(asset_id: str) -> FileResponse:
     path = service.thumb_path_for_asset(asset_id)
     if not path:
         raise HTTPException(status_code=404, detail="Thumbnail not available.")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@router.get("/library-thumb/{content_hash}")
+def library_thumbnail(content_hash: str) -> FileResponse:
+    """SIM-562: thumbnail for a labeled-library neighbour, keyed by SHA-256."""
+    path = service.library_thumb_path(content_hash)
+    if not path:
+        raise HTTPException(status_code=404, detail="Library thumbnail not available.")
     return FileResponse(path, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
 
 
@@ -928,6 +950,31 @@ def build_variant_index(body: VariantIndexBuildBody | None = None) -> dict:
 def cancel_variant_index() -> dict:
     """Request cancel of a running embed index build."""
     return service.cancel_variant_index_build()
+
+
+@router.get("/folder-index")
+def folder_index_status() -> dict:
+    """SIM-562: kNN labeled-library index status + last incremental build stats."""
+    return service.folder_index_status()
+
+
+@router.post("/folder-index")
+def build_folder_index(body: FolderIndexBuildBody | None = None) -> dict:
+    """
+    Build / rebuild the kNN folder-vote index.
+    Incremental rebuild embeds only new or changed files. Defaults to a background job.
+    """
+    payload = (body or FolderIndexBuildBody()).model_dump()
+    sync = bool(payload.pop("sync", False))
+    if sync:
+        return service.run_folder_index_build(payload)
+    return service.start_folder_index_build(payload)
+
+
+@router.post("/folder-index/cancel")
+def cancel_folder_index() -> dict:
+    """Request cancel of a running folder-vote index build."""
+    return service.cancel_folder_index_build()
 
 
 @router.get("/duplicates/variants/{group_id}")

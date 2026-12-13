@@ -91,7 +91,9 @@ def test_llm_refine_flag_off_ignores_request(logo_mgmt_env, monkeypatch):
         ]
 
     monkeypatch.setattr(suggest_assist, "refine_with_llm", _fake_refine)
-    monkeypatch.setattr(suggest_assist, "try_ocr", lambda path: ("", ["no_tesseract"]))
+    monkeypatch.setattr(
+        suggest_assist, "read_image_text", lambda path: ("", [], "none", ["no_tesseract"])
+    )
     monkeypatch.setattr(config, "LLM_REFINE_ENABLED", False)
     monkeypatch.setattr("backend.logo_management.clip_text.local_refine_available", lambda: True)
 
@@ -118,7 +120,9 @@ def test_llm_refine_runs_when_flag_on_and_local_clip(logo_mgmt_env, monkeypatch)
         ]
 
     monkeypatch.setattr(suggest_assist, "refine_with_llm", _fake_refine)
-    monkeypatch.setattr(suggest_assist, "try_ocr", lambda path: ("", ["no_tesseract"]))
+    monkeypatch.setattr(
+        suggest_assist, "read_image_text", lambda path: ("", [], "none", ["no_tesseract"])
+    )
     monkeypatch.setattr(config, "LLM_REFINE_ENABLED", True)
     monkeypatch.setattr("backend.logo_management.clip_text.runtime_available", lambda: True)
     monkeypatch.setattr("backend.logo_management.clip_text.local_refine_available", lambda: True)

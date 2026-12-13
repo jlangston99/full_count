@@ -2,7 +2,7 @@
  * FILE GUIDE — LogoManagement.jsx
  * What this is: Settings → Logo Management (SIM-354 + SIM-536 visual variants).
  * What the user sees: Overview (+ Naming Rules + staging badges), Browse,
- *   Organize Logos (SIM-398), Folder Manager (SIM-395), Import/toPNG,
+ *   Organize Logos (SIM-398 + SIM-564 variant groups), Folder Manager (SIM-395), Import/toPNG,
  *   Duplicates (exact/soft/visual), Operations, LM Settings (SIM-541).
  * API: overview, assets, categories, memberships, naming-rules, settings,
  *   proposals, duplicates (+ soft + variants/index), operations, apply, scan,
@@ -70,6 +70,10 @@ function apiBase() {
 
 function thumbUrl(assetId) {
   return `${apiBase()}/api/logo-management/assets/${assetId}/thumbnail`
+}
+
+function libraryThumbUrl(contentHash) {
+  return `${apiBase()}/api/logo-management/library-thumb/${contentHash}`
 }
 
 /** XL selection controls — UAT prefers too big over too small. */
@@ -1047,9 +1051,43 @@ function NamingRulesPanel() {
   )
 }
 
-/** SIM-540 — Organize speed-review shortcuts (Sort-inspired; decide only, never Apply). */
+/** SIM-540 / SIM-564 — Organize speed-review shortcuts. Group cards decide the whole variant group. */
 const ORGANIZE_SHORTCUT_HELP =
-  'A approve · R reject · D defer · S skip · T take suggested name · J/K or ↑/↓ move · ? toggle legend. Apply ready still requires preview confirm.'
+  'A approve · R reject · D defer · S skip · T take suggested name · J/K or ↑/↓ move · ? toggle legend. On a variant group, A/R/D act on every remaining member. Group approve applies as one Operations batch. Single-logo Apply ready still requires preview confirm.'
+
+function organizeCardsFromPayload(result) {
+  if (Array.isArray(result?.cards) && result.cards.length) return result.cards
+  return (result?.items || []).map((row) => ({
+    card_id: row.proposal_id,
+    kind: 'single',
+    group_id: row.group_id || null,
+    member_count: row.member_count || 1,
+    member_ids: row.member_ids || [row.proposal_id],
+    member_asset_ids: row.member_asset_ids || [row.asset_id],
+    representative: row,
+    members: [
+      {
+        proposal_id: row.proposal_id,
+        asset_id: row.asset_id,
+        current_filename: row.current_filename,
+        proposed_filename: row.proposed_filename,
+        has_thumbnail: Boolean(row.asset?.has_thumbnail),
+      },
+    ],
+    folders_disagree: false,
+    requires_edit: false,
+    proposed_filename: row.proposed_filename,
+    proposed_category_ids: row.proposed_category_ids || [],
+    status: row.status,
+    collision: Boolean(row.collision),
+  }))
+}
+
+function organizeCardKey(row) {
+  if (!row) return ''
+  if (row.kind === 'group' && row.group_id) return `group:${row.group_id}`
+  return row.proposal_id || ''
+}
 
 function suggestedFilenameForProposal(row) {
   if (!row) return ''
@@ -1094,6 +1132,7 @@ function OrganizePanel() {
     params.set('sort', sort)
     params.set('limit', String(limit))
     params.set('offset', String(offset))
+    params.set('grouped', 'true')
     return `/api/logo-management/proposals?${params.toString()}`
   }, [status, q, collisionOnly, sort, offset])
 
@@ -1103,16 +1142,17 @@ function OrganizePanel() {
     try {
       const result = await getJson(queryPath)
       setData(result)
-      const nextItems = result.items || []
+      const nextCards = organizeCardsFromPayload(result)
       setSelectedId((current) => {
-        if (!nextItems.length) return null
+        if (!nextCards.length) return null
         const want = preferredId || current
-        const still = nextItems.find((row) => row.proposal_id === want)
-        const next = still || nextItems[0]
-        setDraftName(next.proposed_filename || '')
-        setDraftCats(next.proposed_category_ids || [])
-        setDraftNote(next.reviewer_note || '')
-        return next.proposal_id
+        const still = nextCards.find((card) => card.card_id === want)
+        const next = still || nextCards[0]
+        const row = next.representative || {}
+        setDraftName(next.proposed_filename || row.proposed_filename || '')
+        setDraftCats(next.proposed_category_ids || row.proposed_category_ids || [])
+        setDraftNote(row.reviewer_note || '')
+        return next.card_id
       })
     } catch (err) {
       setError(err)
@@ -1143,9 +1183,12 @@ function OrganizePanel() {
   }
 
   const items = data?.items || []
-  const total = data?.total || 0
+  const cards = organizeCardsFromPayload(data)
+  const total = data?.card_total ?? data?.total ?? 0
   const counts = data?.counts || {}
-  const selected = items.find((row) => row.proposal_id === selectedId) || null
+  const selectedCard = cards.find((card) => card.card_id === selectedId) || null
+  const selected = selectedCard?.representative || null
+  const selectedIsGroup = selectedCard?.kind === 'variant_group'
   const filteredCategories = useMemo(() => {
     const needle = catFilter.trim().toLowerCase()
     const selectedFirst = [...categories].sort((a, b) => {
@@ -1161,10 +1204,11 @@ function OrganizePanel() {
     })
   }, [categories, catFilter, draftCats])
 
-  function selectRow(row) {
-    setSelectedId(row.proposal_id)
-    setDraftName(row.proposed_filename || '')
-    setDraftCats(row.proposed_category_ids || [])
+  function selectRow(card) {
+    const row = card.representative || card
+    setSelectedId(card.card_id || row.proposal_id)
+    setDraftName(card.proposed_filename || row.proposed_filename || '')
+    setDraftCats(card.proposed_category_ids || row.proposed_category_ids || [])
     setDraftNote(row.reviewer_note || '')
   }
 
@@ -1188,6 +1232,20 @@ function OrganizePanel() {
     setBusy(true)
     setNotice(null)
     try {
+      if (selectedIsGroup && selectedCard?.group_id) {
+        const updated = await patchJson(`/api/logo-management/proposals/groups/${selectedCard.group_id}`, {
+          proposed_filename: draftName,
+          proposed_category_ids: draftCats,
+          reviewer_note: draftNote,
+        })
+        setNotice({
+          tone: 'success',
+          title: 'Saved',
+          message: `Same folders applied to ${updated.updated || selectedCard.member_count} variants. Names kept per-member suffixes.`,
+        })
+        await load(selectedCard.group_id)
+        return
+      }
       const updated = await patchJson(`/api/logo-management/proposals/${selected.proposal_id}`, {
         proposed_filename: draftName,
         proposed_category_ids: draftCats,
@@ -1207,13 +1265,45 @@ function OrganizePanel() {
   }
 
   async function decideOne(action) {
-    if (!selected) return
-    const idx = items.findIndex((row) => row.proposal_id === selected.proposal_id)
-    const advanceTo =
-      (idx >= 0 ? items[idx + 1] || items[idx - 1] : null)?.proposal_id || null
+    if (!selected || !selectedCard) return
+    if (action === 'approve' && selectedCard.requires_edit) {
+      setNotice({
+        tone: 'warning',
+        title: 'Edit required',
+        message: 'Members already disagree on folders — save an edit before approve.',
+      })
+      return
+    }
+    const idx = cards.findIndex((card) => card.card_id === selectedCard.card_id)
+    const advanceTo = (idx >= 0 ? cards[idx + 1] || cards[idx - 1] : null)?.card_id || null
     setBusy(true)
     setNotice(null)
     try {
+      if (selectedIsGroup && selectedCard.group_id) {
+        const dirty =
+          draftName !== (selectedCard.proposed_filename || selected.proposed_filename) ||
+          JSON.stringify(draftCats) !== JSON.stringify(selectedCard.proposed_category_ids || selected.proposed_category_ids || []) ||
+          draftNote !== (selected.reviewer_note || '')
+        const result = await postJson(`/api/logo-management/proposals/groups/${selectedCard.group_id}/decide`, {
+          action,
+          reviewer_note: draftNote || null,
+          proposed_filename: dirty || action === 'approve' ? draftName : null,
+          proposed_category_ids: dirty || action === 'approve' ? draftCats : null,
+        })
+        const labels = {
+          approve: result.message || 'Group applied as one Operations batch.',
+          reject: 'Rejected every remaining variant.',
+          defer: 'Deferred every remaining variant.',
+        }
+        setNotice({ tone: 'success', title: action, message: labels[action] || 'Done.' })
+        setSelectedIds((prev) => {
+          const next = new Set(prev)
+          for (const id of selectedCard.member_ids || []) next.delete(id)
+          return next
+        })
+        await load(advanceTo)
+        return
+      }
       if (
         draftName !== selected.proposed_filename ||
         JSON.stringify(draftCats) !== JSON.stringify(selected.proposed_category_ids || []) ||
@@ -1242,8 +1332,36 @@ function OrganizePanel() {
       })
       await load(advanceTo)
     } catch (err) {
-      setNotice({ tone: 'error', title: 'Blocked', message: err?.message || 'Decision failed.' })
+      const detail = err?.detail
+      const msg =
+        (typeof detail === 'object' && (detail?.error || detail?.message)) ||
+        (typeof detail === 'string' ? detail : null) ||
+        err?.message ||
+        'Decision failed.'
+      setNotice({ tone: 'error', title: 'Blocked', message: String(msg) })
       await load()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function splitMember(member) {
+    if (!selectedCard?.group_id || !member?.asset_id) return
+    setBusy(true)
+    setNotice(null)
+    try {
+      await postJson(`/api/logo-management/proposals/groups/${selectedCard.group_id}/split`, {
+        asset_id: member.asset_id,
+        proposal_id: member.proposal_id,
+      })
+      setNotice({
+        tone: 'success',
+        title: 'Split',
+        message: `${member.current_filename || 'Member'} queued alone for review.`,
+      })
+      await load(member.proposal_id)
+    } catch (err) {
+      setNotice({ tone: 'error', title: 'Split failed', message: err?.message || 'Could not split member.' })
     } finally {
       setBusy(false)
     }
@@ -1277,10 +1395,10 @@ function OrganizePanel() {
   }
 
   function skipCurrent() {
-    if (!selected) return
-    const idx = items.findIndex((row) => row.proposal_id === selected.proposal_id)
-    if (idx >= 0 && idx < items.length - 1) {
-      selectRow(items[idx + 1])
+    if (!selectedCard) return
+    const idx = cards.findIndex((card) => card.card_id === selectedCard.card_id)
+    if (idx >= 0 && idx < cards.length - 1) {
+      selectRow(cards[idx + 1])
       return
     }
     setNotice({
@@ -1424,16 +1542,16 @@ function OrganizePanel() {
         setShowShortcutLegend((open) => !open)
         return
       }
-      if (!selected) return
-      const idx = items.findIndex((row) => row.proposal_id === selected.proposal_id)
+      if (!selectedCard) return
+      const idx = cards.findIndex((card) => card.card_id === selectedCard.card_id)
       if (key === 'j' || key === 'ArrowDown') {
         event.preventDefault()
-        if (idx >= 0 && idx < items.length - 1) selectRow(items[idx + 1])
+        if (idx >= 0 && idx < cards.length - 1) selectRow(cards[idx + 1])
         return
       }
       if (key === 'k' || key === 'ArrowUp') {
         event.preventDefault()
-        if (idx > 0) selectRow(items[idx - 1])
+        if (idx > 0) selectRow(cards[idx - 1])
         return
       }
       if (key === 's') {
@@ -1463,7 +1581,7 @@ function OrganizePanel() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selected, busy, items, draftName, draftCats, draftNote])
+  }, [selected, selectedCard, busy, cards, draftName, draftCats, draftNote])
 
   return (
     <div className="space-y-4">
@@ -1511,7 +1629,7 @@ function OrganizePanel() {
             <kbd className="rounded border border-rule px-1">S</kbd> Skip ·{' '}
             <kbd className="rounded border border-rule px-1">T</kbd> Take suggested name ·{' '}
             <kbd className="rounded border border-rule px-1">J</kbd>/<kbd className="rounded border border-rule px-1">K</kbd>{' '}
-            or ↑/↓ move. Approve never writes disk — use Apply ready (preview confirm) for renames.
+            or ↑/↓ move. Variant groups share one A/R/D. Group approve applies as one Operations batch. Single logos still use Apply ready (preview confirm).
           </p>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
@@ -1519,6 +1637,11 @@ function OrganizePanel() {
           <PillBadge tone="success" label="Ready to apply" value={String(counts.ready_to_apply ?? 0)} />
           <PillBadge tone="danger" label="Rejected" value={String(counts.rejected ?? 0)} />
           <PillBadge tone="default" label="Deferred" value={String(counts.deferred ?? 0)} />
+          <PillBadge
+            tone="accent"
+            label="Learned"
+            value={`Learned from ${data?.learned_session_count ?? 0} decisions this session.`}
+          />
         </div>
         <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end">
           <label className="text-sm">
@@ -1592,7 +1715,7 @@ function OrganizePanel() {
           </span>
         </div>
         <p className="mt-2 text-xs text-ink-faint">
-          {loading ? 'Loading…' : `${total.toLocaleString()} proposals in this filter`}
+          {loading ? 'Loading…' : `${total.toLocaleString()} review cards in this filter`}
         </p>
         {error ? <ErrorState error={error} onRetry={load} /> : null}
       </Panel>
@@ -1611,40 +1734,77 @@ function OrganizePanel() {
               </tr>
             </thead>
             <tbody>
-              {items.map((row) => {
+              {cards.map((card) => {
+                const row = card.representative || {}
                 const asset = row.asset || {}
+                const memberIds = card.member_ids || [row.proposal_id]
+                const allChecked = memberIds.every((id) => selectedIds.has(id))
                 return (
                   <tr
-                    key={row.proposal_id}
+                    key={card.card_id}
                     className={`cursor-pointer border-t border-rule ${
-                      selectedId === row.proposal_id ? 'bg-surface' : 'hover:bg-surface/70'
+                      selectedId === card.card_id ? 'bg-surface' : 'hover:bg-surface/70'
                     }`}
-                    onClick={() => selectRow(row)}
+                    onClick={() => selectRow(card)}
                   >
                     <td className="px-2 py-2" onClick={(event) => event.stopPropagation()}>
                       <input
                         type="checkbox"
                         className={XL_CHECKBOX_CLASS}
-                        checked={selectedIds.has(row.proposal_id)}
-                        onChange={() => toggleSelect(row.proposal_id)}
+                        checked={allChecked}
+                        onChange={() => {
+                          setSelectedIds((prev) => {
+                            const next = new Set(prev)
+                            if (allChecked) memberIds.forEach((id) => next.delete(id))
+                            else memberIds.forEach((id) => next.add(id))
+                            return next
+                          })
+                        }}
                       />
                     </td>
                     <td className="px-2 py-2">
-                      <div className="logo-thumb-checker flex h-12 w-12 items-center justify-center">
-                        {asset.has_thumbnail ? (
-                          <img
-                            src={thumbUrl(row.asset_id)}
-                            alt=""
-                            className="max-h-full max-w-full object-contain"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="text-[10px] text-ink-faint">—</span>
-                        )}
+                      <div className="flex items-center gap-1">
+                        <div className="logo-thumb-checker flex h-12 w-12 items-center justify-center">
+                          {asset.has_thumbnail ? (
+                            <img
+                              src={thumbUrl(row.asset_id)}
+                              alt=""
+                              className="max-h-full max-w-full object-contain"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="text-[10px] text-ink-faint">—</span>
+                          )}
+                        </div>
+                        {card.kind === 'variant_group' ? (
+                          <div className="flex max-w-[7rem] flex-wrap gap-0.5">
+                            {(card.members || []).slice(0, 4).map((member) => (
+                              <div
+                                key={member.asset_id}
+                                className="logo-thumb-checker flex h-6 w-6 items-center justify-center rounded border border-rule"
+                                title={member.current_filename}
+                              >
+                                {member.has_thumbnail ? (
+                                  <img
+                                    src={thumbUrl(member.asset_id)}
+                                    alt=""
+                                    className="max-h-full max-w-full object-contain"
+                                    loading="lazy"
+                                  />
+                                ) : null}
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
                     </td>
                     <td className="max-w-[10rem] truncate px-2 py-2 font-mono text-xs" title={row.current_filename}>
                       {row.current_filename}
+                      {card.kind === 'variant_group' ? (
+                        <span className="mt-0.5 block text-[10px] text-ink-faint">
+                          {card.count_label || `${card.member_count} variants`}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="max-w-[10rem] truncate px-2 py-2 font-mono text-xs" title={row.proposed_filename}>
                       {row.proposed_filename}
@@ -1656,7 +1816,12 @@ function OrganizePanel() {
                       />
                     </td>
                     <td className="px-2 py-2 text-xs text-ink-muted">
-                      {row.collision ? <span className="text-danger">collision</span> : null}
+                      {card.kind === 'variant_group' ? (
+                        <span className="mr-1 text-accent">{card.member_count} variants</span>
+                      ) : null}
+                      {card.folders_disagree ? <span className="text-warning">folders differ</span> : null}
+                      {card.requires_edit ? <span className="ml-1 text-warning">edit required</span> : null}
+                      {row.collision || card.collision ? <span className="text-danger">collision</span> : null}
                       {row.uncertain && !row.collision ? 'uncertain' : null}
                       {asset.protected ? (
                         <span className="ml-1 text-accent">protected</span>
@@ -1665,7 +1830,7 @@ function OrganizePanel() {
                   </tr>
                 )
               })}
-              {!items.length && !loading ? (
+              {!cards.length && !loading ? (
                 <tr>
                   <td colSpan={6} className="px-3 py-8 text-center text-sm text-ink-muted">
                     No proposals in this filter. Seed from Naming Rules or run proposal generation (SIM-397).
@@ -1721,6 +1886,47 @@ function OrganizePanel() {
                   message="Unresolved filename collision — edit the proposed name before approve. Batch approve skips conflicting rows."
                 />
               ) : null}
+              {selectedIsGroup ? (
+                <div className="space-y-2 rounded border border-rule p-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+                    {selectedCard.count_label || `${selectedCard.member_count} variants`}
+                  </p>
+                  {selectedCard.folders_disagree ? (
+                    <StatusBanner
+                      tone="warning"
+                      message="Members already sit in different folders. Save an edit before one-click approve."
+                    />
+                  ) : null}
+                  <div className="flex flex-wrap gap-2">
+                    {(selectedCard.members || []).map((member) => (
+                      <figure key={member.asset_id} className="w-16">
+                        <div className="logo-thumb-checker flex h-16 w-16 items-center justify-center rounded border border-rule">
+                          {member.has_thumbnail ? (
+                            <img
+                              src={thumbUrl(member.asset_id)}
+                              alt={member.current_filename || ''}
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          ) : (
+                            <span className="px-1 text-[10px] text-ink-faint">No thumb</span>
+                          )}
+                        </div>
+                        <figcaption className="mt-0.5 truncate text-[10px] text-ink-faint" title={member.current_filename}>
+                          {member.current_filename || '—'}
+                        </figcaption>
+                        <ActionButton
+                          type="button"
+                          size="sm"
+                          disabled={busy}
+                          onClick={() => splitMember(member)}
+                        >
+                          Split
+                        </ActionButton>
+                      </figure>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               <p className="text-xs text-ink-faint">Current: {selected.current_filename}</p>
               {selected.assist ? (
                 <div className="space-y-2 rounded border border-rule bg-surface/50 p-3 text-xs text-ink-muted">
@@ -1732,10 +1938,14 @@ function OrganizePanel() {
                       {selected.assist.llm_used ? ' · LLM' : ''})
                     </span>
                   </p>
-                  {selected.assist.ocr_text ? (
+                  {selected.assist.ocr_text || selected.assist.text_match?.line ? (
                     <p>
-                      OCR:{' '}
-                      <span className="text-ink">{selected.assist.ocr_text}</span>
+                      {selected.assist.text_match?.line || (
+                        <>
+                          Text reads:{' '}
+                          <span className="text-ink">{selected.assist.ocr_text}</span>
+                        </>
+                      )}
                     </p>
                   ) : null}
                   {selected.assist.suggested_name ? (
@@ -1755,14 +1965,44 @@ function OrganizePanel() {
                     </div>
                   ) : null}
                   {Array.isArray(selected.assist.folders) && selected.assist.folders.length ? (
-                    <ul className="list-inside list-disc space-y-0.5">
+                    <ul className="space-y-2">
                       {selected.assist.folders.slice(0, 5).map((folder) => (
-                        <li key={`${folder.folder}-${folder.reason}`}>
-                          {folder.folder}{' '}
-                          <span className="text-ink-faint">
-                            ({folder.reason} {(folder.score ?? 0).toFixed(2)}
-                            {folder.precheck ? ' · precheck' : ''})
-                          </span>
+                        <li key={`${folder.folder}-${folder.reason}`} className="list-none">
+                          <div>
+                            {folder.folder}{' '}
+                            <span className="text-ink-faint">
+                              ({folder.reason} {(folder.score ?? 0).toFixed(2)}
+                              {folder.precheck ? ' · precheck' : ''})
+                            </span>
+                          </div>
+                          {Array.isArray(folder.neighbours) && folder.neighbours.length ? (
+                            <div className="mt-1">
+                              <p className="text-ink-faint">Looks like these</p>
+                              <div className="mt-1 flex flex-wrap gap-2">
+                                {folder.neighbours.slice(0, 3).map((neighbour) => (
+                                  <figure
+                                    key={`${folder.folder}-${neighbour.content_hash || neighbour.filename}`}
+                                    className="w-16"
+                                  >
+                                    <div className="logo-thumb-checker flex h-16 w-16 items-center justify-center rounded border border-rule">
+                                      {neighbour.content_hash ? (
+                                        <img
+                                          src={libraryThumbUrl(neighbour.content_hash)}
+                                          alt={neighbour.filename || neighbour.folder || 'Neighbour'}
+                                          className="max-h-full max-w-full object-contain"
+                                        />
+                                      ) : (
+                                        <span className="px-1 text-[10px] text-ink-faint">No thumb</span>
+                                      )}
+                                    </div>
+                                    <figcaption className="mt-0.5 truncate text-[10px] text-ink-faint" title={neighbour.filename}>
+                                      {neighbour.filename || neighbour.folder || '—'}
+                                    </figcaption>
+                                  </figure>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -1850,7 +2090,13 @@ function OrganizePanel() {
                 >
                   Take suggestion (T)
                 </ActionButton>
-                <ActionButton type="button" size="xl" tone="accent" disabled={busy} onClick={() => decideOne('approve')}>
+                <ActionButton
+                  type="button"
+                  size="xl"
+                  tone="accent"
+                  disabled={busy || Boolean(selectedCard?.requires_edit)}
+                  onClick={() => decideOne('approve')}
+                >
                   Approve (A)
                 </ActionButton>
                 <ActionButton type="button" size="xl" disabled={busy} onClick={() => decideOne('reject')}>
@@ -1863,7 +2109,11 @@ function OrganizePanel() {
                   Skip (S)
                 </ActionButton>
               </div>
-              <p className="text-xs text-ink-faint">writes_disk: false · apply_phase: 3 · shortcuts never bypass Apply preview</p>
+              <p className="text-xs text-ink-faint">
+                {selectedIsGroup
+                  ? 'Group approve writes one Operations batch (one rollback). Names stay per member.'
+                  : 'writes_disk: false · apply_phase: 3 · shortcuts never bypass Apply preview'}
+              </p>
             </div>
           ) : (
             <p className="text-sm text-ink-muted">Select a proposal to review.</p>
@@ -1881,6 +2131,7 @@ function OverviewPanel({
   onCancel,
   onGenerateProposals,
   onCancelProposals,
+  onRebuildFolderIndex,
   busy,
   visualAssist = true,
   onVisualAssistChange,
@@ -2058,6 +2309,13 @@ function OverviewPanel({
                 {busy ? 'Starting…' : 'Generate for New'}
               </ActionButton>
             )}
+            <ActionButton
+              type="button"
+              disabled={busy || proposalJob?.running}
+              onClick={onRebuildFolderIndex}
+            >
+              Rebuild folder vote index
+            </ActionButton>
           </div>
         }
       >
@@ -2075,7 +2333,7 @@ function OverviewPanel({
             disabled={busy || proposalJob?.running}
             onChange={(event) => onVisualAssistChange?.(event.target.checked)}
           />
-          Visual + OCR assist (CLIP/handcrafted + Tesseract when available)
+          Visual + OCR assist (CLIP/handcrafted + RapidOCR, Tesseract fallback)
         </label>
         <label className="mt-3 flex items-center gap-3 text-sm text-ink">
           <input
@@ -2094,13 +2352,15 @@ function OverviewPanel({
         </label>
         <p className="mt-2 text-xs text-ink-faint">
           Assist:{' '}
-          {assist.ocr ? 'OCR ready' : 'OCR unavailable'}
+          {assist.ocr
+            ? `OCR ready (${assist.ocr_backend || 'rapidocr'})`
+            : 'OCR unavailable'}
           {' · '}
           {assist.clip_runtime ? 'CLIP ready' : assist.numpy ? 'handcrafted fallback' : 'no visual backend'}
           {' · '}
           {assist.index_loaded
-            ? `index ${assist.index_folders || 0} folders (${assist.index_backend || '—'})`
-            : 'no embed index yet (OCR/heuristics still run)'}
+            ? `vote index ${assist.index_logos || 0} logos / ${assist.index_folders || 0} folders (${assist.index_backend || '—'}, k=${assist.knn_k || 15})`
+            : 'no folder vote index yet (OCR/heuristics still run)'}
           {' · '}
           Local CLIP {assist.llm_refine_available ? 'available' : 'off by default'}
         </p>
@@ -4734,6 +4994,34 @@ function LogoManagement() {
     }
   }
 
+  async function handleRebuildFolderIndex() {
+    setBusy(true)
+    setNotice(null)
+    try {
+      const result = await postJson('/api/logo-management/folder-index', {
+        incremental: true,
+        force_reembed: false,
+        download_clip: false,
+      })
+      setNotice({
+        tone: 'success',
+        title: 'Folder vote index rebuild started',
+        message:
+          result?.job?.message ||
+          'Incremental rebuild embeds only new or changed labeled logos. Suggestions then use nearest-neighbour votes.',
+      })
+      await reloadOverview()
+    } catch (err) {
+      setNotice({
+        tone: 'error',
+        title: 'Folder index rebuild failed',
+        message: err?.message || 'Could not rebuild the folder vote index.',
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (loading && !overview) {
     return <LoadingState label="Loading Logo Management…" />
   }
@@ -4802,6 +5090,7 @@ function LogoManagement() {
           onCancel={handleCancel}
           onGenerateProposals={handleGenerateProposals}
           onCancelProposals={handleCancelProposals}
+          onRebuildFolderIndex={handleRebuildFolderIndex}
           busy={busy}
           visualAssist={visualAssist}
           onVisualAssistChange={setVisualAssist}

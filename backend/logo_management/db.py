@@ -286,6 +286,19 @@ CREATE INDEX IF NOT EXISTS idx_variant_member_roles_group
 CREATE INDEX IF NOT EXISTS idx_variant_member_roles_of
     ON variant_member_roles(duplicate_of);
 
+CREATE TABLE IF NOT EXISTS organize_variant_splits (
+    asset_id     TEXT PRIMARY KEY,
+    group_id     TEXT NOT NULL,
+    split_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_organize_variant_splits_group
+    ON organize_variant_splits(group_id);
+
+CREATE TABLE IF NOT EXISTS organize_variant_edits (
+    group_id     TEXT PRIMARY KEY,
+    edited_at    TEXT NOT NULL
+);
+
 -- SIM-539: soft-match duplicate review (exact_name / same_size / size_stem).
 CREATE TABLE IF NOT EXISTS soft_duplicate_decisions (
     group_id             TEXT PRIMARY KEY,

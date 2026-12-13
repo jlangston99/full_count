@@ -19,6 +19,7 @@ from backend.logo_management import (
     import_workflow,
     naming_rules,
     operations,
+    organize_groups,
     proposal_generation,
     proposals,
 )
@@ -463,6 +464,41 @@ def batch_decide_proposals(payload: dict[str, Any], db_path: Path | None = None)
         proposal_ids=payload.get("proposal_ids") or [],
         action=payload.get("action") or "",
         reviewer_note=payload.get("reviewer_note"),
+        db_path=db_path,
+    )
+
+
+def get_organize_group(group_id: str, db_path: Path | None = None) -> dict[str, Any]:
+    return organize_groups.get_group_card(group_id, db_path=db_path)
+
+
+def edit_organize_group(group_id: str, payload: dict[str, Any], db_path: Path | None = None) -> dict[str, Any]:
+    return organize_groups.edit_group(
+        group_id,
+        proposed_filename=payload.get("proposed_filename"),
+        proposed_category_ids=payload.get("proposed_category_ids"),
+        reviewer_note=payload.get("reviewer_note"),
+        db_path=db_path,
+    )
+
+
+def decide_organize_group(group_id: str, payload: dict[str, Any], db_path: Path | None = None) -> dict[str, Any]:
+    return organize_groups.decide_group(
+        group_id,
+        action=payload.get("action") or "",
+        proposed_filename=payload.get("proposed_filename"),
+        proposed_category_ids=payload.get("proposed_category_ids"),
+        reviewer_note=payload.get("reviewer_note"),
+        apply_now=payload.get("apply_now", True),
+        db_path=db_path,
+    )
+
+
+def split_organize_group(group_id: str, payload: dict[str, Any], db_path: Path | None = None) -> dict[str, Any]:
+    return organize_groups.split_member(
+        group_id,
+        asset_id=payload.get("asset_id"),
+        proposal_id=payload.get("proposal_id"),
         db_path=db_path,
     )
 

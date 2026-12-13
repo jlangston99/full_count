@@ -107,6 +107,9 @@ def _asset_payload(row) -> dict[str, Any]:
             row["content_hash"] and (config.THUMB_DIR / f"{row['content_hash']}.png").is_file()
         ),
         "protected": row["status"] in PROTECTED_ASSET_STATUSES,
+        "content_hash": row["content_hash"],
+        "width": row["width"] if "width" in row.keys() else None,
+        "height": row["height"] if "height" in row.keys() else None,
     }
 
 
@@ -436,6 +439,7 @@ def list_proposals(
     sort: str = "updated_desc",
     limit: int = 48,
     offset: int = 0,
+    grouped: bool = False,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     limit = max(1, min(int(limit), 200))
@@ -479,6 +483,8 @@ def list_proposals(
 
     conn = db.connect(db_path)
     try:
+        from backend.logo_management import organize_groups
+
         total = conn.execute(
             f"""
             SELECT COUNT(*) AS c
@@ -488,6 +494,8 @@ def list_proposals(
             """,
             params,
         ).fetchone()["c"]
+        fetch_limit = 100000 if grouped else limit
+        fetch_offset = 0 if grouped else offset
         rows = conn.execute(
             f"""
             SELECT p.*
@@ -497,10 +505,28 @@ def list_proposals(
             ORDER BY {order}
             LIMIT ? OFFSET ?
             """,
-            [*params, limit, offset],
+            [*params, fetch_limit, fetch_offset],
         ).fetchall()
-        items = [_row_to_proposal(conn, row) for row in rows]
-        return {
+        hash_map = organize_groups.hash_to_group_id(conn)
+        items = [
+            organize_groups.annotate_proposal(conn, _row_to_proposal(conn, row), hash_map=hash_map)
+            for row in rows
+        ]
+        cards = organize_groups.build_cards(conn, items) if grouped else organize_groups.build_cards(conn, items)
+        by_proposal = {}
+        for card in cards or []:
+            for pid in card.get("member_ids") or []:
+                by_proposal[pid] = card
+        for item in items:
+            card = by_proposal.get(item.get("proposal_id"))
+            if card and card.get("kind") == "variant_group":
+                item["member_ids"] = list(card.get("member_ids") or [])
+                item["member_count"] = card.get("member_count")
+                item["group_id"] = card.get("group_id")
+            else:
+                item["member_ids"] = [item.get("proposal_id")]
+                item["member_count"] = 1
+        payload = {
             "total": total,
             "limit": limit,
             "offset": offset,
@@ -509,6 +535,7 @@ def list_proposals(
             "items": items,
             "counts": proposal_counts(db_path),
             "writes_disk": False,
+            "grouped": bool(grouped),
             "messages": {
                 "protection": (
                     "Active and Historical logos stay protected. Organize never assigns a "
@@ -520,6 +547,19 @@ def list_proposals(
                 ),
             },
         }
+        if grouped:
+            page_cards = (cards or [])[offset : offset + limit]
+            page_ids = {
+                pid
+                for card in page_cards
+                for pid in (card.get("member_ids") or [])
+                if pid
+            }
+            payload["cards"] = page_cards
+            payload["card_total"] = len(cards or [])
+            payload["total"] = len(cards or [])
+            payload["items"] = [row for row in items if row.get("proposal_id") in page_ids]
+        return payload
     finally:
         conn.close()
 
@@ -530,7 +570,11 @@ def get_proposal(proposal_id: str, db_path: Path | None = None) -> dict[str, Any
         row = conn.execute(
             "SELECT * FROM proposals WHERE proposal_id = ?", (proposal_id,)
         ).fetchone()
-        return _row_to_proposal(conn, row) if row else None
+        if not row:
+            return None
+        from backend.logo_management import organize_groups
+
+        return organize_groups.annotate_proposal(conn, _row_to_proposal(conn, row))
     finally:
         conn.close()
 
@@ -607,7 +651,24 @@ def update_proposal(
         updated = conn.execute(
             "SELECT * FROM proposals WHERE proposal_id = ?", (proposal_id,)
         ).fetchone()
-        return _row_to_proposal(conn, updated)
+        payload = _row_to_proposal(conn, updated)
+        try:
+            from backend.logo_management import learned_examples
+
+            asset = conn.execute(
+                "SELECT * FROM assets WHERE asset_id = ?", (row["asset_id"],)
+            ).fetchone()
+            learned_examples.learn_from_proposal(
+                action="approve",
+                proposal=payload,
+                asset=dict(asset) if asset else None,
+                edited=True,
+                conn=conn,
+            )
+            conn.commit()
+        except Exception:  # noqa: BLE001
+            pass
+        return payload
     finally:
         conn.close()
 
@@ -678,6 +739,17 @@ def _apply_decision(
         )
     except Exception:  # noqa: BLE001
         pass
+    try:
+        from backend.logo_management import learned_examples
+
+        learned_examples.learn_from_proposal(
+            action=action,
+            proposal=proposal_payload,
+            asset=dict(asset) if asset else None,
+            conn=conn,
+        )
+    except Exception:  # noqa: BLE001
+        pass
     return {
         "ok": True,
         "proposal_id": proposal_id,
@@ -716,6 +788,12 @@ def decide_proposal(
         )
         if result.get("ok"):
             conn.commit()
+            try:
+                from backend.logo_management import learned_examples
+
+                learned_examples.rescore_pending_proposals(db_path=db_path)
+            except Exception:  # noqa: BLE001
+                pass
         else:
             conn.rollback()
         return result

@@ -26,6 +26,10 @@ Example URLs:
   POST /api/logo-management/categories/merge/preview
   POST /api/logo-management/categories/merge
   GET  /api/logo-management/proposals
+  GET  /api/logo-management/proposals/groups/{group_id}
+  PATCH /api/logo-management/proposals/groups/{group_id}
+  POST /api/logo-management/proposals/groups/{group_id}/decide
+  POST /api/logo-management/proposals/groups/{group_id}/split
   GET  /api/logo-management/proposals/{id}
   PATCH /api/logo-management/proposals/{id}
   POST /api/logo-management/proposals/{id}/decide
@@ -105,7 +109,15 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
-from backend.logo_management import categories, duplicates, import_workflow, operations, proposals, service
+from backend.logo_management import (
+    categories,
+    duplicates,
+    import_workflow,
+    operations,
+    organize_groups,
+    proposals,
+    service,
+)
 
 router = APIRouter(prefix="/api/logo-management", tags=["logo-management"])
 
@@ -178,6 +190,25 @@ class ProposalBatchDecide(BaseModel):
     proposal_ids: list[str]
     action: str
     reviewer_note: str | None = None
+
+
+class ProposalGroupEdit(BaseModel):
+    proposed_filename: str | None = None
+    proposed_category_ids: list[str] | None = None
+    reviewer_note: str | None = None
+
+
+class ProposalGroupDecide(BaseModel):
+    action: str
+    proposed_filename: str | None = None
+    proposed_category_ids: list[str] | None = None
+    reviewer_note: str | None = None
+    apply_now: bool = True
+
+
+class ProposalGroupSplit(BaseModel):
+    asset_id: str | None = None
+    proposal_id: str | None = None
 
 
 class ProposalSeed(BaseModel):
@@ -287,6 +318,8 @@ def _category_http(exc: Exception) -> HTTPException:
 def _proposal_http(exc: Exception) -> HTTPException:
     if isinstance(exc, proposals.ProposalError):
         return HTTPException(status_code=400, detail=str(exc))
+    if isinstance(exc, organize_groups.OrganizeGroupError):
+        return HTTPException(status_code=409, detail=str(exc))
     raise exc
 
 
@@ -607,6 +640,7 @@ def list_proposals(
     sort: str = Query("updated_desc"),
     limit: int = Query(48, ge=1, le=200),
     offset: int = Query(0, ge=0),
+    grouped: bool = Query(False, description="SIM-564: collapse variant groups into cards"),
 ) -> dict:
     """Paged Organize Logos review queue. Metadata only — no filesystem mutations."""
     try:
@@ -619,6 +653,7 @@ def list_proposals(
             sort=sort,
             limit=limit,
             offset=offset,
+            grouped=grouped,
         )
     except proposals.ProposalError as exc:
         raise _proposal_http(exc) from exc
@@ -675,6 +710,45 @@ def batch_decide_proposals(body: ProposalBatchDecide) -> dict:
     try:
         return service.batch_decide_proposals(body.model_dump())
     except proposals.ProposalError as exc:
+        raise _proposal_http(exc) from exc
+
+
+@router.get("/proposals/groups/{group_id}")
+def get_proposal_group(group_id: str) -> dict:
+    """SIM-564: one Organize card for an existing variant group."""
+    try:
+        return service.get_organize_group(group_id)
+    except (proposals.ProposalError, organize_groups.OrganizeGroupError) as exc:
+        raise _proposal_http(exc) from exc
+
+
+@router.patch("/proposals/groups/{group_id}")
+def patch_proposal_group(group_id: str, body: ProposalGroupEdit) -> dict:
+    """SIM-564: copy folders to every member; names keep per-member suffixes."""
+    try:
+        return service.edit_organize_group(group_id, body.model_dump(exclude_unset=True))
+    except (proposals.ProposalError, organize_groups.OrganizeGroupError) as exc:
+        raise _proposal_http(exc) from exc
+
+
+@router.post("/proposals/groups/{group_id}/decide")
+def decide_proposal_group(group_id: str, body: ProposalGroupDecide) -> dict:
+    """SIM-564: one decision for the whole variant group; approve applies as one Operations batch."""
+    try:
+        result = service.decide_organize_group(group_id, body.model_dump())
+    except (proposals.ProposalError, organize_groups.OrganizeGroupError) as exc:
+        raise _proposal_http(exc) from exc
+    if not result.get("ok"):
+        raise HTTPException(status_code=409, detail=result)
+    return result
+
+
+@router.post("/proposals/groups/{group_id}/split")
+def split_proposal_group(group_id: str, body: ProposalGroupSplit) -> dict:
+    """SIM-564: pull one member out of the group card for solo review."""
+    try:
+        return service.split_organize_group(group_id, body.model_dump())
+    except (proposals.ProposalError, organize_groups.OrganizeGroupError) as exc:
         raise _proposal_http(exc) from exc
 
 

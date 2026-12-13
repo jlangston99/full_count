@@ -11,7 +11,11 @@ import { ErrorState, LoadingState, PageHeader, Panel, PanelColumns, StatGrid } f
 import BracketView from '../components/BracketView.jsx'
 import CityText from '../components/CityText.jsx'
 import { lossesByTeamIdFromEntries } from '../lib/bracketLayout.js'
-import { seedByTeamIdFromEntries, seedLabelByTeamIdFromEntries } from '../lib/seedDisplay.js'
+import {
+  bracketSeedingCaption,
+  seedByTeamIdFromEntries,
+  seedLabelByTeamIdFromEntries,
+} from '../lib/seedDisplay.js'
 import CollapsibleSection from '../components/CollapsibleSection.jsx'
 import DataTable from '../components/DataTable.jsx'
 import EntrantGrid from '../components/EntrantGrid.jsx'
@@ -232,6 +236,7 @@ function AlmanacStageBody({ stage, teamSource = 'club', isLastStage = false }) {
             seedLabelByTeamId={seedLabelByTeamIdFromEntries(entries)}
             lossesByTeamId={lossesByTeamIdFromEntries(entries)}
             higherSeedOnTop={preferEntrySeed}
+            seedingCaption={bracketSeedingCaption(stage.config)}
           />
         </CollapsibleSection>
       ) : null}

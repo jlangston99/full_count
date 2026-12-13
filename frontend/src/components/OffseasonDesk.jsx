@@ -3,13 +3,21 @@
  * What this is: Offseason work list + movement report. Confirm only after the user ticks every item.
  * What the user sees: Checkboxes with links, then promo/rel and BQ, then Confirm.
  * API endpoints: GET /api/sim/offseason-report, POST /api/sim/offseason-confirm
+ * Confirm starts a simulation job; Calendar polls that job for the current step.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ErrorState, LoadingState, Panel } from './AppSection.jsx'
-import { ActionButton } from './AuthoringKit.jsx'
-import { postJson, refreshAfterSim, useApiAction, useJson } from '../lib/api.js'
+import { ActionButton, HelpTip } from './AuthoringKit.jsx'
+import { CALENDAR_TIPS } from '../lib/gameplayFieldTips.js'
+import { getJson, postJson, refreshAfterSim, useApiAction, useJson } from '../lib/api.js'
+import {
+  formatConfirmJobProgress,
+  formatSimElapsed,
+  isOffseasonConfirmJob,
+  jobElapsedMs,
+} from '../lib/simBusyStatus.js'
 import {
   OFFSEASON_CHECKLIST_ITEMS,
   offseasonChecklistComplete,
@@ -162,10 +170,32 @@ function MovementReport({ report }) {
 /**
  * Offseason sign-off on Calendar. Nothing is applied until every item is checked and Confirm is clicked.
  */
-export default function OffseasonDesk({ season, onConfirmed }) {
+async function waitForConfirmJob(jobId) {
+  for (;;) {
+    const payload = await getJson(`/api/sim/jobs/${jobId}`)
+    const job = payload?.job
+    if (job && ['completed', 'failed', 'cancelled'].includes(job.status)) {
+      return job
+    }
+    await new Promise((resolve) => {
+      window.setTimeout(resolve, 400)
+    })
+  }
+}
+
+export default function OffseasonDesk({
+  season,
+  onConfirmed,
+  simBusy = false,
+  interactiveAdvance = null,
+  activeJob = null,
+}) {
   const reportQuery = useJson('/api/sim/offseason-report')
   const [checkedIds, setCheckedIds] = useState(() => readOffseasonChecklist(season))
   const [divisionDrafts, setDivisionDrafts] = useState({})
+  const [followedJob, setFollowedJob] = useState(null)
+  const [jobError, setJobError] = useState(null)
+  const [nowMs, setNowMs] = useState(() => Date.now())
   const unassignedRows = reportQuery.data?.unassigned_divisions || []
   const confirmAction = useApiAction((body) => postJson('/api/sim/offseason-confirm', body))
   const divisionPicksComplete = useMemo(() => {
@@ -179,10 +209,44 @@ export default function OffseasonDesk({ season, onConfirmed }) {
   }, [unassignedRows, divisionDrafts])
   const ready = offseasonChecklistComplete(checkedIds) && divisionPicksComplete
   const checkedSet = useMemo(() => new Set(checkedIds), [checkedIds])
+  const confirmJob = isOffseasonConfirmJob(activeJob)
+    ? activeJob
+    : isOffseasonConfirmJob(followedJob)
+      ? followedJob
+      : null
+  const confirmJobRunning = Boolean(
+    confirmJob && (confirmJob.status === 'queued' || confirmJob.status === 'running'),
+  )
+  const serverConfirmBusy = Boolean(
+    interactiveAdvance?.busy && String(interactiveAdvance.label || '').toLowerCase() === 'offseason-confirm',
+  )
+  const confirmBusy = Boolean(confirmAction.loading || serverConfirmBusy || confirmJobRunning)
+  const confirmElapsed = confirmJobRunning
+    ? formatSimElapsed(jobElapsedMs(confirmJob, nowMs))
+    : formatSimElapsed(interactiveAdvance?.elapsed_ms)
+  const confirmStep = confirmJobRunning
+    ? confirmJob.progress_message || 'Confirm offseason'
+    : serverConfirmBusy
+      ? 'Confirm offseason'
+      : null
 
   useEffect(() => {
     setCheckedIds(readOffseasonChecklist(season))
   }, [season])
+
+  useEffect(() => {
+    if (!confirmBusy) {
+      return undefined
+    }
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [confirmBusy])
+
+  useEffect(() => {
+    if (isOffseasonConfirmJob(activeJob)) {
+      setFollowedJob(activeJob)
+    }
+  }, [activeJob])
 
   function toggleItem(id) {
     setCheckedIds((current) => {
@@ -197,7 +261,7 @@ export default function OffseasonDesk({ season, onConfirmed }) {
   }
 
   async function handleConfirm() {
-    if (!ready || confirmAction.loading) {
+    if (!ready || confirmBusy || simBusy) {
       return
     }
     const division_assignments = unassignedRows
@@ -206,16 +270,34 @@ export default function OffseasonDesk({ season, onConfirmed }) {
         division_id: Number(divisionDrafts[row.team_id]),
       }))
       .filter((row) => Number.isFinite(row.division_id) && row.division_id > 0)
+    setJobError(null)
     try {
       const payload = await confirmAction.execute({
         division_assignments,
       })
+      if (payload?.async && payload?.job?.id) {
+        setFollowedJob(payload.job)
+        const finished = await waitForConfirmJob(payload.job.id)
+        setFollowedJob(finished)
+        if (finished.status !== 'completed') {
+          setJobError(finished.error_message || 'Offseason confirm failed. The season was not advanced.')
+          refreshAfterSim()
+          return
+        }
+        writeOffseasonChecklist(season, [])
+        setDivisionDrafts({})
+        refreshAfterSim()
+        onConfirmed?.(finished.result_payload || payload)
+        return
+      }
       writeOffseasonChecklist(season, [])
       setDivisionDrafts({})
       refreshAfterSim()
       onConfirmed?.(payload)
-    } catch {
-      // confirmAction.error
+    } catch (error) {
+      if (!confirmAction.error) {
+        setJobError(error?.message || 'Offseason confirm failed. The season was not advanced.')
+      }
     }
   }
 
@@ -306,10 +388,26 @@ export default function OffseasonDesk({ season, onConfirmed }) {
       {confirmAction.error ? (
         <p className="mt-2 text-sm text-danger">{confirmAction.error.message}</p>
       ) : null}
+      {jobError ? <p className="mt-2 text-sm text-danger">{jobError}</p> : null}
       <div className="mt-4">
-        <ActionButton type="button" tone="accent" disabled={!ready || confirmAction.loading} onClick={handleConfirm}>
-          {confirmAction.loading ? 'Applying…' : 'Confirm offseason'}
-        </ActionButton>
+        <div className="inline-flex items-center gap-1.5">
+          <ActionButton type="button" tone="accent" disabled={!ready || confirmBusy || simBusy} onClick={handleConfirm}>
+            {confirmBusy
+              ? formatConfirmJobProgress(confirmJob, nowMs) ||
+                (confirmElapsed ? `Applying… ${confirmElapsed}` : 'Applying…')
+              : 'Confirm offseason'}
+          </ActionButton>
+          <HelpTip
+            content={CALENDAR_TIPS.confirm}
+            label={confirmBusy ? 'About applying offseason changes' : 'About Confirm offseason'}
+          />
+        </div>
+        {confirmBusy ? (
+          <p className="mt-2 text-sm text-ink">
+            {confirmStep || 'Confirm'} is running
+            {confirmElapsed ? ` · ${confirmElapsed}` : ''}. Leave this page open; a second click does not start a new Confirm.
+          </p>
+        ) : null}
         {!offseasonChecklistComplete(checkedIds) ? (
           <p className="mt-2 text-xs text-ink-muted">Check every item above before confirming.</p>
         ) : null}

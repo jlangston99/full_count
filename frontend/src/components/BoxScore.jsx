@@ -9,8 +9,14 @@ import { Link } from 'react-router-dom'
 
 import DataTable from './DataTable.jsx'
 import TeamMark from './TeamMark.jsx'
+import AbbreviationTips from './AbbreviationTips.jsx'
 import { EmptyState } from './AppSection.jsx'
 import { formatDecimal, getBrandPanelStyle } from '../lib/format.js'
+import {
+  BOX_SCORE_BATTING_ABBR_TIPS,
+  BOX_SCORE_PITCHING_ABBR_TIPS,
+  RESULTS_TIPS,
+} from '../lib/gameplayFieldTips.js'
 
 /**
  * React component: Team Box.
@@ -28,6 +34,7 @@ function TeamBox({ team, lines }) {
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
             Batting
           </p>
+          <AbbreviationTips items={BOX_SCORE_BATTING_ABBR_TIPS} className="mb-2" />
           <DataTable
             rows={battingRows}
             emptyText="No batting lines recorded."
@@ -57,19 +64,19 @@ function TeamBox({ team, lines }) {
               { key: 'ab', header: 'AB' },
               { key: 'r', header: 'R' },
               { key: 'h', header: 'H' },
-              { key: 'doubles', header: '2B' },
-              { key: 'triples', header: '3B' },
+              { key: 'doubles', header: '2B', title: RESULTS_TIPS.twoB, tip: RESULTS_TIPS.twoB },
+              { key: 'triples', header: '3B', title: RESULTS_TIPS.threeB, tip: RESULTS_TIPS.threeB },
               { key: 'hr', header: 'HR' },
               { key: 'rbi', header: 'RBI' },
               { key: 'bb', header: 'BB' },
               { key: 'so', header: 'SO' },
-              { key: 'hbp', header: 'HBP' },
-              { key: 'sf', header: 'SF' },
-              { key: 'gdp', header: 'GIDP' },
-              { key: 'ph', header: 'PH' },
+              { key: 'hbp', header: 'HBP', title: RESULTS_TIPS.hbp, tip: RESULTS_TIPS.hbp },
+              { key: 'sf', header: 'SF', title: RESULTS_TIPS.sf, tip: RESULTS_TIPS.sf },
+              { key: 'gdp', header: 'GIDP', title: RESULTS_TIPS.gidp, tip: RESULTS_TIPS.gidp },
+              { key: 'ph', header: 'PH', title: RESULTS_TIPS.ph, tip: RESULTS_TIPS.ph },
               { key: 'errors', header: 'E' },
               { key: 'sb', header: 'SB' },
-              { key: 'cs', header: 'CS' },
+              { key: 'cs', header: 'CS', title: RESULTS_TIPS.cs, tip: RESULTS_TIPS.cs },
               {
                 key: 'avg',
                 header: 'AVG',
@@ -83,6 +90,7 @@ function TeamBox({ team, lines }) {
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-ink-muted">
             Pitching
           </p>
+          <AbbreviationTips items={BOX_SCORE_PITCHING_ABBR_TIPS} className="mb-2" />
           <DataTable
             rows={pitchingRows}
             emptyText="No pitching lines recorded."
@@ -102,11 +110,15 @@ function TeamBox({ team, lines }) {
               {
                 key: 'entered_inning',
                 header: 'Inn',
+                title: RESULTS_TIPS.inn,
+                tip: RESULTS_TIPS.inn,
                 render: (row) => (row.entered_inning ? String(row.entered_inning) : '—'),
               },
               {
                 key: 'decision',
-                header: '',
+                header: 'Marks',
+                title: RESULTS_TIPS.decision,
+                tip: RESULTS_TIPS.decision,
                 render: (row) => {
                   const marks = []
                   if (row.w) marks.push('W')
@@ -123,11 +135,11 @@ function TeamBox({ team, lines }) {
               },
               { key: 'ip', header: 'IP', render: (row) => formatDecimal(row.ip, 1) },
               { key: 'h', header: 'H' },
-              { key: 'er', header: 'ER' },
+              { key: 'er', header: 'ER', title: RESULTS_TIPS.er, tip: RESULTS_TIPS.er },
               { key: 'bb', header: 'BB' },
               { key: 'so', header: 'SO' },
               { key: 'hr_allowed', header: 'HR' },
-              { key: 'irs', header: 'IRS' },
+              { key: 'irs', header: 'IRS', title: RESULTS_TIPS.irs, tip: RESULTS_TIPS.irs },
               {
                 key: 'era',
                 header: 'ERA',

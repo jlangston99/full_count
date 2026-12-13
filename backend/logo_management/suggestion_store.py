@@ -5,8 +5,9 @@ SIM-542: Persist organize-assist suggestion snapshots + accept/reject decisions.
 
 Mirrors standalone logo tools `suggestion_store.py`, but lives in the Logo
 Management SQLite DB (keyed by content_hash, with asset_id fallback) so
-approve/reject survives regenerate and session restarts. Core Organize never
-requires this table — generation still works when empty.
+approve/reject survives regenerate and session restarts. Later refine
+passes reuse those decisions when similar filename tokens appear.
+Core Organize never requires this table — generation still works when empty.
 """
 
 from __future__ import annotations
@@ -284,6 +285,37 @@ def mark_decision(
         if owns:
             connection.commit()
             connection.close()
+
+
+LEARNING_STATUSES = frozenset({STATUS_APPROVED, STATUS_REJECTED, STATUS_EDITED})
+
+
+def list_learning_records(
+    *,
+    db_path: Path | None = None,
+    conn: sqlite3.Connection | None = None,
+) -> list[dict[str, Any]]:
+    """Approved/rejected/edited snapshots used as later suggestion evidence."""
+    owns = conn is None
+    try:
+        connection = conn or db.connect(db_path)
+    except Exception:
+        return []
+    try:
+        rows = connection.execute(
+            "SELECT * FROM suggestion_decisions WHERE status IN (?, ?, ?) "
+            "ORDER BY updated_at DESC",
+            (STATUS_APPROVED, STATUS_REJECTED, STATUS_EDITED),
+        ).fetchall()
+        return [rec for rec in (_row_to_record(row) for row in rows) if rec]
+    except Exception:
+        return []
+    finally:
+        if owns:
+            try:
+                connection.close()
+            except Exception:
+                pass
 
 
 def should_skip_regenerate(

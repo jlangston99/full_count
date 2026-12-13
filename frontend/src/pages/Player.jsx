@@ -1,8 +1,8 @@
 /*
  * FILE GUIDE — Player.jsx
  * What this is: Individual player profile and statistics (SIM-533 sectioned broadsheet).
- * What the user sees: Identity hero, bio, FA prefs (SIM-514), read-only club offers
- *   (SIM-515), skills + timeline, stats + filters, honors/transactions.
+ * What the user sees: Identity hero, bio, FA prefs with current contract and
+ *   club offers (SIM-514/515), skills + timeline, stats + filters, honors.
  * API endpoints: GET /api/players/:id
  */
 // --- Section: Imports ---
@@ -22,6 +22,14 @@ import SkillsBar from '../components/SkillsBar.jsx'
 import SkillsTimelineChart from '../components/SkillsTimelineChart.jsx'
 import { useJson } from '../lib/api.js'
 import {
+  FA_WEIGHT_TIPS,
+  describeCurrentContract,
+  describeFaPreference,
+  exactFaPreferenceLines,
+  faWeightRows,
+} from '../lib/faPreferenceCopy.js'
+import {
+  formatContractMoney,
   formatDecimal,
   formatSimWhen,
   getBrandPanelStyle,
@@ -46,24 +54,13 @@ import { fieldingStatsRecorded } from '../lib/statFilters.js'
 
 const GROWTH_LABELS = { early: 'Early growth', steady: 'Steady growth', late: 'Late growth' }
 const DECLINE_LABELS = { steady: 'Steady decline', mid: 'Mid decline', steep: 'Steep decline' }
-const FA_WEIGHT_KEYS = ['hometown', 'money', 'years', 'aav', 'league_prestige', 'location']
-const FA_WEIGHT_TIPS = {
-  hometown: 'How much home club, nation, or region pulls this player when ranking offers.',
-  money: 'How much total guaranteed money matters relative to other factors.',
-  years: 'How much contract length matters (short vs long deals).',
-  aav: 'How much average annual value matters versus total years or headline money.',
-  league_prestige: 'How much league quality / prestige matters when choosing among clubs.',
-  location: 'How much geography and relocation matter, especially when location care is on.',
-}
 const FA_SECTION_TIPS = {
   weights:
-    'Relative importance of each offer dimension. Values are normalized so the six weights sum to about 100%.',
+    'These percentages are ranking shares, not the player’s exact deal. Exact year, AAV, money, prestige, hometown, and Culture preferences are listed below.',
   hardNos:
     'Absolute vetoes. An offer that hits a hard no is rejected outright, no matter how strong the rest looks.',
   softNos:
     'Dislikes that lower offer appeal but do not auto-reject. Soft nos apply penalties when ranking deals.',
-  locationCare:
-    'When Yes, preferred teams / nations / regions get a bonus and geography can sway the choice. When No, location weight still exists but preferred-ID bonuses stay off.',
 }
 
 function countCell(row, key) {
@@ -96,10 +93,23 @@ function summarizeFaNos(nos, { hard = false } = {}) {
   if (!nos || typeof nos !== 'object') return []
   const verb = hard ? 'Will not sign' : 'Less interested'
   const parts = []
-  if (nos.hometown_team) parts.push(`${verb} unless the club is the hometown team.`)
-  if (nos.hometown_nation) parts.push(`${verb} outside the hometown nation.`)
-  if (nos.home_region) parts.push(`${verb} outside the home region.`)
-  if (nos.no_location_change) parts.push(`${verb} if the move changes location.`)
+  if (nos.hometown_team) {
+    parts.push(hard ? 'Will not sign with the hometown team.' : 'Less interested in the hometown team.')
+  }
+  if (nos.hometown_nation) {
+    parts.push(
+      hard
+        ? 'Will not sign with a club in the hometown nation.'
+        : 'Less interested in clubs in the hometown nation.',
+    )
+  }
+  if (nos.home_region) {
+    parts.push(
+      hard
+        ? 'Will not sign with a club in the home region.'
+        : 'Less interested in clubs in the home region.',
+    )
+  }
   if (Array.isArray(nos.team_ids) && nos.team_ids.length) {
     parts.push(`${verb} with clubs ${nos.team_ids.join(', ')}.`)
   }
@@ -118,32 +128,11 @@ function summarizeFaNos(nos, { hard = false } = {}) {
   }
   const years = faRange('contract length', nos.min_years, nos.max_years, (value) => `${value} year${Number(value) === 1 ? '' : 's'}`)
   if (years) parts.push(hard ? `Will not sign unless the ${years}.` : `Interested in a ${years}.`)
-  const aav = faRange('average annual value', nos.min_aav, nos.max_aav, formatFaMoney)
+  const aav = faRange('AAV', nos.min_aav, nos.max_aav, formatFaMoney)
   if (aav) parts.push(hard ? `Will not sign unless the ${aav}.` : `Cools when the ${aav} is missed.`)
   const total = faRange('total money', nos.min_total, nos.max_total, formatFaMoney)
   if (total) parts.push(hard ? `Will not sign unless the ${total}.` : `Cools when the ${total} is missed.`)
   return parts
-}
-
-function describeFaPreference(prefs, weightRows) {
-  const top = weightRows.slice(0, 2).map((row) => row.key.replace(/_/g, ' '))
-  const prefers = []
-  if (Array.isArray(prefs?.preferred_team_ids) && prefs.preferred_team_ids.length) {
-    prefers.push(`clubs ${prefs.preferred_team_ids.join(', ')}`)
-  }
-  if (Array.isArray(prefs?.preferred_nation_ids) && prefs.preferred_nation_ids.length) {
-    prefers.push(`nations ${prefs.preferred_nation_ids.join(', ')}`)
-  }
-  if (Array.isArray(prefs?.preferred_regions) && prefs.preferred_regions.length) {
-    prefers.push(prefs.preferred_regions.join(', '))
-  }
-  const weightText = top.length ? `Cares most about ${top.join(' and ')}.` : 'No weight profile stored.'
-  const placeText = prefers.length
-    ? ` Prefers ${prefers.join('; ')}.`
-    : prefs?.location_care
-      ? ' Cares about location, with no named preferred club, nation, or region.'
-      : ' Location is not a deciding preference.'
-  return `${weightText}${placeText}`
 }
 
 function IdentityRow({ items }) {
@@ -213,14 +202,6 @@ function careerSnapshot(rows, role) {
     { label: 'SO%', value: percent(so, pa) },
     { label: 'PA', value: pa },
   ]
-}
-
-function faWeightRows(prefs) {
-  const weights = prefs?.weights && typeof prefs.weights === 'object' ? prefs.weights : {}
-  return FA_WEIGHT_KEYS
-    .map((key) => ({ key, value: Number(weights[key]) }))
-    .filter((row) => Number.isFinite(row.value))
-    .sort((a, b) => b.value - a.value || a.key.localeCompare(b.key))
 }
 
 function jumpToSection(sectionId) {
@@ -345,9 +326,13 @@ function Player() {
       ? `/nations/${nationalityEntries.find((entry) => entry?.id).id}`
       : null
   const faPrefs = player.data.fa_preferences
+  const faOffers = Array.isArray(player.data.fa_offers) ? player.data.fa_offers : []
+  const showFaPanel = Boolean(faPrefs) || faOffers.length > 0 || player.data.player_status === 'free_agent'
   const faWeightList = faPrefs ? faWeightRows(faPrefs) : []
   const faHardNos = faPrefs ? summarizeFaNos(faPrefs.hard_nos, { hard: true }) : []
   const faSoftNos = faPrefs ? summarizeFaNos(faPrefs.soft_nos) : []
+  const faExactLines = faPrefs ? exactFaPreferenceLines(faPrefs) : []
+  const currentContractCopy = describeCurrentContract(player.data.current_contract, player.data)
 
   const statusValue = player.data.retired_season
     ? `Retired (${player.data.retired_season})`
@@ -394,7 +379,7 @@ function Player() {
     }))
   const pageSections = [
     { id: 'player-identity', label: 'Identity' },
-    ...(faPrefs ? [{ id: 'player-fa', label: 'Free agency' }] : []),
+    ...(showFaPanel ? [{ id: 'player-fa', label: 'Free agency' }] : []),
     { id: 'player-skills', label: 'Skills' },
     { id: 'player-stats', label: 'Stats' },
     ...(hasHonors ? [{ id: 'player-trophies', label: 'Trophy case' }] : []),
@@ -542,47 +527,93 @@ function Player() {
         {twoWay || pitcher ? <IdentityRow items={careerSnapshot(playedSeasons, 'pitching')} /> : null}
       </section>
 
-      {faPrefs ? (
+      {showFaPanel ? (
         <Panel
           id="player-fa"
           className="scroll-mt-24"
           title="Free-agency preferences"
-          subtitle="What this player wants in an offer, plus the deals they refuse or discount."
+          subtitle="Current contract, club offers on the table, and the exact deal this player wants."
         >
           <div className="space-y-6 text-base text-ink">
-            <p className="text-lg leading-relaxed">{describeFaPreference(faPrefs, faWeightList)}</p>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1">
-                <PillBadge
-                  label="Location care"
-                  value={faPrefs.location_care ? 'Yes' : 'No'}
-                  tone={faPrefs.location_care ? 'accent' : 'default'}
-                />
-                <HelpTip content={FA_SECTION_TIPS.locationCare} label="About location care" />
-              </span>
-            </div>
-            <div>
-              <p className="mb-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
-                What they weigh
-                <HelpTip content={FA_SECTION_TIPS.weights} label="About weights" />
+            <div className="border border-rule bg-paper-raised p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                Current contract
               </p>
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                {currentContractCopy.teamId ? (
+                  <EntityLink type="team" id={currentContractCopy.teamId}>
+                    {currentContractCopy.teamName}
+                  </EntityLink>
+                ) : (
+                  <p className="font-semibold">{currentContractCopy.headline}</p>
+                )}
+                {currentContractCopy.teamId ? (
+                  <span className="font-semibold tabular-nums">{currentContractCopy.headline}</span>
+                ) : null}
+              </div>
+              <p className="mt-1 text-sm text-ink-muted">{currentContractCopy.detail}</p>
+            </div>
+            <div className="border border-rule bg-paper-raised p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                Club offers
+              </p>
+              <p className="mb-3 text-sm text-ink-muted">
+                Read-only contract terms from clubs. Years, AAV, total, and payroll band.
+              </p>
+              {faOffers.length ? (
+                <ul className="space-y-2">
+                  {faOffers.map((offer) => (
+                    <li key={offer.id || `${offer.team_id}-${offer.season}`} className="border border-rule bg-paper px-4 py-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <EntityLink type="team" id={offer.team_id}>
+                          {offer.team_name || `Club ${offer.team_id}`}
+                        </EntityLink>
+                        <span className="font-semibold tabular-nums">
+                          {offer.years}yr · {formatContractMoney(offer.aav)} AAV · {formatContractMoney(offer.total)}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        Payroll band {offer.payroll_band || '—'}
+                        {offer.season ? ` · ${offer.season}` : ''}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No club offers on the table.</p>
+              )}
+            </div>
+            {faPrefs ? (
+              <>
+            <p className="text-lg leading-relaxed">{describeFaPreference(faPrefs, faWeightList)}</p>
+            <div>
+              <p className="mb-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                Ranking shares
+                <HelpTip content={FA_SECTION_TIPS.weights} label="About ranking shares" />
+              </p>
+              <p className="mb-3 text-sm text-ink-muted">
+                One row of percentages. Each number is how much that factor counts when ranking offers.
+              </p>
+              <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 {faWeightList.map((row) => (
-                  <li key={row.key} className="border border-rule bg-paper-raised px-4 py-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1 capitalize text-ink">
-                        {row.key.replace(/_/g, ' ')}
-                        <HelpTip
-                          content={FA_WEIGHT_TIPS[row.key]}
-                          label={`About ${row.key.replace(/_/g, ' ')}`}
-                        />
-                      </span>
-                      <span className="font-semibold tabular-nums">{(row.value * 100).toFixed(1)}%</span>
-                    </div>
-                    <div className="mt-2 h-2 bg-paper-deep">
-                      <div className="h-2 bg-accent" style={{ width: `${Math.max(0, Math.min(100, row.value * 100))}%` }} />
-                    </div>
-                  </li>
+                  <span key={row.key} className="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span className="text-ink">{row.label}</span>
+                    <HelpTip content={FA_WEIGHT_TIPS[row.key]} label={`About ${row.label}`} />
+                    <span className="font-semibold tabular-nums">{(row.value * 100).toFixed(1)}%</span>
+                  </span>
+                ))}
+              </p>
+            </div>
+            <div className="border border-rule bg-paper-raised p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-ink-muted">
+                Exact preferences
+              </p>
+              <p className="mb-3 text-sm text-ink-muted">
+                What this player actually wants, separate from the ranking percentages.
+              </p>
+              <ul className="list-disc space-y-1 pl-5">
+                {faExactLines.map((line) => (
+                  <li key={line}>{line}</li>
                 ))}
               </ul>
             </div>
@@ -620,6 +651,8 @@ function Player() {
                 )}
               </div>
             </div>
+              </>
+            ) : null}
           </div>
         </Panel>
       ) : null}

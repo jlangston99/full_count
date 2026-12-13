@@ -3,9 +3,11 @@ FILE GUIDE — offseason free agency (SIM-224 / SIM-516 / SIM-518)
 ===============================================================
 What this file does:
     After retirements, unsigned active pros sit in a free-agent pool.
-    Clubs with the most holes versus the 18-man target roster sign first.
-    Each hole picks the free agent with the highest offer utility for that
-    club (hard nos veto; soft nos penalize). Ties break by overall, then id.
+    Top clubs shop first: league prestige, then Culture, then hole count
+    (club id breaks ties). Each hole picks the free agent with the highest
+    offer utility for that club (hard nos veto; soft nos penalize). Ties
+    break by overall, then id. Stars (current overall 70+) weight prestige
+    and Culture more at scoring time.
     A new player is generated only when the pool has nobody eligible.
     The commissioner can force a signing or a release.
     AI pool signings persist a compact payload.why highlight (top deciding
@@ -25,6 +27,8 @@ from __future__ import annotations
 import random
 from typing import Any, Mapping
 
+from collections import defaultdict
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -35,8 +39,12 @@ from backend.sim.free_agent_offers import list_offers_for_season, resolve_offer_
 from backend.sim.free_agent_preferences import (
     WEIGHT_KEYS,
     ensure_player_preferences,
+    club_culture_inputs,
+    culture_score,
+    map_legacy_fa_preferences,
     resolve_geography,
     score_offer_utility,
+    scoring_weights_for_overall,
 )
 from backend.transaction_log import log_transaction
 
@@ -52,7 +60,7 @@ FACTOR_LABELS: dict[str, str] = {
     "years": "Years",
     "aav": "AAV",
     "league_prestige": "League prestige",
-    "location": "Location",
+    "culture": "Culture",
 }
 
 
@@ -287,6 +295,11 @@ def query_free_agents(
 
     overalls = _overalls(db, players, season)
     nation_ids = {player.nation_id for player in players if player.nation_id is not None}
+    nation_ids.update(
+        player.secondary_nation_id
+        for player in players
+        if getattr(player, "secondary_nation_id", None) is not None
+    )
     nations = {
         row.id: row
         for row in db.scalars(select(Nation).where(Nation.id.in_(nation_ids))).all()
@@ -304,6 +317,8 @@ def query_free_agents(
         if min_overall is not None and (overall is None or int(overall) < int(min_overall)):
             continue
         nation = nations.get(player.nation_id) if player.nation_id else None
+        secondary_id = getattr(player, "secondary_nation_id", None)
+        secondary = nations.get(secondary_id) if secondary_id else None
         rows.append(
             {
                 "id": player.id,
@@ -313,9 +328,13 @@ def query_free_agents(
                 "overall": overall,
                 "nation_id": player.nation_id,
                 "nation_name": nation.name if nation else None,
+                "secondary_nation_id": secondary_id,
+                "secondary_nationality": secondary.name if secondary else None,
+                "birth_city": getattr(player, "birth_city", None),
+                "birth_state": getattr(player, "birth_state", None),
                 "team_id": None,
                 "player_status": player.player_status,
-                "fa_preferences": player.fa_preferences,
+                "fa_preferences": map_legacy_fa_preferences(player.fa_preferences),
                 "is_active": True,
             }
         )
@@ -371,6 +390,7 @@ def prime_free_agency_lookups(db: Session, season: int) -> None:
         if team.league_id is not None
     ]
     db.info["fa_leagues"] = {league.id: league for league in db.scalars(select(League)).all()}
+    _prime_free_agent_pool(db, season_value)
 
 
 def run_free_agency(
@@ -382,12 +402,14 @@ def run_free_agency(
 ) -> dict:
     """Offseason signing by offer utility. Does not commit.
 
-    Clubs are ranked by how many target-roster holes they have (more holes
-    first; lower club id breaks a tie). Each hole takes the free agent with
-    the highest utility for that club's offer (hard nos veto). Generator
-    debuts run only when ``allow_generate`` is true and no eligible free
-    agent remains for that position. The offseason hook uses a pool-only
-    pass before trades, then a generating pass after.
+    Clubs shop in soccer-market order: higher league prestige first, then
+    Culture, then more holes, then lower club id. Elite clubs in the top
+    leagues fill from the best remaining free agents; lesser leagues fill
+    from whoever is left. Each hole takes the free agent with the highest
+    utility for that club's offer (hard nos veto). Generator debuts run
+    only when ``allow_generate`` is true and no eligible free agent remains
+    for that position. The offseason hook uses a pool-only pass before
+    trades, then a generating pass after.
     """
     from backend.names_parser import get_name_generator
     from backend.sim.development import _fill_team_roster
@@ -409,17 +431,18 @@ def run_free_agency(
     leagues = db.info.get("fa_leagues") or {
         league.id: league for league in db.scalars(select(League)).all()
     }
-    # Hole counts are stable across the pass: a signing only changes the club
+    # Shop order is stable across the pass: a signing only changes the club
     # that is currently filling, and that club is filled completely before
     # the next one starts.
     ranked = sorted(
-        ((_hole_count(db, team.id), team) for team in teams),
-        key=lambda item: (-item[0], item[1].id),
+        teams,
+        key=lambda team: _shop_rank_key(db, team, leagues.get(team.league_id)),
     )
 
     new_players: list[str] = []
     tally = {"from_pool": 0, "generated": 0}
-    for holes, team in ranked:
+    for team in ranked:
+        holes = _hole_count(db, team.id)
         if holes <= 0:
             continue
         new_players.extend(
@@ -497,15 +520,21 @@ def take_free_agent_for_hole(
     if selected is None:
         return None
     player, breakdown, meta = selected
-    prefs = ensure_player_preferences(player)
+    prefs = _prefs_for_signing(db, player)
+    overall = _overalls(db, [player], int(season)).get(player.id)
+    if league is None and team.league_id is not None:
+        league = db.get(League, team.league_id)
+    offer = resolve_offer_for_signing(db, team, player, int(season), league=league)
+    geo = resolve_geography(db, player, team, league)
+    breakdown = score_offer_utility(prefs, offer, geo, overall=overall)
     runner_up = _best_rejected_offer_for_player(
-        db, player, team, int(season), prefs=prefs, league_by_id=None
+        db, player, team, int(season), prefs=prefs, league_by_id=None, overall=overall
     )
     runner_team = runner_up[0] if runner_up else None
     runner_breakdown = runner_up[1] if runner_up else None
     why = build_signing_why(
         kind="utility",
-        weights=prefs.weights.to_dict(),
+        weights=scoring_weights_for_overall(prefs.weights, overall).to_dict(),
         winner_components=breakdown.components,
         runner_up_components=runner_breakdown.components if runner_breakdown else None,
         runner_up_team_id=runner_team.id if runner_team else None,
@@ -539,19 +568,12 @@ def select_free_agent_for_hole(
     """Pick the free agent with max offer utility for this club/hole.
 
     Ties: utility desc, overall desc, player id asc. Hard-no vetoes never sign.
+    Star weight scaling is applied when comparing clubs for one player, not
+    when this club compares two free agents on the same offer.
     Returns ``(player, UtilityBreakdown, meta)`` or None when the pool is empty
     or every candidate is vetoed.
     """
-    players = list(
-        db.scalars(
-            select(Player).where(
-                Player.team_id.is_(None),
-                Player.is_active.is_(True),
-                Player.player_status == FREE_AGENT,
-                Player.position == position,
-            )
-        ).all()
-    )
+    players = _unsigned_free_agents_at(db, position)
     if not players:
         return None
 
@@ -562,13 +584,19 @@ def select_free_agent_for_hole(
     scored: list[tuple[float, int, int, Player, Any]] = []
     vetoes_skipped: list[dict[str, Any]] = []
     for player in players:
-        prefs = ensure_player_preferences(player)
+        prefs = _prefs_for_signing(db, player)
         offer = resolve_offer_for_signing(
             db, team, player, int(season), league=league
         )
         geo = resolve_geography(db, player, team, league)
-        breakdown = score_offer_utility(prefs, offer, geo)
         overall = int(overalls.get(player.id) or 0)
+        # Compare free agents on stored mixed weights so a star is not
+        # outscored by a role player on the same club offer. Star prestige /
+        # Culture scaling still applies to hometown pull and to the later
+        # club-vs-club why-signed comparison.
+        breakdown = score_offer_utility(
+            prefs, offer, geo, overall=overall, scale_star_weights=False
+        )
         if breakdown.vetoed:
             vetoes_skipped.append(
                 {
@@ -630,6 +658,7 @@ def sign_player(
     player.player_status = PRO
     player.is_active = True
     _set_season_team(db, player.id, season, team.id)
+    _drop_free_agent_from_pool(db, player)
 
     team_label = _club_label(team)
     headline = f"{player.name} signed by {team_label}"
@@ -774,9 +803,12 @@ def _best_rejected_offer_for_player(
     *,
     prefs: Any | None = None,
     league_by_id: dict[int, League] | None = None,
+    overall: int | None = None,
 ) -> tuple[Team, Any] | None:
     """Highest-utility non-vetoed offer from another club (best rejected)."""
-    profile = prefs or ensure_player_preferences(player)
+    profile = prefs or _prefs_for_signing(db, player)
+    if overall is None:
+        overall = _overalls(db, [player], int(season)).get(player.id)
     leagues = league_by_id or db.info.get("fa_leagues") or {
         league.id: league for league in db.scalars(select(League)).all()
     }
@@ -792,7 +824,7 @@ def _best_rejected_offer_for_player(
         league = leagues.get(club.league_id) if club.league_id is not None else None
         offer = resolve_offer_for_signing(db, club, player, int(season), league=league)
         geo = resolve_geography(db, player, club, league)
-        breakdown = score_offer_utility(profile, offer, geo)
+        breakdown = score_offer_utility(profile, offer, geo, overall=overall)
         if breakdown.vetoed:
             continue
         candidate = (float(breakdown.utility), -int(club.id), club, breakdown)
@@ -804,18 +836,38 @@ def _best_rejected_offer_for_player(
 
 
 def _best_free_agent(db: Session, position: str, season: int) -> Player | None:
-    players = db.scalars(
-        select(Player).where(
-            Player.team_id.is_(None),
-            Player.is_active.is_(True),
-            Player.player_status == FREE_AGENT,
-            Player.position == position,
-        )
-    ).all()
+    players = _unsigned_free_agents_at(db, position)
     if not players:
         return None
     overalls = _overalls(db, list(players), season)
     return max(players, key=lambda player: (int(overalls.get(player.id) or 0), -player.id))
+
+
+def _league_prestige_value(league: League | None) -> int:
+    raw = getattr(league, "prestige", 5) if league is not None else 5
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        value = 5
+    if not 1 <= value <= 10:
+        return 5
+    return value
+
+
+def _shop_rank_key(
+    db: Session,
+    team: Team,
+    league: League | None,
+) -> tuple[int, float, int, int]:
+    """Top clubs shop first: prestige, Culture, holes, then club id."""
+    holes = _hole_count(db, team.id)
+    culture = culture_score(*club_culture_inputs(db, team.id))
+    return (
+        -_league_prestige_value(league),
+        -float(culture),
+        -int(holes),
+        int(team.id),
+    )
 
 
 def _hole_count(db: Session, team_id: int) -> int:
@@ -831,7 +883,71 @@ def _hole_count(db: Session, team_id: int) -> int:
     return sum(max(0, target[position] - counts[position]) for position in target)
 
 
-def _overalls(db: Session, players: list[Player], season: int | None) -> dict[int, int | None]:
+def _prime_free_agent_pool(db: Session, season: int) -> None:
+    """Load unsigned FAs and overalls once for Confirm hole-fill (SIM-545)."""
+    players = list(
+        db.scalars(
+            select(Player).where(
+                Player.team_id.is_(None),
+                Player.is_active.is_(True),
+                Player.player_status == FREE_AGENT,
+            )
+        ).all()
+    )
+    by_position: dict[str, list[Player]] = defaultdict(list)
+    prefs_by_id = {}
+    for player in players:
+        prefs_by_id[player.id] = ensure_player_preferences(player)
+        by_position[str(player.position or "")].append(player)
+    db.info["fa_pool"] = {
+        "season": int(season),
+        "by_position": by_position,
+        "overalls": _compute_overalls(db, players, season),
+        "prefs": prefs_by_id,
+    }
+
+
+def _unsigned_free_agents_at(db: Session, position: str) -> list[Player]:
+    pool = db.info.get("fa_pool")
+    if isinstance(pool, dict) and isinstance(pool.get("by_position"), dict):
+        return list(pool["by_position"].get(position) or [])
+    return list(
+        db.scalars(
+            select(Player).where(
+                Player.team_id.is_(None),
+                Player.is_active.is_(True),
+                Player.player_status == FREE_AGENT,
+                Player.position == position,
+            )
+        ).all()
+    )
+
+
+def _prefs_for_signing(db: Session, player: Player):
+    pool = db.info.get("fa_pool")
+    cached = pool.get("prefs") if isinstance(pool, dict) else None
+    if isinstance(cached, dict) and player.id in cached:
+        return cached[player.id]
+    prefs = ensure_player_preferences(player)
+    if isinstance(cached, dict):
+        cached[player.id] = prefs
+    return prefs
+
+
+def _drop_free_agent_from_pool(db: Session, player: Player) -> None:
+    pool = db.info.get("fa_pool")
+    if not isinstance(pool, dict):
+        return
+    by_position = pool.get("by_position")
+    if not isinstance(by_position, dict):
+        return
+    bucket = by_position.get(player.position)
+    if not bucket:
+        return
+    by_position[player.position] = [row for row in bucket if row.id != player.id]
+
+
+def _compute_overalls(db: Session, players: list[Player], season: int | None) -> dict[int, int | None]:
     """Overall for ``season`` when that row exists, otherwise the newest season."""
     overalls: dict[int, int | None] = {player.id: None for player in players}
     if not players:
@@ -852,6 +968,15 @@ def _overalls(db: Session, players: list[Player], season: int | None) -> dict[in
             best_rank[row.player_id] = rank
             overalls[row.player_id] = int(row.overall) if row.overall is not None else None
     return overalls
+
+
+def _overalls(db: Session, players: list[Player], season: int | None) -> dict[int, int | None]:
+    """Overall for ``season`` when that row exists, otherwise the newest season."""
+    pool = db.info.get("fa_pool")
+    cached = pool.get("overalls") if isinstance(pool, dict) else None
+    if isinstance(cached, dict) and players and all(player.id in cached for player in players):
+        return {player.id: cached.get(player.id) for player in players}
+    return _compute_overalls(db, players, season)
 
 
 def _set_season_team(db: Session, player_id: int, season: int, team_id: int | None) -> None:

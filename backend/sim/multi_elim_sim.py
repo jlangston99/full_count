@@ -319,6 +319,8 @@ def is_vacated_loser_slot(
     slot = blueprint.slots.get(slot_key)
     if slot is None or not slot.tree.startswith("L"):
         return False
+    if config is not None and is_full_split_vacated_drop_slot(slot_key, blueprint, config):
+        return True
     return _slot_feed_capacity(slot, blueprint) == 0
 
 
@@ -1304,6 +1306,393 @@ def _maybe_pair_full_split_winners_r2(
     return True
 
 
+def _full_split_compact_active(blueprint: BracketBlueprint, config: dict[str, Any]) -> bool:
+    """True for Gold Cup sized full-split fields with a losers play-in."""
+    if not _is_full_split_entry(config):
+        return False
+    state = _me_state(config)
+    if state.get("full_split_wr2_paired"):
+        return True
+    return any(str(slot_key).startswith("L2-R0-") for slot_key in blueprint.slots)
+
+
+def _slot_produced_no_loser(slot_key: str, state: dict[str, Any]) -> bool:
+    """True when a decided slot was a bye and therefore drops nobody."""
+    if slot_key not in (state.get("slot_winners") or {}):
+        return False
+    teams = (state.get("slot_teams") or {}).get(slot_key) or [None, None]
+    filled = [team_id for team_id in teams if team_id is not None]
+    return len(filled) == 1
+
+
+def is_full_split_vacated_drop_slot(
+    slot_key: str,
+    blueprint: BracketBlueprint,
+    config: dict[str, Any],
+    *,
+    _seen: set[str] | None = None,
+) -> bool:
+    """True when a compact full-split middle/losers slot can never be played.
+
+    After winners quarterfinals, only four W-R2 losers drop. Middle byes and
+    unused L1/L2 feeders leave later drop slots empty; those slots must not
+    block the wave or show as phantom bracket cards.
+    """
+    if not _full_split_compact_active(blueprint, config):
+        return False
+    slot = blueprint.slots.get(slot_key)
+    if slot is None or slot.tree not in {"L1", "L2"}:
+        return False
+    seen = _seen if _seen is not None else set()
+    if slot_key in seen:
+        return False
+    seen.add(slot_key)
+    state = _me_state(config)
+    if _compact_full_split_unused_slot(state, slot_key):
+        return True
+    if slot_key in (state.get("slot_winners") or {}):
+        return False
+    teams = (state.get("slot_teams") or {}).get(slot_key) or [None, None]
+    if teams[0] is not None or teams[1] is not None:
+        return False
+    if _compact_full_split_owns_slot(state, slot_key):
+        return True
+
+    def _source_dead(source: ParticipantSource) -> bool:
+        if source.kind == "none" or not source.slot:
+            return source.kind == "none"
+        feeder = source.slot
+        if source.kind == "loser" and _slot_produced_no_loser(feeder, state):
+            return True
+        if _full_split_dead_winners_feeder(feeder, blueprint, config):
+            return True
+        if is_full_split_vacated_winners_slot(feeder, blueprint, config):
+            return True
+        if is_full_split_vacated_drop_slot(feeder, blueprint, config, _seen=seen):
+            return True
+        feeder_teams = (state.get("slot_teams") or {}).get(feeder) or [None, None]
+        if feeder in (state.get("slot_winners") or {}):
+            return source.kind == "loser" and _slot_produced_no_loser(feeder, state)
+        if feeder_teams[0] is not None or feeder_teams[1] is not None:
+            return False
+        feeder_slot = blueprint.slots.get(feeder)
+        if feeder_slot is None:
+            return True
+        return False
+
+    live_sides = 0
+    for source in (slot.source_a, slot.source_b):
+        if source.kind == "none":
+            continue
+        if _source_dead(source):
+            continue
+        live_sides += 1
+    return live_sides == 0
+
+
+def _full_split_loser_ids(state: dict[str, Any], slot_keys: list[str]) -> list[int] | None:
+    losers: list[int] = []
+    slot_winners = state.get("slot_winners") or {}
+    slot_teams = state.get("slot_teams") or {}
+    for slot_key in slot_keys:
+        if slot_key not in slot_winners:
+            return None
+        teams = slot_teams.get(slot_key) or [None, None]
+        if teams[0] is None or teams[1] is None:
+            continue
+        winner = slot_winners[slot_key]
+        loser = teams[1] if teams[0] == winner else teams[0]
+        if loser is None:
+            return None
+        losers.append(int(loser))
+    return losers
+
+
+def _auto_advance_full_split_bye(
+    db: Session,
+    stage: TournamentStage,
+    blueprint: BracketBlueprint,
+    config: dict[str, Any],
+    slot_key: str,
+    team_id: int,
+) -> None:
+    state = _me_state(config)
+    slot = blueprint.slots.get(slot_key)
+    if slot is None:
+        return
+    slot_teams = state.setdefault("slot_teams", {})
+    slot_teams[slot_key] = [team_id, None]
+    series_length = _slot_series_length(config, slot)
+    config.setdefault("series_wins", {})[slot_key] = {str(team_id): series_length // 2 + 1}
+    _apply_series_result(db, stage, slot=slot, blueprint=blueprint, config=config, state=state)
+
+
+def _maybe_pair_full_split_middle_drop_round(
+    db: Session,
+    stage: TournamentStage,
+    blueprint: BracketBlueprint,
+    config: dict[str, Any],
+    *,
+    persist: bool = True,
+) -> bool:
+    """Seat middle-band clubs against winners-quarterfinal losers.
+
+    Middle Round 1 byes are not a real round. The first middle series are the
+    eight middle clubs meeting the four W-R2 losers, with the other four
+    middle clubs advancing on a bye.
+    """
+    if not _full_split_compact_active(blueprint, config):
+        return False
+    state = _me_state(config)
+    if state.get("full_split_l1_r2_paired"):
+        return False
+    wr2_slots = [
+        slot_key
+        for slot_key in _sorted_wr2_slots(blueprint)
+        if ((state.get("slot_teams") or {}).get(slot_key) or [None, None])[0] is not None
+        and ((state.get("slot_teams") or {}).get(slot_key) or [None, None])[1] is not None
+    ]
+    if not wr2_slots:
+        return False
+    slot_winners = state.get("slot_winners") or {}
+    if not all(slot_key in slot_winners for slot_key in wr2_slots):
+        return False
+    middle_slots = _sorted_tree_round_slots(blueprint, "L1", 1)
+    occupied_middle = [
+        slot_key
+        for slot_key in middle_slots
+        if any(team_id is not None for team_id in ((state.get("slot_teams") or {}).get(slot_key) or []))
+    ]
+    if not occupied_middle or not all(slot_key in slot_winners for slot_key in occupied_middle):
+        return False
+    drop_losers = _full_split_loser_ids(state, wr2_slots)
+    if drop_losers is None or not drop_losers:
+        return False
+    middle_ids = [int(slot_winners[slot_key]) for slot_key in occupied_middle]
+    l1_r2 = _sorted_tree_round_slots(blueprint, "L1", 2)
+    if len(l1_r2) < len(drop_losers) + max(0, len(middle_ids) - len(drop_losers)):
+        return False
+    played = _slot_keys_with_games(db, stage)
+    if any(slot_key in played for slot_key in l1_r2):
+        return False
+
+    seed_to_team = _entry_seed_map(db, stage)
+    team_to_seed = {team_id: seed for seed, team_id in seed_to_team.items()}
+    ordered_middle = sorted(middle_ids, key=lambda team_id: int(team_to_seed.get(team_id, 999)))
+    ordered_losers = sorted(drop_losers, key=lambda team_id: int(team_to_seed.get(team_id, 999)))
+    drop_middle = ordered_middle[: len(ordered_losers)]
+    bye_middle = ordered_middle[len(ordered_losers) :]
+    slot_teams = state.setdefault("slot_teams", {})
+    for index, slot_key in enumerate(l1_r2[: len(drop_middle)]):
+        slot_teams[slot_key] = [drop_middle[index], ordered_losers[-(index + 1)]]
+    for slot_key, team_id in zip(l1_r2[len(drop_middle) :], bye_middle):
+        # Seat the bye, but do not advance it until the drop series finish.
+        # Advancing early pairs those middle clubs in Middle Round 2 while
+        # Middle Round 1 is still being played.
+        slot_teams[slot_key] = [team_id, None]
+    for slot_key in l1_r2[len(drop_middle) + len(bye_middle) :]:
+        slot_teams[slot_key] = [None, None]
+    state["full_split_l1_r2_paired"] = True
+    if persist:
+        _save_stage_config(stage, config)
+    return True
+
+
+def _maybe_pair_full_split_l2_drop_round(
+    db: Session,
+    stage: TournamentStage,
+    blueprint: BracketBlueprint,
+    config: dict[str, Any],
+    *,
+    persist: bool = True,
+) -> bool:
+    """Seat losers play-in survivors against first-middle-round losers.
+
+    Compact middle play produces four drop losers, matching the four L2-R1
+    winners. Pair those sides in L2-R2 instead of leaving a half-empty
+    drop-vs-drop losers round.
+    """
+    if not _full_split_compact_active(blueprint, config):
+        return False
+    state = _me_state(config)
+    if not state.get("full_split_l1_r2_paired") or state.get("full_split_l2_r2_paired"):
+        return False
+    l2_r1 = _sorted_tree_round_slots(blueprint, "L2", 1)
+    slot_winners = state.get("slot_winners") or {}
+    if not l2_r1 or not all(slot_key in slot_winners for slot_key in l2_r1):
+        return False
+    l1_r2 = _sorted_tree_round_slots(blueprint, "L1", 2)
+    played_middle = [
+        slot_key
+        for slot_key in l1_r2
+        if ((state.get("slot_teams") or {}).get(slot_key) or [None, None])[0] is not None
+        and ((state.get("slot_teams") or {}).get(slot_key) or [None, None])[1] is not None
+    ]
+    if not played_middle or not all(slot_key in slot_winners for slot_key in played_middle):
+        return False
+    survivors = [int(slot_winners[slot_key]) for slot_key in l2_r1]
+    drops = _full_split_loser_ids(state, played_middle)
+    if drops is None or len(survivors) != len(drops) or not survivors:
+        return False
+    l2_r2 = _sorted_tree_round_slots(blueprint, "L2", 2)
+    if len(l2_r2) < len(survivors):
+        return False
+    played = _slot_keys_with_games(db, stage)
+    if any(slot_key in played for slot_key in l2_r2):
+        return False
+
+    seed_to_team = _entry_seed_map(db, stage)
+    team_to_seed = {team_id: seed for seed, team_id in seed_to_team.items()}
+    ordered_survivors = sorted(survivors, key=lambda team_id: int(team_to_seed.get(team_id, 999)))
+    ordered_drops = sorted(drops, key=lambda team_id: int(team_to_seed.get(team_id, 999)))
+    slot_teams = state.setdefault("slot_teams", {})
+    for index, slot_key in enumerate(l2_r2[: len(ordered_survivors)]):
+        slot_teams[slot_key] = [ordered_survivors[index], ordered_drops[-(index + 1)]]
+    _vacate_compact_unused_slots(config, state, l2_r2[len(ordered_survivors) :])
+    state["full_split_l2_r2_paired"] = True
+    if persist:
+        _save_stage_config(stage, config)
+    return True
+
+
+def _maybe_pair_full_split_l2_consolidation(
+    db: Session,
+    stage: TournamentStage,
+    blueprint: BracketBlueprint,
+    config: dict[str, Any],
+    *,
+    persist: bool = True,
+) -> bool:
+    """Pair compact L2-R2 winners into two-team L2-R3 series."""
+    if not _full_split_compact_active(blueprint, config):
+        return False
+    state = _me_state(config)
+    if not state.get("full_split_l2_r2_paired") or state.get("full_split_l2_r3_paired"):
+        return False
+    l2_r2 = [
+        slot_key
+        for slot_key in _sorted_tree_round_slots(blueprint, "L2", 2)
+        if ((state.get("slot_teams") or {}).get(slot_key) or [None, None])[0] is not None
+        and ((state.get("slot_teams") or {}).get(slot_key) or [None, None])[1] is not None
+    ]
+    slot_winners = state.get("slot_winners") or {}
+    if not l2_r2 or not all(slot_key in slot_winners for slot_key in l2_r2):
+        return False
+    winners = [int(slot_winners[slot_key]) for slot_key in l2_r2]
+    l2_r3 = _sorted_tree_round_slots(blueprint, "L2", 3)
+    if len(winners) < 2 or len(l2_r3) < len(winners) // 2:
+        return False
+    played = _slot_keys_with_games(db, stage)
+    # Leftover scheduled games on unused tree slots must not block compact pairing.
+    if any(slot_key in played for slot_key in l2_r3[: len(winners) // 2]):
+        return False
+    seed_to_team = _entry_seed_map(db, stage)
+    team_to_seed = {team_id: seed for seed, team_id in seed_to_team.items()}
+    ordered = sorted(winners, key=lambda team_id: int(team_to_seed.get(team_id, 999)))
+    teams = [db.get(Team, team_id) for team_id in ordered]
+    if any(team is None for team in teams):
+        return False
+    pairings = locked_bracket_pairings([team for team in teams if team is not None])
+    slot_teams = state.setdefault("slot_teams", {})
+    for slot_key, (team_a, team_b) in zip(l2_r3, pairings):
+        slot_teams[slot_key] = [team_a.id, team_b.id]
+    _vacate_compact_unused_slots(config, state, l2_r3[len(pairings) :])
+    state["full_split_l2_r3_paired"] = True
+    if persist:
+        _save_stage_config(stage, config)
+    return True
+
+
+def _maybe_pair_full_split_continuation(
+    db: Session,
+    stage: TournamentStage,
+    blueprint: BracketBlueprint,
+    config: dict[str, Any],
+    *,
+    persist: bool = True,
+) -> bool:
+    """Apply compact full-split middle and losers seating after winners QFs."""
+    changed = False
+    changed = _maybe_pair_full_split_middle_drop_round(db, stage, blueprint, config, persist=False) or changed
+    changed = _maybe_pair_full_split_l2_drop_round(db, stage, blueprint, config, persist=False) or changed
+    changed = _maybe_pair_full_split_l2_consolidation(db, stage, blueprint, config, persist=False) or changed
+    if changed and persist:
+        _save_stage_config(stage, config)
+    return changed
+
+
+def _compact_full_split_owns_slot(state: dict[str, Any], slot_key: str) -> bool:
+    """True when compact full-split seating already owns this round's matchups."""
+    if state.get("full_split_wr2_paired") and str(slot_key).startswith("W-R2-"):
+        return True
+    if state.get("full_split_l1_r2_paired") and str(slot_key).startswith("L1-R2-"):
+        return True
+    if state.get("full_split_l2_r2_paired") and str(slot_key).startswith("L2-R2-"):
+        return True
+    if state.get("full_split_l2_r3_paired") and str(slot_key).startswith("L2-R3-"):
+        return True
+    return False
+
+
+def _compact_full_split_unused_slot(state: dict[str, Any], slot_key: str) -> bool:
+    """True when compact seating vacated this slot and it must not advance anyone."""
+    unused = set(state.get("compact_unused_slots") or [])
+    if slot_key in unused:
+        return True
+    if not _compact_full_split_owns_slot(state, slot_key):
+        return False
+    teams = (state.get("slot_teams") or {}).get(slot_key) or [None, None]
+    return teams[0] is None and teams[1] is None
+
+
+def _vacate_compact_unused_slots(
+    config: dict[str, Any],
+    state: dict[str, Any],
+    slot_keys: list[str],
+) -> None:
+    """Clear leftover seating, winners, and series wins on compact unused slots."""
+    slot_teams = state.setdefault("slot_teams", {})
+    slot_winners = state.setdefault("slot_winners", {})
+    series_wins = config.setdefault("series_wins", {})
+    unused = set(state.get("compact_unused_slots") or [])
+    for slot_key in slot_keys:
+        slot_teams[slot_key] = [None, None]
+        slot_winners.pop(slot_key, None)
+        series_wins.pop(slot_key, None)
+        unused.add(slot_key)
+    state["compact_unused_slots"] = sorted(unused)
+
+
+def full_split_round_label(
+    tree: str | None,
+    round_number: int,
+    max_round: int | None,
+    config: dict[str, Any] | None,
+) -> str | None:
+    """Display labels for Gold Cup compact full-split rounds."""
+    config = config or {}
+    slots = config.get("me_slots") or {}
+    if not any(str(slot_key).startswith("L2-R0-") for slot_key in slots):
+        return None
+    tree_key = (tree or "W").upper()
+    if tree_key == "W":
+        if round_number <= 1:
+            return "Winners Byes"
+        if round_number == 2:
+            return "Quarterfinals"
+        if round_number == 3:
+            return "Semifinals"
+        return "Winner Finals"
+    if tree_key == "L1":
+        if round_number <= 1:
+            return "Middle Byes"
+        shifted_max = None if max_round is None else max(1, int(max_round) - 1)
+        from backend.sim.multi_elim_bracket import bracket_round_label
+
+        return bracket_round_label("L1", int(round_number) - 1, shifted_max)
+    return None
+
+
 def _seed_split_entry_losers_r1(
     blueprint: BracketBlueprint,
     config: dict[str, Any],
@@ -2001,6 +2390,8 @@ def _sync_slot_state_from_games(
         slot = blueprint.slots.get(slot_key)
         if slot is None:
             continue
+        if _compact_full_split_unused_slot(state, slot_key):
+            continue
         series_length = _slot_series_length(config, slot)
         wins: dict[str, int] = {}
         teams: set[int] = set()
@@ -2351,6 +2742,8 @@ def _resolve_source(
     if source.kind == "seed":
         return None
     if source.kind == "winner" and source.slot:
+        if _compact_full_split_unused_slot(state, source.slot):
+            return None
         return slot_winners.get(source.slot)
     if source.kind == "loser" and source.slot:
         teams = state.get("slot_teams", {}).get(source.slot)
@@ -2375,6 +2768,9 @@ def _resolve_slot_participants(
     teams. Otherwise walks the bracket tree via _resolve_source.
     """
     slot_teams = state.setdefault("slot_teams", {})
+    if _compact_full_split_unused_slot(state, slot.key):
+        slot_teams[slot.key] = [None, None]
+        return None, None
     current = slot_teams.get(slot.key, [None, None])
     winners_reseeded = set(state.get("winners_reseeded_rounds") or [])
     losers_reseeded = set(state.get("losers_reseeded_rounds") or [])
@@ -2402,6 +2798,12 @@ def _resolve_slot_participants(
             if current[0] is not None and current[1] is not None:
                 return current[0], current[1]
         if state.get("full_split_wr2_paired") and slot.tree == "W" and int(slot.round) == 2:
+            return current[0], current[1]
+        if state.get("full_split_l1_r2_paired") and slot.tree == "L1" and int(slot.round) == 2:
+            return current[0], current[1]
+        if state.get("full_split_l2_r2_paired") and slot.tree == "L2" and int(slot.round) == 2:
+            return current[0], current[1]
+        if state.get("full_split_l2_r3_paired") and slot.tree == "L2" and int(slot.round) == 3:
             return current[0], current[1]
 
         tree_a = _resolve_source(slot.source_a, state=state, slot_winners=slot_winners)
@@ -2566,6 +2968,22 @@ def _route_loser_to_next_bracket(
         return
     if reseed_each_round and target.tree.startswith("L"):
         return
+    if _compact_full_split_owns_slot(state, target_key):
+        return
+    # Hold quarterfinal losers until the compact middle round is paired, so a
+    # finished series cannot seat a partial drop round that later gets reseated.
+    if (
+        str(target_key).startswith("L1-R2-")
+        and state.get("full_split_wr2_paired")
+        and not state.get("full_split_l1_r2_paired")
+    ):
+        return
+    if (
+        str(target_key).startswith("L2-R2-")
+        and state.get("full_split_l1_r2_paired")
+        and not state.get("full_split_l2_r2_paired")
+    ):
+        return
     target_teams = state.setdefault("slot_teams", {}).setdefault(target_key, [None, None])
     if target.source_a.kind == "loser" and target.source_a.slot == from_slot_key:
         target_teams[0] = loser_id
@@ -2715,6 +3133,12 @@ def _source_permanently_empty(
             return True
         if config is not None and _full_split_dead_winners_feeder(source.slot, blueprint, config):
             return True
+        if config is not None and is_full_split_vacated_drop_slot(source.slot, blueprint, config):
+            return True
+        if config is not None and _compact_full_split_unused_slot(_me_state(config), source.slot):
+            return True
+        if source.kind == "loser" and config is not None and _slot_produced_no_loser(source.slot, _me_state(config)):
+            return True
     return _seed_missing(source, seed_map, winners_seeds=winners_seeds, full_split=full_split)
 
 
@@ -2748,6 +3172,51 @@ def _process_bye_slots(
             continue
         if is_vacated_loser_slot(slot_key, blueprint, config, slot_teams=state.get("slot_teams")):
             continue
+        if _compact_full_split_unused_slot(state, slot_key):
+            continue
+        # Middle drop byes are unknown until winners quarterfinal losers are seated.
+        # Advancing those one-team seats early pairs middle clubs against each other
+        # in the next middle round and leaves the losers bracket half empty.
+        if (
+            _full_split_compact_active(blueprint, config)
+            and slot.tree == "L1"
+            and int(slot.round) == 2
+            and not state.get("full_split_l1_r2_paired")
+        ):
+            continue
+        if (
+            _full_split_compact_active(blueprint, config)
+            and slot.tree == "L1"
+            and int(slot.round) == 2
+            and state.get("full_split_l1_r2_paired")
+        ):
+            drop_slots = [
+                drop_key
+                for drop_key, pair in (state.get("slot_teams") or {}).items()
+                if str(drop_key).startswith("L1-R2-")
+                and pair
+                and pair[0] is not None
+                and pair[1] is not None
+            ]
+            if drop_slots and not all(drop_key in slot_winners for drop_key in drop_slots):
+                continue
+        if (
+            _full_split_compact_active(blueprint, config)
+            and slot.tree == "L2"
+            and int(slot.round) == 2
+            and not state.get("full_split_l2_r2_paired")
+        ):
+            continue
+        # Do not auto-advance L2-R1 winners through the old tree before compact
+        # Losers Round 3 is paired. That phantom bye is how an eliminated team
+        # later reappears in Losers Round 4.
+        if (
+            _full_split_compact_active(blueprint, config)
+            and slot.tree == "L2"
+            and int(slot.round) == 3
+            and not state.get("full_split_l2_r3_paired")
+        ):
+            continue
         teams = state.get("slot_teams", {}).get(slot_key, [None, None])
         team_a, team_b = teams[0], teams[1]
         if team_a is None and team_b is None:
@@ -2779,7 +3248,33 @@ def _process_bye_slots(
             and slot.tree.startswith("L")
             and int(slot.round) == 1
         )
-        if not missing_a and not missing_b and not reseed_bye and not split_entry_opener_bye:
+        compact_middle_drops_done = all(
+            slot_key in slot_winners
+            for slot_key, pair in (state.get("slot_teams") or {}).items()
+            if str(slot_key).startswith("L1-R2-")
+            and pair
+            and pair[0] is not None
+            and pair[1] is not None
+        )
+        compact_drop_bye = (
+            _full_split_compact_active(blueprint, config)
+            and (
+                (
+                    slot.tree == "L1"
+                    and int(slot.round) == 2
+                    and state.get("full_split_l1_r2_paired")
+                    and compact_middle_drops_done
+                )
+                or (slot.tree == "L2" and int(slot.round) == 2 and state.get("full_split_l2_r2_paired"))
+            )
+        )
+        if (
+            not missing_a
+            and not missing_b
+            and not reseed_bye
+            and not split_entry_opener_bye
+            and not compact_drop_bye
+        ):
             continue
         winner_id = team_a if team_a is not None else team_b
         series_length = _slot_series_length(config, slot)
@@ -2907,6 +3402,8 @@ def _wave_complete(blueprint: BracketBlueprint, config: dict[str, Any], wave_slo
     slot_teams = me_state.get("slot_teams", {})
     for slot_key in wave_slots:
         if is_vacated_loser_slot(slot_key, blueprint, config, slot_teams=slot_teams):
+            continue
+        if _compact_full_split_unused_slot(me_state, slot_key):
             continue
         if _full_split_empty_winners_opener(slot_key, blueprint, config):
             continue
@@ -3438,6 +3935,12 @@ def _rebuild_fixed_tree_unplayed_rounds(
             # Keep split-entry opening seats (middle→L1 / losers→L2 / DE→L).
             if split_entry_seeded and lr_round == 1:
                 continue
+            if tree == "L1" and lr_round == 2 and state.get("full_split_l1_r2_paired"):
+                continue
+            if tree == "L2" and lr_round == 2 and state.get("full_split_l2_r2_paired"):
+                continue
+            if tree == "L2" and lr_round == 3 and state.get("full_split_l2_r3_paired"):
+                continue
             losers_reseeded.discard(_losers_round_reseed_key(tree, lr_round))
             _clear_unplayed_slots(lr_slots)
     state["losers_reseeded_rounds"] = sorted(losers_reseeded)
@@ -3451,6 +3954,8 @@ def _rebuild_fixed_tree_unplayed_rounds(
 
     for slot_key, slot in blueprint.slots.items():
         if slot_key in played_slots or slot_key in slot_winners:
+            continue
+        if _compact_full_split_unused_slot(state, slot_key):
             continue
         if slot.tree == "W" and slot.round == 1:
             continue
@@ -3466,6 +3971,7 @@ def _rebuild_fixed_tree_unplayed_rounds(
 
     _maybe_apply_play_in_reseed(db, stage, blueprint, config)
     _maybe_pair_full_split_winners_r2(db, stage, blueprint, config)
+    _maybe_pair_full_split_continuation(db, stage, blueprint, config)
     rewind_multi_elim_wave_for_incomplete_slots(stage, blueprint, config)
     _save_stage_config(stage, config)
 
@@ -3634,6 +4140,18 @@ def simulate_multi_elim_wave(db: Session, stage: TournamentStage, *, write_logs:
         config = stage.config or {}
         state = _me_state(config)
     _maybe_pair_full_split_winners_r2(db, stage, blueprint, config)
+    _maybe_pair_full_split_continuation(db, stage, blueprint, config)
+    config = stage.config or {}
+    state = _me_state(config)
+    _process_bye_slots(
+        db,
+        stage,
+        blueprint,
+        config,
+        wave_slots=list(blueprint.slots),
+        seed_map=seed_map,
+    )
+    _process_completed_slots(db, stage, blueprint, config)
     config = stage.config or {}
     state = _me_state(config)
     if not wave_slots and len(_champion_team_ids(state)) >= _expected_champion_count(config):
@@ -3653,6 +4171,8 @@ def simulate_multi_elim_wave(db: Session, stage: TournamentStage, *, write_logs:
 
     for slot_key in wave_slots:
         slot = blueprint.slots[slot_key]
+        if _compact_full_split_unused_slot(state, slot_key):
+            continue
         team_a, team_b = _resolve_slot_participants(
             slot,
             state=state,
@@ -3712,12 +4232,17 @@ def simulate_multi_elim_wave(db: Session, stage: TournamentStage, *, write_logs:
         stage, config, lambda: _maybe_apply_losers_round_reseed(db, stage, blueprint, config)
     )
     config = stage.config or {}
+    _maybe_pair_full_split_winners_r2(db, stage, blueprint, config)
+    _maybe_pair_full_split_continuation(db, stage, blueprint, config)
+    config = stage.config or {}
     state = _me_state(config)
 
     remaining_pending = []
     for slot_key in wave_slots:
         slot = blueprint.slots.get(slot_key)
         if slot is None:
+            continue
+        if _compact_full_split_unused_slot(state, slot_key):
             continue
         series_length = _slot_series_length(config, slot)
         wins = config.get("series_wins", {}).get(slot_key, {})

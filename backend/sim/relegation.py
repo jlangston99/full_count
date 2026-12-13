@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from time import perf_counter
 
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
@@ -283,29 +284,48 @@ def process_season_end(
     yearbook_written = False
     yearly_report_written = False
     storylines_closed = 0
+    timing_ms: dict[str, float] = {}
     if not dry_run:
         db.flush()
         # Awards before almanac so the archive embeds the published honor roll.
+        step = perf_counter()
         award_leagues = publish_league_awards_for_season(db, season)
+        timing_ms["awards"] = round((perf_counter() - step) * 1000, 1)
+        step = perf_counter()
         milestone_leagues = detect_season_milestones_for_season(db, season)
+        timing_ms["milestones"] = round((perf_counter() - step) * 1000, 1)
+        step = perf_counter()
         record_book_leagues = update_league_record_books_for_season(db, season)
+        timing_ms["record_books"] = round((perf_counter() - step) * 1000, 1)
+        step = perf_counter()
         write_league_season_almanacs_for_season(db, season)
+        timing_ms["almanacs"] = round((perf_counter() - step) * 1000, 1)
         # Lazy import avoids franchise_events ↔ calendar ↔ relegation cycle (SIM-260).
         from backend.nation_profile import write_nation_season_summaries_for_season
 
+        step = perf_counter()
         write_nation_season_summaries_for_season(db, season)
+        timing_ms["nation_summaries"] = round((perf_counter() - step) * 1000, 1)
         # World year-in-review after league almanacs + record books (SIM-237).
+        step = perf_counter()
         year_in_review_written = write_year_in_review(db, season) is not None
+        timing_ms["year_in_review"] = round((perf_counter() - step) * 1000, 1)
         # SIM-295: freeze the world yearbook after league almanacs exist.
         from backend.yearbook import write_yearbook_snapshot
 
+        step = perf_counter()
         yearbook_written = write_yearbook_snapshot(db, season) is not None
+        timing_ms["yearbook"] = round((perf_counter() - step) * 1000, 1)
         # SIM-342: refresh the yearly report after BQ / yearbook are current.
         from backend.yearly_report import write_yearly_report
 
+        step = perf_counter()
         yearly_report_written = write_yearly_report(db, season) is not None
+        timing_ms["yearly_report"] = round((perf_counter() - step) * 1000, 1)
         # SIM-238: close multi-day arcs when the season archives.
+        step = perf_counter()
         storylines_closed = close_season_storylines(db, season)
+        timing_ms["storylines"] = round((perf_counter() - step) * 1000, 1)
     return {
         "season": season,
         "applied_moves": applied,
@@ -318,6 +338,7 @@ def process_season_end(
         "yearbook": yearbook_written,
         "yearly_report": yearly_report_written,
         "storylines_closed": storylines_closed,
+        "timing_ms": timing_ms,
         "dry_run": dry_run,
     }
 

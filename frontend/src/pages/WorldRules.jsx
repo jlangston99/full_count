@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import { ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
 import BqSpreadSetting from '../components/BqSpreadSetting.jsx'
 import OneNtPerYearSetting from '../components/OneNtPerYearSetting.jsx'
-import { ActionButton, StatusBanner } from '../components/AuthoringKit.jsx'
+import { ActionButton, HelpTip, StatusBanner } from '../components/AuthoringKit.jsx'
 import { RulePackFields } from '../components/RulePackFields.jsx'
 import { patchJson, refreshAfterSim, useApiAction, useJson } from '../lib/api.js'
 import { rulePackFormFields, rulePackToApi } from '../lib/rulePack.js'
@@ -81,6 +81,10 @@ function BigXiiSetting() {
           onChange={(event) => save(event.target.checked)}
         />
         Big XII Tables
+        <HelpTip
+          content="On seats the national-team ladder. The first edition uses national Elo, and later years follow finish bands. Off stops future editions. A year already seated on the calendar stays."
+          label="About Big XII Tables"
+        />
       </label>
       <p className="mt-3 text-sm text-ink-muted">
         {enabled

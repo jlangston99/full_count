@@ -6,7 +6,9 @@
  */
 // --- Section: Imports ---
 import TeamMark from './TeamMark.jsx'
+import { HelpTip } from './AuthoringKit.jsx'
 import { getBrandRowStyle, statusLabel } from '../lib/format.js'
+import { RESULTS_TIPS } from '../lib/gameplayFieldTips.js'
 
 /**
  * React component: Linescore.
@@ -48,7 +50,10 @@ function Linescore({ game }) {
               </th>
             ))}
             <th className="px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-ink-muted">
-              R
+              <span className="inline-flex items-center justify-center gap-1">
+                R
+                <HelpTip content={RESULTS_TIPS.linescoreRuns} label="About runs" />
+              </span>
             </th>
           </tr>
         </thead>

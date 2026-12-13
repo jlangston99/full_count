@@ -547,6 +547,23 @@ export function formatTeamNameParts(team, { maxChars } = {}) {
 }
 
 /**
+ * Compact club identity for pool standings Club cells (SIM-552).
+ * Uses the SIM-420 ladder at `maxChars` (default 20). National teams keep
+ * location/name only. Spot suffixes are applied by the caller and stay
+ * outside this budget. Empty nickname uses the SIM-419 fallback; never an em dash.
+ */
+export function compactClubPoolIdentity(team, { maxChars = 20 } = {}) {
+  if (!team) {
+    return ''
+  }
+  if (team.is_national) {
+    return String(team.name || '').trim()
+  }
+  const { location, nick } = formatTeamNameParts(team, { maxChars })
+  return joinTeamNameParts(location, nick)
+}
+
+/**
  * Best display name for a league, or Independent.
  */
 export function leagueName(league) {

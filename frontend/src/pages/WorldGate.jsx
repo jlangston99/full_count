@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 
-import { ActionButton, Field, TextInput } from '../components/AuthoringKit.jsx'
+import { ActionButton, Field, TextInput, useConfirmDialog } from '../components/AuthoringKit.jsx'
 import BackendDownBanner from '../components/BackendDownBanner.jsx'
 import BackendUnreachableShell from '../components/BackendUnreachableShell.jsx'
 import { LoadingState } from '../components/AppSection.jsx'
@@ -47,6 +47,7 @@ export default function WorldGate() {
   const [error, setError] = useState(null)
   const [loadError, setLoadError] = useState(null)
   const [loading, setLoading] = useState(true)
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
 
   async function reload() {
     setLoading(true)
@@ -122,7 +123,10 @@ export default function WorldGate() {
       await enterWorld(status)
     } catch (err) {
       if (err.code === 'exists' || err.payload?.detail?.code === 'exists') {
-        const ok = window.confirm(`A save named "${worldName.trim()}" already exists. Overwrite it?`)
+        const ok = await requestConfirm({
+          title: 'Overwrite save?',
+          message: `A save named "${worldName.trim()}" already exists. Overwrite it?`,
+        })
         if (ok) {
           try {
             const status = await newWorld({
@@ -166,7 +170,10 @@ export default function WorldGate() {
       await enterWorld(status)
     } catch (err) {
       if (err.code === 'exists' || err.payload?.detail?.code === 'exists') {
-        const ok = window.confirm('That save name already exists. Overwrite it?')
+        const ok = await requestConfirm({
+          title: 'Overwrite save?',
+          message: 'That save name already exists. Overwrite it?',
+        })
         if (ok) {
           try {
             const status = await loadWorld({
@@ -381,6 +388,7 @@ export default function WorldGate() {
             Templates: {status.templates_dir}
           </p>
         ) : null}
+        {confirmDialog}
       </div>
     </div>
   )

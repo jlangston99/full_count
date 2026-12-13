@@ -20,8 +20,11 @@ from backend.sim.free_agent_preferences import (
     PlayerPreferences,
     PreferenceNos,
     PreferenceWeights,
-    soft_no_penalty,
+    culture_score,
+    hard_no_vetoes,
+    score_components,
     score_offer_utility,
+    soft_no_penalty,
 )
 from backend.sim.free_agency import run_free_agency, select_free_agent_for_hole
 from tests.test_free_agency import (
@@ -77,17 +80,32 @@ def test_soft_no_penalties_are_pinned_and_capped() -> None:
 
     prefs = PlayerPreferences(
         soft_nos=PreferenceNos(
-            no_location_change=True,
+            hometown_team=True,
             min_prestige=9,
             max_aav=1_000_000,
         )
     )
-    penalty, reasons = soft_no_penalty(
-        prefs, _offer(aav=8_000_000), _neutral_geo(prestige=4)
+    geo = _neutral_geo(prestige=4)
+    geo = GeographyContext(
+        player_nation_id=geo.player_nation_id,
+        player_region=geo.player_region,
+        player_continent=geo.player_continent,
+        birth_city=geo.birth_city,
+        team_id=geo.team_id,
+        team_nation_id=geo.team_nation_id,
+        team_city=geo.team_city,
+        league_region=geo.league_region,
+        league_prestige=geo.league_prestige,
+        is_hometown_team=True,
+        is_hometown_nation=geo.is_hometown_nation,
+        is_home_region=geo.is_home_region,
+        location_changed=geo.location_changed,
     )
-    assert "soft_location_change" in reasons
+    penalty, reasons = soft_no_penalty(prefs, _offer(aav=8_000_000), geo)
+    assert "soft_hometown_team" in reasons
     assert "soft_min_prestige" in reasons
     assert "soft_max_aav" in reasons
+    assert "soft_location_change" not in reasons
     assert penalty == SOFT_PENALTY_CAP
     assert (
         SOFT_PENALTY["geography"]
@@ -139,7 +157,7 @@ def test_aav_weight_tilt_prefers_richer_offer() -> None:
                 years=0.05,
                 aav=0.80,
                 league_prestige=0.04,
-                location=0.04,
+                culture=0.04,
             ),
         ).to_dict()
         cheap.fa_preferences = aav_prefs
@@ -172,6 +190,126 @@ def test_aav_weight_tilt_prefers_richer_offer() -> None:
         db.close()
 
 
+def test_culture_ranks_higher_win_pct_and_more_trophies() -> None:
+    low = culture_score(0.400, 0)
+    mid = culture_score(0.550, 2)
+    high = culture_score(0.620, 8)
+    assert high > mid > low
+    assert culture_score(0.500, 5) > culture_score(0.500, 1)
+    assert culture_score(0.600, 3) > culture_score(0.450, 3)
+
+    prefs = PlayerPreferences(
+        weights=PreferenceWeights(
+            hometown=0.05,
+            money=0.05,
+            years=0.05,
+            aav=0.05,
+            league_prestige=0.05,
+            culture=0.75,
+        ),
+    )
+    offer = _offer()
+    weak = GeographyContext(
+        player_nation_id=None,
+        player_region=None,
+        player_continent=None,
+        birth_city=None,
+        team_id=1,
+        team_nation_id=None,
+        team_city=None,
+        league_region=None,
+        league_prestige=5,
+        is_hometown_team=False,
+        is_hometown_nation=False,
+        is_home_region=False,
+        location_changed=True,
+        club_win_pct=0.410,
+        trophy_count=0,
+    )
+    strong = GeographyContext(
+        player_nation_id=None,
+        player_region=None,
+        player_continent=None,
+        birth_city=None,
+        team_id=2,
+        team_nation_id=None,
+        team_city=None,
+        league_region=None,
+        league_prestige=5,
+        is_hometown_team=False,
+        is_hometown_nation=False,
+        is_home_region=False,
+        location_changed=True,
+        club_win_pct=0.640,
+        trophy_count=6,
+    )
+    assert score_offer_utility(prefs, offer, strong).utility > score_offer_utility(prefs, offer, weak).utility
+    assert score_components(prefs, offer, strong)["culture"] > score_components(prefs, offer, weak)["culture"]
+
+
+def test_legacy_location_hard_no_no_longer_vetoes_relocation() -> None:
+    prefs = PlayerPreferences(hard_nos=PreferenceNos(no_location_change=True))
+    geo = _neutral_geo()
+    assert geo.location_changed is True
+    assert hard_no_vetoes(prefs, _offer(), geo) == []
+    assert score_offer_utility(prefs, _offer(), geo).vetoed is False
+
+
+def test_hometown_component_still_prefers_hometown_club_then_nation_then_region() -> None:
+    prefs = PlayerPreferences()
+    offer = _offer()
+    away = _neutral_geo()
+    region = GeographyContext(
+        player_nation_id=away.player_nation_id,
+        player_region=away.player_region,
+        player_continent=away.player_continent,
+        birth_city=away.birth_city,
+        team_id=away.team_id,
+        team_nation_id=away.team_nation_id,
+        team_city=away.team_city,
+        league_region=away.league_region,
+        league_prestige=away.league_prestige,
+        is_hometown_team=False,
+        is_hometown_nation=False,
+        is_home_region=True,
+        location_changed=False,
+    )
+    nation = GeographyContext(
+        player_nation_id=away.player_nation_id,
+        player_region=away.player_region,
+        player_continent=away.player_continent,
+        birth_city=away.birth_city,
+        team_id=away.team_id,
+        team_nation_id=away.team_nation_id,
+        team_city=away.team_city,
+        league_region=away.league_region,
+        league_prestige=away.league_prestige,
+        is_hometown_team=False,
+        is_hometown_nation=True,
+        is_home_region=True,
+        location_changed=False,
+    )
+    club = GeographyContext(
+        player_nation_id=away.player_nation_id,
+        player_region=away.player_region,
+        player_continent=away.player_continent,
+        birth_city=away.birth_city,
+        team_id=away.team_id,
+        team_nation_id=away.team_nation_id,
+        team_city=away.team_city,
+        league_region=away.league_region,
+        league_prestige=away.league_prestige,
+        is_hometown_team=True,
+        is_hometown_nation=True,
+        is_home_region=True,
+        location_changed=False,
+    )
+    assert score_components(prefs, offer, club)["hometown"] == 1.0
+    assert score_components(prefs, offer, nation)["hometown"] == 0.7
+    assert score_components(prefs, offer, region)["hometown"] == 0.4
+    assert score_components(prefs, offer, away)["hometown"] == 0.0
+
+
 def test_prestige_weight_tilts_utility_between_leagues() -> None:
     prefs = PlayerPreferences(
         weights=PreferenceWeights(
@@ -180,7 +318,7 @@ def test_prestige_weight_tilts_utility_between_leagues() -> None:
             years=0.05,
             aav=0.05,
             league_prestige=0.75,
-            location=0.05,
+            culture=0.05,
         ),
     )
     offer = _offer()
@@ -261,7 +399,7 @@ def test_sign_payload_carries_utility_contract_for_why_signed() -> None:
             "years",
             "aav",
             "league_prestige",
-            "location",
+            "culture",
         }
         assert set(offer) >= {
             "team_id",

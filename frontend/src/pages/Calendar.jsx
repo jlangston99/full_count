@@ -5,9 +5,11 @@
  * API endpoints: GET /api/calendar/:season, PATCH /api/calendar/:season/order
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 
 import { ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
+import AbbreviationTips from '../components/AbbreviationTips.jsx'
+import { HelpTip } from '../components/AuthoringKit.jsx'
 import DataTable from '../components/DataTable.jsx'
 import OffseasonDesk, { OffseasonSigningsPanel } from '../components/OffseasonDesk.jsx'
 import PillBadge from '../components/PillBadge.jsx'
@@ -27,6 +29,7 @@ import {
   orderAfterCalendarSlot,
 } from '../lib/calendarPosition.js'
 import { formatSimWhen } from '../lib/format.js'
+import { CALENDAR_TIPS } from '../lib/gameplayFieldTips.js'
 import { useSeasonSelection } from '../lib/season.js'
 
 const filterControlClassName =
@@ -38,6 +41,7 @@ const filterControlClassName =
 function Calendar() {
   const navigate = useNavigate()
   const { season, setSeason, availableYears, seasonState } = useSeasonSelection()
+  const outlet = useOutletContext() || {}
   const calendar = useJson(season ? `/api/calendar/${season}` : null, { enabled: Boolean(season), deps: [season] })
   const [movingId, setMovingId] = useState(null)
   const [moveError, setMoveError] = useState(null)
@@ -106,7 +110,16 @@ function Calendar() {
       <PageHeader
         eyebrow="League Calendar"
         title={`Season ${season}`}
-        subtitle={activeName && Number(seasonState.data?.season) === Number(season) ? `Now: ${activeName}` : 'Events in play order.'}
+        subtitle={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span>
+              {activeName && Number(seasonState.data?.season) === Number(season)
+                ? `Now: ${activeName}`
+                : 'Events in play order.'}
+            </span>
+            <HelpTip content={CALENDAR_TIPS.current} label="About the current event" />
+          </span>
+        }
         meta={[{ label: 'Season', value: String(season), tone: 'accent' }]}
         actions={<SeasonFilter season={season} years={availableYears} onChange={setSeason} />}
       />
@@ -114,6 +127,9 @@ function Calendar() {
       {offseasonPending ? (
         <OffseasonDesk
           season={season}
+          simBusy={Boolean(outlet.simBusy)}
+          interactiveAdvance={outlet.interactiveAdvance}
+          activeJob={outlet.activeJob}
           onConfirmed={(payload) => {
             setConfirmSummary(payload || null)
             calendar.reload()
@@ -141,6 +157,13 @@ function Calendar() {
       ) : null}
 
       <Panel title="Season events" subtitle="Pick a slot to change what the sim runs next. The highlighted row is current.">
+        <AbbreviationTips
+          className="mb-3"
+          items={[
+            { label: 'Position', tip: CALENDAR_TIPS.position },
+            { label: 'Current', tip: CALENDAR_TIPS.current },
+          ]}
+        />
         {moveError ? <p className="mb-3 text-sm text-danger">{moveError}</p> : null}
         <div className="mb-3 flex flex-wrap items-end gap-3">
           <label className="min-w-[14rem] flex-1">
@@ -206,6 +229,8 @@ function Calendar() {
             {
               key: 'order',
               header: 'Position',
+              title: CALENDAR_TIPS.position,
+              tip: CALENDAR_TIPS.position,
               render: (row) => (
                 <select
                   aria-label={`Calendar position for ${row.name}`}
@@ -231,7 +256,12 @@ function Calendar() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-ink">{row.name}</span>
                   {row.detail ? <span className="text-xs text-ink-muted">{row.detail}</span> : null}
-                  {row.id === currentKey ? <span className="text-xs text-emerald-300">Current</span> : null}
+                  {row.id === currentKey ? (
+                    <span className="inline-flex items-center gap-1 text-xs text-emerald-300">
+                      Current
+                      <HelpTip content={CALENDAR_TIPS.current} label="About the current event" />
+                    </span>
+                  ) : null}
                 </div>
               ),
             },
@@ -239,6 +269,8 @@ function Calendar() {
             {
               key: 'current',
               header: 'Current',
+              title: CALENDAR_TIPS.current,
+              tip: CALENDAR_TIPS.current,
               render: (row) => (
                 <div className="text-xs text-ink-faint">
                   {row.id === currentKey ? (

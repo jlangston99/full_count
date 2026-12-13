@@ -643,23 +643,48 @@ export function StatPill({ label, value, tone = 'default' }) {
   )
 }
 
+const authoringDialogEscapeStack = []
+
 /**
  * React component: Authoring Dialog.
  */
-export function AuthoringDialog({ open, title, message, children = null, wide = false, onClose = null }) {
+export function AuthoringDialog({
+  open,
+  title,
+  message,
+  children = null,
+  wide = false,
+  onClose = null,
+  stacked = false,
+}) {
   const titleId = useId()
 
   useEffect(() => {
     if (!open || !onClose) {
       return undefined
     }
+    const entry = { onClose }
+    authoringDialogEscapeStack.push(entry)
     function onKey(event) {
-      if (event.key === 'Escape') {
-        onClose()
+      if (event.key !== 'Escape') {
+        return
       }
+      const top = authoringDialogEscapeStack[authoringDialogEscapeStack.length - 1]
+      if (top !== entry) {
+        return
+      }
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      onClose()
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      const index = authoringDialogEscapeStack.indexOf(entry)
+      if (index >= 0) {
+        authoringDialogEscapeStack.splice(index, 1)
+      }
+      document.removeEventListener('keydown', onKey, true)
+    }
   }, [open, onClose])
 
   if (!open) {
@@ -667,7 +692,12 @@ export function AuthoringDialog({ open, title, message, children = null, wide = 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div
+      className={joinClasses(
+        'fixed inset-0 flex items-center justify-center p-4',
+        stacked ? 'z-[70]' : 'z-50',
+      )}
+    >
       {onClose ? (
         <button type="button" className="absolute inset-0 bg-ink/50" aria-label="Close dialog" onClick={onClose} />
       ) : (
@@ -690,6 +720,173 @@ export function AuthoringDialog({ open, title, message, children = null, wide = 
       </div>
     </div>
   )
+}
+
+/**
+ * In-app confirm. Cancel, Escape, and backdrop abort. Confirm proceeds.
+ */
+export function ConfirmDialog({
+  open,
+  title = 'Confirm',
+  message,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  tone = 'accent',
+  onCancel,
+  onConfirm,
+}) {
+  return (
+    <AuthoringDialog open={open} title={title} message={message} onClose={onCancel} stacked>
+      <div className="flex flex-wrap justify-end gap-3">
+        <ActionButton type="button" onClick={onCancel}>
+          {cancelLabel}
+        </ActionButton>
+        <ActionButton type="button" tone={tone} onClick={onConfirm}>
+          {confirmLabel}
+        </ActionButton>
+      </div>
+    </AuthoringDialog>
+  )
+}
+
+/**
+ * In-app prompt with a text field. Cancel, Escape, and backdrop abort.
+ */
+export function PromptDialog({
+  open,
+  title = 'Rename',
+  message,
+  label = 'Name',
+  defaultValue = '',
+  confirmLabel = 'OK',
+  cancelLabel = 'Cancel',
+  onCancel,
+  onConfirm,
+}) {
+  const [value, setValue] = useState(defaultValue)
+
+  useEffect(() => {
+    if (open) {
+      setValue(defaultValue)
+    }
+  }, [open, defaultValue])
+
+  function submit() {
+    onConfirm?.(value)
+  }
+
+  return (
+    <AuthoringDialog open={open} title={title} message={message} onClose={onCancel} stacked>
+      <div className="space-y-4">
+        <Field label={label}>
+          <TextInput
+            value={value}
+            autoFocus
+            onChange={(event) => setValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                submit()
+              }
+            }}
+          />
+        </Field>
+        <div className="flex flex-wrap justify-end gap-3">
+          <ActionButton type="button" onClick={onCancel}>
+            {cancelLabel}
+          </ActionButton>
+          <ActionButton type="button" tone="accent" onClick={submit}>
+            {confirmLabel}
+          </ActionButton>
+        </div>
+      </div>
+    </AuthoringDialog>
+  )
+}
+
+/**
+ * Promise-based confirm helper. Cancel resolves false; Confirm resolves true.
+ */
+export function useConfirmDialog() {
+  const pendingRef = useRef(null)
+  const [pending, setPending] = useState(null)
+
+  function requestConfirm(options = {}) {
+    return new Promise((resolve) => {
+      const previous = pendingRef.current
+      if (previous) {
+        previous.resolve(false)
+      }
+      const next = { ...options, resolve }
+      pendingRef.current = next
+      setPending(next)
+    })
+  }
+
+  function settle(ok) {
+    const current = pendingRef.current
+    pendingRef.current = null
+    setPending(null)
+    current?.resolve(Boolean(ok))
+  }
+
+  const confirmDialog = (
+    <ConfirmDialog
+      open={Boolean(pending)}
+      title={pending?.title || 'Confirm'}
+      message={pending?.message || ''}
+      confirmLabel={pending?.confirmLabel}
+      cancelLabel={pending?.cancelLabel}
+      tone={pending?.tone}
+      onCancel={() => settle(false)}
+      onConfirm={() => settle(true)}
+    />
+  )
+
+  return { requestConfirm, confirmDialog }
+}
+
+/**
+ * Promise-based prompt helper. Cancel resolves null; Confirm resolves the typed string.
+ */
+export function usePromptDialog() {
+  const pendingRef = useRef(null)
+  const [pending, setPending] = useState(null)
+
+  function requestPrompt(options = {}) {
+    return new Promise((resolve) => {
+      const previous = pendingRef.current
+      if (previous) {
+        previous.resolve(null)
+      }
+      const next = { ...options, resolve }
+      pendingRef.current = next
+      setPending(next)
+    })
+  }
+
+  function settle(value) {
+    const current = pendingRef.current
+    pendingRef.current = null
+    setPending(null)
+    current?.resolve(value)
+  }
+
+  const promptDialog = (
+    <PromptDialog
+      open={Boolean(pending)}
+      title={pending?.title || 'Rename'}
+      message={pending?.message || ''}
+      label={pending?.label || 'Name'}
+      defaultValue={pending?.defaultValue || ''}
+      confirmLabel={pending?.confirmLabel}
+      cancelLabel={pending?.cancelLabel}
+      onCancel={() => settle(null)}
+      onConfirm={(value) => settle(value)}
+    />
+  )
+
+  return { requestPrompt, promptDialog }
 }
 
 /**
@@ -822,7 +1019,7 @@ export function RequirementBadge({ required = false }) {
 /**
  * React component: Help Panel.
  */
-export function HelpPanel({ title, summary = null, children, className = '' }) {
+export function HelpPanel({ title, summary = null, children, className = '', triggerClassName = null }) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -833,10 +1030,13 @@ export function HelpPanel({ title, summary = null, children, className = '' }) {
         aria-label={`Help: ${title}`}
         title={title}
         onClick={() => setOpen(true)}
-        className={joinClasses(
-          'inline-flex h-7 w-7 shrink-0 items-center justify-center border border-rule bg-paper-raised text-sm font-semibold text-ink-faint transition hover:border-link hover:text-link',
-          className,
-        )}
+        className={
+          triggerClassName
+            || joinClasses(
+              'inline-flex h-7 w-7 shrink-0 items-center justify-center border border-rule bg-paper-raised text-sm font-semibold text-ink-faint transition hover:border-link hover:text-link',
+              className,
+            )
+        }
       >
         ?
       </button>

@@ -41,7 +41,7 @@ def _money_heavy_prefs() -> dict:
             years=0.02,
             aav=0.44,
             league_prestige=0.02,
-            location=0.02,
+            culture=0.02,
         ),
         hard_nos=PreferenceNos(),
         soft_nos=PreferenceNos(),
@@ -147,7 +147,7 @@ def test_soft_no_penalty_can_lose_to_clean_offer() -> None:
                 years=0.05,
                 aav=0.35,
                 league_prestige=0.1,
-                location=0.1,
+                culture=0.1,
             ),
             hard_nos=PreferenceNos(),
             soft_nos=PreferenceNos(max_aav=5_000_000),
@@ -204,7 +204,7 @@ def test_hometown_weight_tilts_outcome() -> None:
                 years=0.05,
                 aav=0.05,
                 league_prestige=0.05,
-                location=0.1,
+                culture=0.1,
             ),
             hard_nos=PreferenceNos(),
             soft_nos=PreferenceNos(),
@@ -216,7 +216,7 @@ def test_hometown_weight_tilts_outcome() -> None:
                 years=0.1,
                 aav=0.3,
                 league_prestige=0.15,
-                location=0.1,
+                culture=0.1,
             ),
             hard_nos=PreferenceNos(),
             soft_nos=PreferenceNos(),
@@ -265,6 +265,7 @@ def test_utility_selection_is_deterministic() -> None:
 
 
 def test_weak_club_still_signs_first_for_shared_position() -> None:
+    """Same league: Culture then holes still let the needier club shop first."""
     token = uuid4().hex[:8]
     db = SessionLocal()
     try:

@@ -15,6 +15,7 @@ Example URLs:
   POST /api/sim/full-season
   POST /api/sim/process-season-end  body: { "season": 2026 }
   POST /api/sim/reset-world
+  POST /api/sim/offseason-confirm     body optional; default starts a background job
   POST /api/sim/jobs                body: { "job_type": "milestone", "milestone": "midseason" }
   GET  /api/sim/jobs/active      (job + interactive lock + sim_busy)
   GET  /api/sim/jobs/{id}
@@ -404,6 +405,10 @@ def post_offseason_confirm(payload: dict | None = Body(default=None), db: Sessio
 
     Optional body: division_assignments list of {team_id, division_id}
     so promo/rel clubs get a destination division during the move (not a year later).
+
+    Default path starts a background simulation job so the browser is not held on
+    one silent request. Pass `{ "sync": true }` or set `OOTP_SIM_SYNC=1` to keep
+    the in-process apply used by tests.
     """
     recover_stale_simulation_jobs(db)
     if get_active_job(db) is not None:
@@ -428,6 +433,30 @@ def post_offseason_confirm(payload: dict | None = Body(default=None), db: Sessio
                 division_assignments[int(team_id)] = int(division_id)
             except (TypeError, ValueError):
                 continue
+    if not _want_sync(body):
+        if not _advance_lock.acquire(blocking=False):
+            raise HTTPException(
+                status_code=409,
+                detail="Simulation is already running. Wait for it to finish, then try again.",
+            )
+        try:
+            if get_active_job(db) is not None:
+                raise HTTPException(status_code=409, detail="A background simulation job is already running.")
+            job = enqueue_simulation_job(
+                db,
+                "offseason_confirm",
+                {
+                    "division_assignments": [
+                        {"team_id": team_id, "division_id": division_id}
+                        for team_id, division_id in division_assignments.items()
+                    ]
+                },
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        finally:
+            _advance_lock.release()
+        return {"job": job_payload(job), "async": True}
     if not _advance_lock.acquire(blocking=False):
         raise HTTPException(
             status_code=409,

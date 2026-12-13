@@ -1,11 +1,12 @@
 /*
  * FILE GUIDE — Players.jsx
- * What this is: Player List with status, nation, position, age, Hall of Fame, and retired number.
- * What the user sees: One directory. Amateurs and free agents are statuses, not separate nav links.
- * API endpoints: GET /api/players, /api/players/amateurs, /api/players/free-agents, /api/nations, /api/hof
+ * What this is: Player List with name/location search, dual-nation filters, All,
+ *   and On club roster / Retired toggles.
+ * What the user sees: One directory. Dedicated Amateur and Free Agent pages stay.
+ * API endpoints: GET /api/players/directory, /api/nations, /api/season/state
  */
 // --- Section: Imports ---
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
@@ -19,103 +20,134 @@ import {
   LIST_LEAGUE_COLUMN,
   LIST_REGION_COLUMN,
 } from '../lib/listColumns.jsx'
-import { getJson, useJson } from '../lib/api.js'
+import { useJson } from '../lib/api.js'
 import { formatDecimal } from '../lib/format.js'
 import {
+  DIRECTORY_PAGE_SIZE,
   PLAYER_POSITIONS,
+  PLAYER_SEARCH_DEBOUNCE_MS,
   PLAYER_STATUSES,
-  applyPlayerDirectoryFilters,
+  directoryPool,
+  directoryTotal,
   filtersFromSearch,
-  hofIdSet,
-  loadRetiredNumberPlayerIds,
   normalizeDirectoryRow,
   playerListPath,
-  retiredNumberNeedsLoad,
+  playerListShowsFullPageLoading,
   rowsFromPlayerPayload,
   searchFromFilters,
 } from '../lib/playerDirectory.js'
 
-/**
- * Player directory with season stats table.
- */
 const filterControlClass =
   'min-w-[8rem] rounded-xl border border-rule bg-paper px-2 py-1.5 text-sm font-normal normal-case tracking-normal text-ink'
+
+function missingStat(value) {
+  return value == null || value === ''
+}
+
+function statText(row, key, digits) {
+  const value = row.season_stats?.[key]
+  if (missingStat(value)) return '—'
+  return digits == null ? String(value) : formatDecimal(value, digits)
+}
 
 function Players() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = filtersFromSearch(searchParams)
-  const listPath = playerListPath(filters)
+  const [searchDraft, setSearchDraft] = useState(filters.q)
+  const [locationDraft, setLocationDraft] = useState(filters.location)
+  const [debouncedSearch, setDebouncedSearch] = useState({ q: filters.q, location: filters.location })
+  const searchFocused = useRef(false)
+  const locationFocused = useRef(false)
+  const [lastDirectory, setLastDirectory] = useState(null)
+  const listPath = playerListPath({
+    ...filters,
+    q: debouncedSearch.q,
+    location: debouncedSearch.location,
+  })
   const seasonState = useJson('/api/season/state')
   const nations = useJson('/api/nations')
-  const hof = useJson('/api/hof')
   const players = useJson(listPath, { deps: [listPath] })
-  const [retiredIds, setRetiredIds] = useState(null)
-  const [retiredError, setRetiredError] = useState(null)
-  const needsRetired = retiredNumberNeedsLoad(filters)
 
   useEffect(() => {
-    if (!needsRetired) {
+    if (!searchFocused.current) setSearchDraft(filters.q)
+  }, [filters.q])
+
+  useEffect(() => {
+    if (!locationFocused.current) setLocationDraft(filters.location)
+  }, [filters.location])
+
+  useEffect(() => {
+    if (searchDraft === debouncedSearch.q && locationDraft === debouncedSearch.location) {
       return undefined
     }
-    let cancelled = false
-    setRetiredError(null)
-    loadRetiredNumberPlayerIds(getJson)
-      .then((ids) => {
-        if (!cancelled) setRetiredIds(ids)
-      })
-      .catch((error) => {
-        if (!cancelled) setRetiredError(error?.message || 'Could not load retired numbers.')
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [needsRetired])
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch({ q: searchDraft, location: locationDraft })
+      setSearchParams((prev) => {
+        const current = filtersFromSearch(prev)
+        if (current.q === searchDraft && current.location === locationDraft) return prev
+        return searchFromFilters({
+          ...current,
+          q: searchDraft,
+          location: locationDraft,
+          page: 1,
+        })
+      }, { replace: true })
+    }, PLAYER_SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(timer)
+  }, [searchDraft, locationDraft, debouncedSearch.q, debouncedSearch.location, setSearchParams])
+
+  if (players.data && players.data !== lastDirectory) {
+    setLastDirectory(players.data)
+  }
 
   function updateFilters(patch) {
-    const next = { ...filters, ...patch }
+    const next = { ...filters, q: searchDraft, location: locationDraft, ...patch }
+    if (!Object.prototype.hasOwnProperty.call(patch, 'page')) {
+      next.page = 1
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'q')) {
+      setSearchDraft(patch.q)
+      setDebouncedSearch((current) => ({ ...current, q: patch.q }))
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'location')) {
+      setLocationDraft(patch.location)
+      setDebouncedSearch((current) => ({ ...current, location: patch.location }))
+    }
     setSearchParams(searchFromFilters(next), { replace: true })
   }
 
-  const hofIds = useMemo(() => hofIdSet(hof.data), [hof.data])
-  const rows = useMemo(() => {
-    const directory = rowsFromPlayerPayload(players.data).map((row) => normalizeDirectoryRow(row))
-    const byId = new Map(directory.map((row) => [row.id, row]))
-    if (filters.hof === 'yes' || filters.status === 'retired') {
-      for (const item of hof.data?.inductees || []) {
-        if (item?.player_id == null || byId.has(item.player_id)) continue
-        byId.set(
-          item.player_id,
-          normalizeDirectoryRow({
-            id: item.player_id,
-            name: item.player_name,
-            position: item.position,
-            player_status: 'retired',
-            retired_season: item.retired_season,
-            is_active: false,
-          }),
-        )
-      }
-    }
-    if (needsRetired && !retiredIds) {
-      return []
-    }
-    return applyPlayerDirectoryFilters([...byId.values()], filters, { hofIds, retiredIds })
-  }, [players.data, filters, hof.data, hofIds, retiredIds, needsRetired])
+  const directoryData = players.data ?? lastDirectory
+  const hasLoadedOnce = lastDirectory != null || players.data != null
 
+  const rows = useMemo(
+    () => rowsFromPlayerPayload(directoryData).map((row) => normalizeDirectoryRow(row)),
+    [directoryData],
+  )
+  const total = directoryTotal(directoryData, rows.length)
+  const pageCount = Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE) || 1)
+  const page = Math.min(filters.page, pageCount)
+  const pool = directoryPool(filters)
   const season = seasonState.data?.season ?? rows[0]?.season_stats?.season
   const nationOptions = [...(nations.data || [])].sort((a, b) =>
     String(a.name || '').localeCompare(String(b.name || '')),
   )
+  const defaultSort = pool === 'roster' ? { key: 'ops_plus', direction: 'desc' } : { key: 'name', direction: 'asc' }
 
-  if ((players.loading || nations.loading) && !players.data) {
+  if (
+    playerListShowsFullPageLoading({
+      loading: players.loading || nations.loading,
+      hasData: Boolean(directoryData),
+      hasLoadedOnce,
+    })
+  ) {
     return <LoadingState label="Loading player directory..." />
   }
 
-  if (players.error || nations.error) {
+  if ((players.error || nations.error) && !hasLoadedOnce) {
     return (
       <ErrorState
         error={players.error || nations.error}
-        onRetry={() => [players, nations, hof].forEach((query) => query.reload())}
+        onRetry={() => [players, nations].forEach((query) => query.reload())}
       />
     )
   }
@@ -125,10 +157,10 @@ function Players() {
       <PageHeader
         eyebrow="Player Directory"
         title="Player List"
-        subtitle={`Current season ${season ?? '—'} — status, nation, position, age, Hall of Fame, and retired number.`}
+        subtitle={`Current season ${season ?? '—'} — search, location, nations, roster, and retired.`}
         meta={[
           { label: 'Season', value: season != null ? String(season) : '—', tone: 'accent' },
-          { label: 'Listed', value: String(rows.length) },
+          { label: 'Listed', value: String(total) },
         ]}
         actions={
           <Link to="/history" className="rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-100">
@@ -139,23 +171,71 @@ function Players() {
 
       <Panel
         title="Player List"
-        subtitle="Status includes pro, amateur, and free agent. Age is a min and max. Hall of Fame and retired number narrow the same list."
+        subtitle="On club roster is the default. Both roster toggles off shows free agents. All lists every player, including amateurs."
       >
         <div className="mb-4 flex flex-wrap gap-3">
           <label className="flex flex-col gap-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
-            Status
-            <select
-              aria-label="Status"
-              value={filters.status}
-              onChange={(event) => updateFilters({ status: event.target.value })}
+            Search
+            <input
+              aria-label="Search players"
+              type="search"
+              placeholder="First, last, or full name"
+              value={searchDraft}
+              onFocus={() => {
+                searchFocused.current = true
+              }}
+              onBlur={() => {
+                searchFocused.current = false
+              }}
+              onChange={(event) => setSearchDraft(event.target.value)}
               className={filterControlClass}
-            >
-              {PLAYER_STATUSES.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
+            Location
+            <input
+              aria-label="Location search"
+              type="search"
+              placeholder="Birthplace, club, or nation"
+              value={locationDraft}
+              onFocus={() => {
+                locationFocused.current = true
+              }}
+              onBlur={() => {
+                locationFocused.current = false
+              }}
+              onChange={(event) => setLocationDraft(event.target.value)}
+              className={filterControlClass}
+            />
+          </label>
+          <label className="flex items-end gap-2 pb-1.5 text-sm text-ink">
+            <input
+              aria-label="All players"
+              type="checkbox"
+              checked={filters.all}
+              onChange={(event) => updateFilters({ all: event.target.checked })}
+            />
+            All
+          </label>
+          <label className="flex items-end gap-2 pb-1.5 text-sm text-ink">
+            <input
+              aria-label="On club roster"
+              type="checkbox"
+              checked={filters.roster}
+              disabled={filters.all}
+              onChange={(event) => updateFilters({ roster: event.target.checked })}
+            />
+            On club roster
+          </label>
+          <label className="flex items-end gap-2 pb-1.5 text-sm text-ink">
+            <input
+              aria-label="Retired"
+              type="checkbox"
+              checked={filters.retired}
+              disabled={filters.all}
+              onChange={(event) => updateFilters({ retired: event.target.checked })}
+            />
+            Retired
           </label>
           <label className="flex flex-col gap-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
             Nation
@@ -166,6 +246,22 @@ function Players() {
               className={filterControlClass}
             >
               <option value="">All nations</option>
+              {nationOptions.map((nation) => (
+                <option key={nation.id} value={String(nation.id)}>
+                  {nation.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
+            Second nation
+            <select
+              aria-label="Second nation"
+              value={filters.nationIdB}
+              onChange={(event) => updateFilters({ nationIdB: event.target.value })}
+              className={filterControlClass}
+            >
+              <option value="">Any</option>
               {nationOptions.map((nation) => (
                 <option key={nation.id} value={String(nation.id)}>
                   {nation.name}
@@ -240,17 +336,17 @@ function Players() {
             </select>
           </label>
         </div>
-        {retiredError ? <p className="mb-3 text-sm text-danger">{retiredError}</p> : null}
-        {needsRetired && !retiredIds && !retiredError ? (
-          <p className="mb-3 text-sm text-ink-muted">Loading retired numbers…</p>
+        {filters.all ? (
+          <p className="mb-3 text-sm text-ink-muted">
+            All shows every player. Roster and Retired toggles are ignored until All is off.
+          </p>
         ) : null}
         <DataTable
+          key={`${pool}-${defaultSort.key}`}
           rows={rows}
           emptyText="No players found."
-          filterPlaceholder="Filter players..."
-          filterKeys={['name', 'position', 'team_name', 'league_name', 'abbreviation', 'city', 'country']}
           sortable
-          defaultSort={{ key: 'ops_plus', direction: 'desc' }}
+          defaultSort={defaultSort}
           columns={[
             {
               key: 'name',
@@ -266,6 +362,11 @@ function Players() {
               header: 'Status',
               render: (row) =>
                 PLAYER_STATUSES.find((item) => item.value === row.player_status)?.label || row.player_status || 'Pro',
+            },
+            {
+              key: 'nationality',
+              header: 'Nation',
+              render: (row) => row.nationality || '—',
             },
             {
               key: 'position',
@@ -293,26 +394,26 @@ function Players() {
             {
               key: 'pa',
               header: 'PA',
-              sortAccessor: (row) => row.season_stats?.pa ?? 0,
-              render: (row) => row.season_stats?.pa ?? '—',
+              sortAccessor: (row) => row.season_stats?.pa ?? -1,
+              render: (row) => statText(row, 'pa'),
             },
             {
               key: 'avg',
               header: 'AVG',
-              sortAccessor: (row) => row.season_stats?.avg ?? 0,
-              render: (row) => formatDecimal(row.season_stats?.avg, 3),
+              sortAccessor: (row) => row.season_stats?.avg ?? -1,
+              render: (row) => statText(row, 'avg', 3),
             },
             {
               key: 'hr',
               header: 'HR',
-              sortAccessor: (row) => row.season_stats?.hr ?? 0,
-              render: (row) => row.season_stats?.hr ?? '—',
+              sortAccessor: (row) => row.season_stats?.hr ?? -1,
+              render: (row) => statText(row, 'hr'),
             },
             {
               key: 'ops_plus',
               header: 'OPS+',
-              sortAccessor: (row) => row.season_stats?.ops_plus ?? 0,
-              render: (row) => row.season_stats?.ops_plus ?? '—',
+              sortAccessor: (row) => row.season_stats?.ops_plus ?? -1,
+              render: (row) => statText(row, 'ops_plus'),
             },
             {
               key: 'era',
@@ -327,6 +428,29 @@ function Players() {
             },
           ]}
         />
+        {total > DIRECTORY_PAGE_SIZE ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink">
+            <button
+              type="button"
+              className="rounded-xl border border-rule px-3 py-1.5 disabled:opacity-40"
+              disabled={page <= 1}
+              onClick={() => updateFilters({ page: page - 1 })}
+            >
+              Previous
+            </button>
+            <span>
+              Page {page} of {pageCount} · showing {rows.length} of {total}
+            </span>
+            <button
+              type="button"
+              className="rounded-xl border border-rule px-3 py-1.5 disabled:opacity-40"
+              disabled={page >= pageCount}
+              onClick={() => updateFilters({ page: page + 1 })}
+            >
+              Next
+            </button>
+          </div>
+        ) : null}
       </Panel>
     </div>
   )

@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 
+import { HelpTip } from './AuthoringKit.jsx'
 import { patchJson, useJson } from '../lib/api.js'
 
 const MODES = [
@@ -81,7 +82,13 @@ export default function OneNtPerYearSetting() {
   return (
     <div className="mt-3 flex max-w-xl flex-col gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
       <label className="flex flex-col gap-1">
-        National team switching
+        <span className="inline-flex items-center gap-1">
+          National team switching
+          <HelpTip
+            content="Off: a dual-eligible player can play both nations any time. By year: one nation per season, then the lock clears. Cooldown of x years: after a cup for one nation, the other waits that many full seasons. For life: the first appearance locks that nation. Until age y: free to switch until that age, then the last nation is for life. Z lifetime switches: after that many nation changes, the current nation is for life. Zero switches is the same as for life."
+            label="About national team switching"
+          />
+        </span>
         <select
           aria-label="National team switching"
           value={mode}
@@ -102,7 +109,13 @@ export default function OneNtPerYearSetting() {
       </label>
       {paramSpec ? (
         <label className="flex flex-col gap-1">
-          {paramSpec.label}
+          <span className="inline-flex items-center gap-1">
+            {paramSpec.label}
+            <HelpTip
+              content="Cooldown example: 2 means the other nation waits two full seasons. Until-age example: 25 means switching stays open through age 24. Lifetime-switch example: 1 allows one nation change, then locks the current nation."
+              label="About the switch number"
+            />
+          </span>
           <input
             aria-label={paramSpec.label}
             type="number"

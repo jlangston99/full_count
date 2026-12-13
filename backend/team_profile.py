@@ -425,6 +425,9 @@ class _TrophyRow:
 
 def build_team_profile(db: Session, team_id: int) -> dict | None:
     """Build the full team profile payload for the API, or None if team missing."""
+    cached = db.info.get("team_profiles")
+    if isinstance(cached, dict) and team_id in cached:
+        return cached[team_id]
     team = db.get(Team, team_id)
     if team is None:
         return None
@@ -860,7 +863,7 @@ def build_team_profile(db: Session, team_id: int) -> dict | None:
     rivals = rivals_block(db, team)
     big_xii = _big_xii_levels(db, team_id, season=season)
 
-    return {
+    payload = {
         "team_id": team_id,
         "is_national": national,
         "header": header,
@@ -876,6 +879,8 @@ def build_team_profile(db: Session, team_id: int) -> dict | None:
         "last_championship": last_championship,
         "big_xii": big_xii,
     }
+    db.info.setdefault("team_profiles", {})[team_id] = payload
+    return payload
 
 
 def _stats_played(row) -> bool:

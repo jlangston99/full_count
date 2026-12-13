@@ -1,7 +1,8 @@
 /*
  * FILE GUIDE — BracketView.jsx
  * What this is: Visual elimination bracket with series results.
- * What the user sees: Winners/losers bracket trees; grand finals as a flat horizontal series row with (losses).
+ * What the user sees: Winners/losers bracket trees; grand finals as a flat horizontal series row with (losses);
+ *   seeding type (avoid_pool / same_pool / pool_partners, or the true-rank source) on the bracket toolbar.
  * API endpoints: None; uses tournament bracket games
  */
 // --- Section: Imports ---
@@ -19,6 +20,9 @@ import {
 } from '../lib/bracketPrefs.js'
 import { CollapseToggle } from './CollapsibleSection.jsx'
 import { EmptyState } from './AppSection.jsx'
+import { HelpTip } from './AuthoringKit.jsx'
+import AbbreviationTips from './AbbreviationTips.jsx'
+import { BRACKET_TIPS } from '../lib/gameplayFieldTips.js'
 import { formatSeriesLengthChip, getBrandColors, groupBy } from '../lib/format.js'
 import {
   BRACKET_TREE_LABELS,
@@ -827,6 +831,7 @@ function BracketView({
   initialRoundFilter = 'all',
   bracketLabels = null,
   higherSeedOnTop = false,
+  seedingCaption = null,
 }) {
   const [viewMode, setViewMode] = useState(preferChartView ? 'chart' : 'rounds')
   const [roundFilter, setRoundFilter] = useState(initialRoundFilter || 'all')
@@ -941,26 +946,50 @@ function BracketView({
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleSeeds}
-            aria-pressed={showSeeds}
-            title={showSeeds ? 'Hide seed numbers' : 'Show seed numbers'}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] transition ${
-              showSeeds
-                ? 'bg-paper-deep text-ink ring-1 ring-rule-strong'
-                : 'text-ink-muted hover:text-ink'
-            }`}
-          >
-            Seeds
-          </button>
-          {seriesSizeSummary ? <BestOfBadge items={series} /> : null}
+          <span className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleSeeds}
+              aria-pressed={showSeeds}
+              title={showSeeds ? 'Hide seed numbers' : 'Show seed numbers'}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] transition ${
+                showSeeds
+                  ? 'bg-paper-deep text-ink ring-1 ring-rule-strong'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              Seeds
+            </button>
+            <HelpTip content={BRACKET_TIPS.seeds} label="About seeds" />
+          </span>
+          {seriesSizeSummary ? (
+            <span className="inline-flex items-center gap-1">
+              <BestOfBadge items={series} />
+              <HelpTip content={BRACKET_TIPS.seriesLength} label="About series length" />
+            </span>
+          ) : null}
+          {seedingCaption ? (
+            <p
+              className="font-mono text-xs tracking-wide text-ink-muted"
+              data-testid="bracket-seeding-type"
+            >
+              Seeding: {seedingCaption}
+            </p>
+          ) : null}
           <p className="text-xs uppercase tracking-[0.18em] text-ink-faint">
             {multiBracket ? `${independentGroups.length} brackets · ` : ''}
             {roundCountLabel} · {totalSeries} series
           </p>
         </div>
       </div>
+      <AbbreviationTips
+        items={[
+          { label: 'TBD', tip: BRACKET_TIPS.tbd },
+          { label: 'FT#', tip: BRACKET_TIPS.seriesLength },
+          { label: 'G# / Σ', tip: BRACKET_TIPS.gameColumns },
+          { label: '(n)', tip: BRACKET_TIPS.losses },
+        ]}
+      />
 
       {viewMode === 'chart' ? (
         <div className="space-y-4">

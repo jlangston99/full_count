@@ -232,7 +232,7 @@ export function PlayoffsSection({
               <Field
                 label="Seeding order"
                 hint="How seeds are numbered"
-                tip="Separate from divisional matchups. Winners-first keeps division champs above wildcards; league standing re-ranks everyone by record."
+                tip="Separate from divisional matchups. Winners-first: division or subleague winners seed above wildcards. League standing: everyone is re-ranked by record, so a wildcard can seed above a winner."
               >
                 <SelectInput
                   value={playoffs.seeding_order || 'winners_first'}
@@ -250,7 +250,7 @@ export function PlayoffsSection({
               <Field
                 label="Divisional matchups"
                 hint="First-round pairing preference"
-                tip="Each higher seed picks from remaining bottom-half opponents. If none match avoid/encourage, they get the lowest remaining seed."
+                tip="Off: ordinary seed pairing. Avoid: higher seeds pick remaining lower seeds from other divisions when possible. Encourage: higher seeds pick remaining lower seeds from the same division when possible. If none match, they get the lowest remaining seed."
               >
                 <SelectInput
                   value={playoffs.divisional_matchups || 'off'}

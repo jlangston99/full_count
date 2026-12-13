@@ -59,14 +59,14 @@ def test_derive_top_factor_weight_tilt_and_tie_break() -> None:
 
 def test_derive_top_factor_single_offer_and_missing_data() -> None:
     weights = {key: 0.0 for key in WEIGHT_KEYS}
-    weights["location"] = 0.6
+    weights["culture"] = 0.6
     weights["aav"] = 0.4
     winner = {key: 0.0 for key in WEIGHT_KEYS}
-    winner["location"] = 0.8
+    winner["culture"] = 0.8
     winner["aav"] = 1.0
     top = derive_top_factor(weights, winner, None)
     assert top is not None
-    assert top["key"] == "location"  # 0.6 * 0.8 = 0.48 > 0.4 * 1.0
+    assert top["key"] == "culture"  # 0.6 * 0.8 = 0.48 > 0.4 * 1.0
     assert "runner_up_score" not in top
 
     assert derive_top_factor(None, winner) is None
@@ -76,11 +76,11 @@ def test_derive_top_factor_single_offer_and_missing_data() -> None:
     # All deltas vs runner-up non-positive → fall back to weight * winner score.
     dominated = derive_top_factor(
         weights,
-        {key: 0.0 for key in WEIGHT_KEYS} | {"location": 0.8, "aav": 1.0},
+        {key: 0.0 for key in WEIGHT_KEYS} | {"culture": 0.8, "aav": 1.0},
         {key: 1.0 for key in WEIGHT_KEYS},
     )
     assert dominated is not None
-    assert dominated["key"] == "location"
+    assert dominated["key"] == "culture"
     assert "runner_up_score" not in dominated
 
 
@@ -93,7 +93,7 @@ def test_run_free_agency_persists_why_and_signing_details() -> None:
         _stock(db, quiet, token, "Quiet", missing=set())
         star = _player(db, f"Star {token}", "SS", 90)
         star.fa_preferences = PlayerPreferences(
-            weights=PreferenceWeights(money=0.55, hometown=0.09, years=0.09, aav=0.09, league_prestige=0.09, location=0.09),
+            weights=PreferenceWeights(money=0.55, hometown=0.09, years=0.09, aav=0.09, league_prestige=0.09, culture=0.09),
             hard_nos=PreferenceNos(),
             soft_nos=PreferenceNos(),
         ).to_dict()

@@ -72,12 +72,17 @@ def split_placement_pot(pot: int, group_sizes: list[int]) -> list[list[int]]:
 
 def final_stage_for_tournament(db: Session, tournament_id: int) -> TournamentStage | None:
     """Return the highest stage_number stage for a tournament."""
-    return db.scalar(
+    cache = db.info.setdefault("sim545_final_stage", {})
+    if tournament_id in cache:
+        return cache[tournament_id]
+    stage = db.scalar(
         select(TournamentStage)
         .where(TournamentStage.tournament_id == tournament_id)
         .order_by(TournamentStage.stage_number.desc())
         .limit(1)
     )
+    cache[tournament_id] = stage
+    return stage
 
 
 def _last_round_played(db: Session, stage_id: int, team_id: int) -> int:

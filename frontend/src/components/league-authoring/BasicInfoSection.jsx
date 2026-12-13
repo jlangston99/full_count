@@ -125,7 +125,10 @@ export function BasicInfoSection({
             </SelectInput>
           </Field>
           {showPrestige ? (
-            <Field label="Prestige (1–10)">
+            <Field
+              label="Prestige (1–10)"
+              tip="1–10 display prestige for the league office. Higher numbers rank this league as more important. Example: 5 is a typical first-division league."
+            >
               <TextInput
                 type="number"
                 min="1"

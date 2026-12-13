@@ -91,7 +91,7 @@ def test_unsigned_pros_enter_the_pool_and_stay_queryable() -> None:
 
 
 def test_neediest_club_still_fills_first_under_utility_ranking() -> None:
-    """Equal preferences + synthetic offers → overall still decides; hole order holds."""
+    """Equal prefs + synthetic offers → overall still decides; same-league hole order holds."""
     from backend.sim.free_agent_preferences import (
         PlayerPreferences,
         PreferenceNos,

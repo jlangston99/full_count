@@ -42,6 +42,7 @@ Legacy alias: `playoffs` → `postseason_i`.
 | `POST /api/sim/to-season-milestone` | Bulk to named milestone (`midseason`, `end_season`, `next_round`, …) |
 | `POST /api/sim/to-date` | Bulk league days to ISO date |
 | `POST /api/sim/full-season` | Bulk through remaining league phase |
+| `POST /api/sim/offseason-confirm` | Apply offseason Confirm as a **background job** by default; Calendar polls the current step. `{ "sync": true }` keeps the in-process apply. |
 | `POST /api/sim/jobs` / `GET …/jobs/active` / `POST …/cancel` | Job enqueue, poll, cancel |
 | `POST /api/sim/process-season-end` | Promotion/relegation + history |
 | `POST /api/sim/reset-world` | Re-seeds the active `.sim` from its source template (destructive; dirty worlds need save/confirm); season 2000, offseason day 1 |
@@ -209,7 +210,7 @@ Does not advance season year by itself — verify phase transitions via calendar
 
 `GET /api/results/latest` — most recent `SimulationResult`.
 
-In bulk mode, results are batched — latest may summarize many days. Known UX gap when season year doesn't advance (see project `notes.txt`).
+In bulk mode, results are batched — latest may summarize many days. Known UX gap: the season year may not advance.
 
 ---
 
@@ -258,6 +259,7 @@ Fresh seeds typically start in **offseason**. Benchmarks and day/season timing s
 ```powershell
 .\.venv\Scripts\python.exe -m backend.benchmark --help
 .\.venv\Scripts\python.exe -m backend.benchmark --preset league_lines
+.\.venv\Scripts\python.exe -m backend.benchmark --preset baseline
 node --test frontend/src/lib/standingsSpotMarker.test.js
 ```
 

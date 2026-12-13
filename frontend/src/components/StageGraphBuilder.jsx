@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { ActionButton, Field, SelectInput, TextInput } from './AuthoringKit.jsx'
 import StageConfigFields from './StageConfigFields.jsx'
+import { EDIT_TOURNAMENT_TIPS as CREATE_TOURNAMENT_TIPS } from '../lib/tournamentFieldTips.js'
 import { defaultConfigFields } from '../lib/stageConfigForm.js'
 import {
   ALL_GROUPS_VALUE,
@@ -807,7 +808,7 @@ export default function StageGraphBuilder({
                     </p>
                   ) : null}
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <Field label="Type">
+                    <Field label="Type" tip={CREATE_TOURNAMENT_TIPS.advancementType}>
                       <SelectInput
                         aria-label="Advancement type"
                         value={selectedRuleRef.rule.qualifier_type}
@@ -827,7 +828,7 @@ export default function StageGraphBuilder({
                         ))}
                       </SelectInput>
                     </Field>
-                    <Field label="Spots">
+                    <Field label="Spots" tip={CREATE_TOURNAMENT_TIPS.advancementSpots}>
                       <TextInput
                         aria-label="Advancement spots"
                         type="number"
@@ -836,7 +837,7 @@ export default function StageGraphBuilder({
                         onChange={(event) => patchEdge('spots', event.target.value)}
                       />
                     </Field>
-                    <Field label="From group">
+                    <Field label="From group" tip={CREATE_TOURNAMENT_TIPS.fromGroup}>
                       <SelectInput
                         aria-label="Advancement from group"
                         value={selectedRuleRef.rule.from_group}
@@ -851,7 +852,7 @@ export default function StageGraphBuilder({
                         ))}
                       </SelectInput>
                     </Field>
-                    <Field label="To stage #">
+                    <Field label="To stage #" tip={CREATE_TOURNAMENT_TIPS.toStage}>
                       <TextInput
                         aria-label="Advancement destination stage"
                         type="number"
@@ -860,7 +861,7 @@ export default function StageGraphBuilder({
                         onChange={(event) => patchEdge('to_stage', event.target.value)}
                       />
                     </Field>
-                    <Field label="To group" className="sm:col-span-2">
+                    <Field label="To group" className="sm:col-span-2" tip={CREATE_TOURNAMENT_TIPS.toGroup}>
                       <SelectInput
                         aria-label="Advancement destination group"
                         value={selectedRuleRef.rule.to_group}
@@ -901,7 +902,7 @@ export default function StageGraphBuilder({
                     placeholder="Knockout Round"
                   />
                 </Field>
-                <Field label="Format">
+                <Field label="Format" tip={CREATE_TOURNAMENT_TIPS.stageFormat}>
                   <SelectInput
                     value={selectedStage.format}
                     onChange={(event) => updateStageField('format', event.target.value)}
@@ -914,7 +915,7 @@ export default function StageGraphBuilder({
                   </SelectInput>
                 </Field>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Status">
+                  <Field label="Status" tip={CREATE_TOURNAMENT_TIPS.stageStatus}>
                     <SelectInput
                       value={selectedStage.status}
                       onChange={(event) => updateStageField('status', event.target.value)}
@@ -926,7 +927,7 @@ export default function StageGraphBuilder({
                       ))}
                     </SelectInput>
                   </Field>
-                  <Field label="Bracket round">
+                  <Field label="Bracket round" tip={CREATE_TOURNAMENT_TIPS.bracketRound}>
                     <TextInput
                       type="number"
                       min="1"
@@ -1020,7 +1021,7 @@ export default function StageGraphBuilder({
                         )}
                       >
                         <div className="grid gap-3 sm:grid-cols-2">
-                          <Field label="From group">
+                          <Field label="From group" tip={CREATE_TOURNAMENT_TIPS.fromGroup}>
                             <SelectInput
                               value={rule.from_group}
                               onChange={(event) =>
@@ -1044,7 +1045,7 @@ export default function StageGraphBuilder({
                               ))}
                             </SelectInput>
                           </Field>
-                          <Field label="Type">
+                          <Field label="Type" tip={CREATE_TOURNAMENT_TIPS.advancementType}>
                             <SelectInput
                               value={rule.qualifier_type}
                               onChange={(event) =>
@@ -1070,7 +1071,7 @@ export default function StageGraphBuilder({
                               ))}
                             </SelectInput>
                           </Field>
-                          <Field label="Spots">
+                          <Field label="Spots" tip={CREATE_TOURNAMENT_TIPS.advancementSpots}>
                             <TextInput
                               type="number"
                               min="1"
@@ -1082,7 +1083,7 @@ export default function StageGraphBuilder({
                               }
                             />
                           </Field>
-                          <Field label="To stage #">
+                          <Field label="To stage #" tip={CREATE_TOURNAMENT_TIPS.toStage}>
                             <TextInput
                               type="number"
                               min="1"
@@ -1100,7 +1101,7 @@ export default function StageGraphBuilder({
                               }
                             />
                           </Field>
-                          <Field label="To group" className="sm:col-span-2">
+                          <Field label="To group" className="sm:col-span-2" tip={CREATE_TOURNAMENT_TIPS.toGroup}>
                             <SelectInput
                               value={rule.to_group}
                               onChange={(event) =>

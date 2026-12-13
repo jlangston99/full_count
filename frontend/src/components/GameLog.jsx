@@ -8,7 +8,9 @@
 import { Link } from 'react-router-dom'
 
 import PillBadge from './PillBadge.jsx'
+import { HelpTip } from './AuthoringKit.jsx'
 import { groupEventsByHalf, hasPlayState } from '../lib/gameLogEvents.js'
+import { RESULTS_TIPS } from '../lib/gameplayFieldTips.js'
 
 function BasesDiamond({ bases }) {
   const first = Boolean(bases?.first)
@@ -42,7 +44,12 @@ function Scorebug({ event }) {
         </span>
       ) : null}
       {event.bases ? <BasesDiamond bases={event.bases} /> : null}
-      {count ? <span className="tabular-nums text-ink">Count {count}</span> : null}
+      {count ? (
+        <span className="inline-flex items-center gap-1 tabular-nums text-ink">
+          Count {count}
+          <HelpTip content={RESULTS_TIPS.count} label="About the count" />
+        </span>
+      ) : null}
     </div>
   )
 }

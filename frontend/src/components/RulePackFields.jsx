@@ -207,6 +207,7 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
       <ToggleField
         label="Use designated hitter"
         hint="Off means the pitcher hits in a nine-man lineup."
+        tip="On: a designated hitter bats instead of the pitcher. Off: the pitcher hits in a nine-man lineup. Example: Off is National League-style pitcher hitting."
         checked={pack.uses_dh !== false}
         onChange={(value) => onUpdate('uses_dh', value)}
         disabled={disabled}
@@ -214,6 +215,7 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
       <ToggleField
         label="Pitchers hit"
         hint="With the DH also on, the pitcher bats too and the lineup is 10."
+        tip="On with the DH also on: the pitcher bats and the lineup is 10. Off: the DH bats in the pitcher's slot. Default is off."
         checked={Boolean(pack.pitchers_hit)}
         onChange={(value) => onUpdate('pitchers_hit', value)}
         disabled={disabled}
@@ -222,6 +224,7 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
       <ToggleField
         label="Extra-inning ghost runners"
         hint="Each row starts at that inning and replaces the row before it. Bases can stack."
+        tip="Off: extra innings start with empty bases. On: from the chosen inning, the listed bases start occupied. A later row replaces the earlier one. Example: from inning 10, a runner on 2nd; from inning 12, runners on 1st and 2nd."
         checked={Boolean(pack.extra_inning_ghost_runner)}
         onChange={(value) => {
           emit({
@@ -305,6 +308,7 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
       <ToggleField
         label="Mercy rule"
         hint="A chain of leads. Example: 20 after 3, 15 after 4, 10 after 6, 8 after 7."
+        tip="Off: a game continues regardless of the lead. On: each step ends the game once that inning is complete and the lead is at least the run differential. Later steps replace earlier ones. Mercy walk-off can end the game after the top half if the home team already leads by that margin."
         checked={Boolean(pack.mercy_rule_enabled)}
         onChange={(value) => {
           emit({
@@ -379,7 +383,11 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
         </div>
       ) : null}
 
-      <Field label="Still tied after inning" hint="0 keeps playing until someone leads. Otherwise the game stops here.">
+      <Field
+        label="Still tied after inning"
+        hint="0 keeps playing until someone leads. Otherwise the game stops here."
+        tip="0 means extra innings continue until one team leads. A number such as 12 stops the game if the score is still level after that inning. What happens next is Take a tie or Replay."
+      >
         <SliderNumber
           min={0}
           max={30}
@@ -389,7 +397,11 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
         />
       </Field>
       {Number(pack.tie_after_inning) > 0 ? (
-        <Field label="If it is still tied" hint="Replay plays the game once more. Take a tie leaves the score level.">
+        <Field
+          label="If it is still tied"
+          hint="Replay plays the game once more. Take a tie leaves the score level."
+          tip="Take a tie records the level score. Replay plays the game once more. Example: still tied after 12 with Take a tie leaves both clubs with the same runs."
+        >
           <SelectInput
             value={pack.tied_game_result === 'replay' ? 'replay' : 'tie'}
             disabled={disabled}
@@ -403,7 +415,11 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
 
       <p className="pt-2 text-xs font-semibold uppercase tracking-[0.24em] text-ink-faint">Roster limits</p>
       <p className="text-sm text-ink-muted">0 means no rule. Caps reject moves; minimums are checked on submit. Players are never deleted to meet a minimum.</p>
-      <Field label="Limit mode" hint="Total caps the whole active roster. Split caps pitchers and hitters separately.">
+      <Field
+        label="Limit mode"
+        hint="Total caps the whole active roster. Split caps pitchers and hitters separately."
+        tip="Total active roster uses one min and max for everyone on the active list. Split pitchers / hitters uses separate pitcher and hitter caps. Example: split with 13 pitchers and 13 hitters is different from a total cap of 26."
+      >
         <SelectInput
           value={pack.roster_limit_mode === 'split' ? 'split' : 'total'}
           disabled={disabled}
@@ -494,7 +510,10 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
       <Field label="Min batters faced" hint="0 = off. Blocks voluntary pitching changes until the pitcher has faced this many.">
         <SliderNumber min={0} max={27} value={pack.min_batters_faced ?? '0'} disabled={disabled} onChange={(value) => onUpdate('min_batters_faced', value)} />
       </Field>
-      <Field label="Pitcher reentry">
+      <Field
+        label="Pitcher reentry"
+        tip="Banned: a pitcher who leaves the game cannot return. Allowed: a pitcher who left can come back later in the same game. Default is banned."
+      >
         <SelectInput
           value={pack.pitcher_reentry === 'allowed' ? 'allowed' : 'banned'}
           disabled={disabled}
@@ -520,7 +539,11 @@ export function RulePackFields({ values, onUpdate, onApply = null, disabled = fa
         onChange={(value) => onUpdate('drop_third_strike', value)}
         disabled={disabled}
       />
-      <Field label="Defense shape" hint="Commissioner picks one. Lineups must match the shape.">
+      <Field
+        label="Defense shape"
+        hint="Commissioner picks one. Lineups must match the shape."
+        tip="Standard: 3 outfielders and 4 infielders. Four outfielders: 4 outfielders and 3 infielders. Five infielders: 2 outfielders and 5 infielders. The lineup must match the chosen shape."
+      >
         <SelectInput
           value={pack.defense_shape || 'standard'}
           disabled={disabled}

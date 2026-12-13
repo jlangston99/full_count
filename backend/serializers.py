@@ -411,6 +411,16 @@ def _eligible_nt_rows(
     return rows
 
 
+def _player_fa_preferences(player: Player) -> dict | None:
+    raw = getattr(player, "fa_preferences", None) or None
+    if not raw:
+        return None
+    from backend.sim.free_agent_preferences import map_legacy_fa_preferences
+
+    mapped = map_legacy_fa_preferences(raw)
+    return mapped if isinstance(mapped, dict) else None
+
+
 def player_payload(
     player: Player,
     team: Team | None = None,
@@ -531,7 +541,7 @@ def player_payload(
         "growth_shape": getattr(player, "growth_shape", None),
         "decline_shape": getattr(player, "decline_shape", None),
         # SIM-514: preference weights and separate hard/soft nos.
-        "fa_preferences": getattr(player, "fa_preferences", None) or None,
+        "fa_preferences": _player_fa_preferences(player),
         # SIM-40: optional IL (meaningful when world injuries_enabled is on).
         "injury_days_remaining": int(getattr(player, "injury_days_remaining", 0) or 0),
         "injury_status": getattr(player, "injury_status", None),
@@ -1346,6 +1356,11 @@ def _add_bracket_best_of(
             max_by_tree.get(tree),
             winners_finals_label=winners_finals_label,
         )
+        from backend.sim.multi_elim_sim import full_split_round_label
+
+        compact_label = full_split_round_label(tree, round_number, max_by_tree.get(tree), config)
+        if compact_label:
+            row["round_label"] = compact_label
         handicap = _series_handicap_payload(config, slot_key)
         if handicap is not None:
             row["series_handicap"] = handicap
@@ -1522,8 +1537,10 @@ def _multi_elim_bracket_games_payload(
         _maybe_apply_play_in_reseed,
         _maybe_apply_winners_round_reseed,
         _maybe_pair_full_split_winners_r2,
+        _maybe_pair_full_split_continuation,
         _resolve_slot_participants,
         play_in_byes_count,
+        _compact_full_split_unused_slot,
     )
     from backend.sim.playoff_bracket import bracket_slot_sort_key
 
@@ -1542,12 +1559,16 @@ def _multi_elim_bracket_games_payload(
     play_in_byes = play_in_byes_count(config)
     if blueprint is not None:
         _maybe_pair_full_split_winners_r2(db, stage, blueprint, config, persist=False)
+        _maybe_pair_full_split_continuation(db, stage, blueprint, config, persist=False)
     me_state = config.get("me_state") or {}
     gf_pair_losses = me_state.get("gf_pair_losses") or {}
     payload: list[dict] = []
     slots_with_games: set[str] = set()
+    me_state_for_unused = config.get("me_state") or {}
     for tournament_game in games:
         if tournament_game.group_id is not None or not tournament_game.bracket_slot:
+            continue
+        if _compact_full_split_unused_slot(me_state_for_unused, tournament_game.bracket_slot):
             continue
         slots_with_games.add(tournament_game.bracket_slot)
         slot = blueprint.slots.get(tournament_game.bracket_slot)
@@ -1577,6 +1598,10 @@ def _multi_elim_bracket_games_payload(
         "slot_winners": slot_winners,
         "play_in_reseed_applied": me_state.get("play_in_reseed_applied"),
         "full_split_wr2_paired": me_state.get("full_split_wr2_paired"),
+        "full_split_l1_r2_paired": me_state.get("full_split_l1_r2_paired"),
+        "full_split_l2_r2_paired": me_state.get("full_split_l2_r2_paired"),
+        "full_split_l2_r3_paired": me_state.get("full_split_l2_r3_paired"),
+        "compact_unused_slots": me_state.get("compact_unused_slots"),
         "split_entry_losers_seeded": me_state.get("split_entry_losers_seeded"),
         "winners_reseeded_rounds": me_state.get("winners_reseeded_rounds"),
         "losers_reseeded_rounds": me_state.get("losers_reseeded_rounds"),
@@ -1584,6 +1609,8 @@ def _multi_elim_bracket_games_payload(
 
     for slot_key in sorted(blueprint.slots.keys(), key=bracket_slot_sort_key):
         if slot_key in slots_with_games:
+            continue
+        if _compact_full_split_unused_slot(display_state, slot_key):
             continue
         slot = blueprint.slots[slot_key]
         seeded = slot_teams.get(slot_key, [None, None])
@@ -1598,6 +1625,20 @@ def _multi_elim_bracket_games_payload(
             )
         if team_a_id is None and team_b_id is None:
             continue
+        # Compact Gold Cup byes and half-filled drop slots are not real series.
+        # Showing them makes the first middle round look like a later round and
+        # leaves empty losers-bracket cards.
+        from backend.sim.multi_elim_sim import _full_split_compact_active
+
+        if _full_split_compact_active(blueprint, config):
+            if team_a_id is None or team_b_id is None:
+                continue
+            if str(slot_key).startswith("L1-R2-") and not display_state.get("full_split_l1_r2_paired"):
+                continue
+            if str(slot_key).startswith("L2-R2-") and not display_state.get("full_split_l2_r2_paired"):
+                continue
+            if str(slot_key).startswith("L2-R3-") and not display_state.get("full_split_l2_r3_paired"):
+                continue
         preview = _preview_matchup_payload(
             db,
             slot_key=slot_key,
@@ -1614,6 +1655,14 @@ def _multi_elim_bracket_games_payload(
             }
         payload.append(preview)
 
+    from backend.sim.multi_elim_sim import _full_split_compact_active
+
+    if _full_split_compact_active(blueprint, config):
+        payload = [
+            row
+            for row in payload
+            if (row.get("game") or {}).get("away_team") and (row.get("game") or {}).get("home_team")
+        ]
     return payload
 
 

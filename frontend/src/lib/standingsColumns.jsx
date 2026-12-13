@@ -13,11 +13,14 @@ import { formatClubNameWithSpot } from './standings.js'
 import { entityPath } from './entityPath.js'
 import TeamMark from '../components/TeamMark.jsx'
 import { LIST_ABBR_COLUMN } from './listColumns.jsx'
+import { STANDINGS_TIPS } from './gameplayFieldTips.js'
 
 // --- Section: Constants ---
 export const STANDINGS_WIN_PCT_COLUMN = {
   key: 'win_pct',
   header: 'Win%',
+  title: STANDINGS_TIPS.winPct,
+  tip: STANDINGS_TIPS.winPct,
   sortAccessor: (row) => formatWinPct(row, { asNumber: true }),
   render: (row) => formatWinPct(row),
 }
@@ -89,6 +92,8 @@ export const STANDINGS_STAT_COLUMNS = [
   {
     key: 'games_back',
     header: 'GB',
+    title: STANDINGS_TIPS.gamesBack,
+    tip: STANDINGS_TIPS.gamesBack,
     sortAccessor: (row) => row.games_back ?? 99,
     render: (row) => {
       const gb = row.games_back
@@ -101,32 +106,40 @@ export const STANDINGS_STAT_COLUMNS = [
   {
     key: 'power_rating',
     header: 'Power',
-    title: 'Club power Elo rating (start 1500). Updates after club league and tournament games.',
+    title: STANDINGS_TIPS.power,
+    tip: STANDINGS_TIPS.power,
     sortAccessor: (row) => row.power_rating ?? 0,
     render: (row) => (row.power_rating != null ? Math.round(row.power_rating) : '—'),
   },
   {
     key: 'power_rank',
     header: 'Pwr#',
-    title: 'Global club power rank (Elo; start 1500). Separate from nation Elo.',
+    title: STANDINGS_TIPS.powerRank,
+    tip: STANDINGS_TIPS.powerRank,
     sortAccessor: (row) => row.power_rank ?? 9999,
     render: (row) => row.power_rank ?? '—',
   },
   {
     key: 'runs_scored',
     header: 'R',
+    title: STANDINGS_TIPS.runs,
+    tip: STANDINGS_TIPS.runs,
     sortAccessor: (row) => row.runs_scored ?? 0,
     render: (row) => row.runs_scored ?? '—',
   },
   {
     key: 'runs_allowed',
     header: 'RA',
+    title: STANDINGS_TIPS.runsAllowed,
+    tip: STANDINGS_TIPS.runsAllowed,
     sortAccessor: (row) => row.runs_allowed ?? 0,
     render: (row) => row.runs_allowed ?? '—',
   },
   {
     key: 'run_diff',
     header: 'RDiff',
+    title: STANDINGS_TIPS.runDiff,
+    tip: STANDINGS_TIPS.runDiff,
     sortAccessor: (row) => row.run_diff ?? 0,
     render: (row) => (row.run_diff != null ? (row.run_diff > 0 ? `+${row.run_diff}` : String(row.run_diff)) : '—'),
   },

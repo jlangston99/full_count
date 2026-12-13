@@ -15,6 +15,7 @@ import {
   ActionButton,
   AuthoringDensity,
   Field,
+  useConfirmDialog,
   FieldGrid,
   HelpList,
   HelpPanel,
@@ -41,6 +42,7 @@ import {
 } from '../lib/calendarPosition.js'
 import { defaultHostRecurrence } from '../lib/tournamentHostSites.js'
 import { YOUTH_AGE_BANDS } from '../lib/youthTournamentTemplates.js'
+import { EDIT_TOURNAMENT_TIPS } from '../lib/tournamentFieldTips.js'
 import StageGraphBuilder, { StageReorderButtons } from '../components/StageGraphBuilder.jsx'
 import { reorderStages, stageGraphErrorMessage, stageReorderLockReason } from '../lib/stageGraph.js'
 import { deleteJson, patchJson, postJson, useApiAction, useJson } from '../lib/api.js'
@@ -336,6 +338,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
   const saveAction = useApiAction((payload) => patchJson(`/api/tournaments/${tournamentId}`, payload))
   const restartAction = useApiAction((id) => postJson(`/api/tournaments/${id}/restart`, {}))
   const deleteAction = useApiAction((id) => deleteJson(`/api/tournaments/${id}`))
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
 
   const usesNationalEntrants = isNationalSourced(info)
   const usesClubEntrants = isClubSourced(info) && !isGacType(info.type)
@@ -886,12 +889,14 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
     if (validationError) return
 
     if (tournamentIsLive()) {
-      const confirmed = window.confirm(
-        'This tournament is already underway (or complete).\n\n'
+      const confirmed = await requestConfirm({
+        title: 'Save live tournament?',
+        message:
+          'This tournament is already underway (or complete).\n\n'
           + 'Editing teams or stage entrants mid-tournament will update live entries for '
           + 'affected stages and clear their schedules/results so the new field can play.\n\n'
           + 'Continue anyway?',
-      )
+      })
       if (!confirmed) return
     }
 
@@ -931,9 +936,11 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
   }
 
   async function handleRestart() {
-    const confirmed = window.confirm(
-      `Restart "${tournamentData.name}"?\n\nThis rewinds the world to the start of this tournament edition, clearing its later results and restoring the year, day, and game count to that point. Stage structure, configs, and stage-1 seeds are kept so you can sim the edition again from the beginning.`,
-    )
+    const confirmed = await requestConfirm({
+      title: 'Restart tournament?',
+      message:
+        `Restart "${tournamentData.name}"?\n\nThis rewinds the world to the start of this tournament edition, clearing its later results and restoring the year, day, and game count to that point. Stage structure, configs, and stage-1 seeds are kept so you can sim the edition again from the beginning.`,
+    })
     if (!confirmed) {
       return
     }
@@ -952,9 +959,13 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
   }
 
   async function handleDelete() {
-    const confirmed = window.confirm(
-      `Delete "${tournamentData.name}"?\n\nThis removes the tournament, its stages, bracket games, and linked game records. This cannot be undone.`,
-    )
+    const confirmed = await requestConfirm({
+      title: 'Delete tournament?',
+      message:
+        `Delete "${tournamentData.name}"?\n\nThis removes the tournament, its stages, bracket games, and linked game records. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    })
     if (!confirmed) {
       return
     }
@@ -975,10 +986,11 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
         title={tournamentData.name}
         subtitle="Update name, entrants, stages, advancement rules, and downstream berths."
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="edit-tournament-chrome flex flex-wrap items-center gap-2">
             <HelpPanel
               title="Edit tournament"
               summary="Update name, entrants, stages, advancement rules, and downstream berths. Header actions: Create, Clone, Restart, Delete, Save, View."
+              triggerClassName={authoringChromeClass('default', 'shrink-0')}
             >
               <HelpText>
                 Validation errors stay above the form. Berth recipes and on-field rules stay closed until you open them.
@@ -1081,14 +1093,22 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
             <Field label="Tournament Name" hint="Required">
               <TextInput value={info.name} onChange={(event) => updateInfo('name', event.target.value)} />
             </Field>
-            <Field label="Abbreviation" hint="Short code for directories and logos (e.g. WC, OLY)">
+            <Field
+              label="Abbreviation"
+              hint="Short code for directories and logos (e.g. WC, OLY)"
+              tip={EDIT_TOURNAMENT_TIPS.abbreviation}
+            >
               <TextInput
                 value={info.abbreviation || ''}
                 onChange={(event) => updateInfo('abbreviation', event.target.value)}
                 placeholder="WC"
               />
             </Field>
-            <Field label="Prestige" hint="1–10 — how important this event is (Elo + Legacy pots)">
+            <Field
+              label="Prestige"
+              hint="1–10 — how important this event is (Elo + Legacy pots)"
+              tip={EDIT_TOURNAMENT_TIPS.prestige}
+            >
               <SelectInput value={info.prestige ?? '5'} onChange={(event) => updateInfo('prestige', event.target.value)}>
                 {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
                   <option key={value} value={String(value)}>
@@ -1097,21 +1117,33 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Tournament Type">
+            <Field label="Tournament Type" tip={EDIT_TOURNAMENT_TIPS.type}>
               <SelectInput value={info.type} onChange={(event) => updateInfo('type', event.target.value)}>
                 {tournamentTypeOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Team Source" hint={isTeamSourceLocked(info.type) ? teamSourceLockHint(info.type) : undefined}>
+            <Field
+              label="Team Source"
+              hint={isTeamSourceLocked(info.type) ? teamSourceLockHint(info.type) : undefined}
+              tip={
+                isTeamSourceLocked(info.type)
+                  ? teamSourceLockHint(info.type)
+                  : EDIT_TOURNAMENT_TIPS.teamSourceUnlocked
+              }
+            >
               <SelectInput value={info.team_source} disabled={isTeamSourceLocked(info.type)} onChange={(event) => updateInfo('team_source', event.target.value)}>
                 {teamSourceOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Age band" hint="U18 and U21 only. There is no U15.">
+            <Field
+              label="Age band"
+              hint="U18 and U21 only. There is no U15."
+              tip={EDIT_TOURNAMENT_TIPS.ageBand}
+            >
               <SelectInput value={info.age_band || ''} onChange={(event) => updateInfo('age_band', event.target.value)}>
                 {YOUTH_AGE_BANDS.map((option) => (
                   <option key={option.value || 'open'} value={option.value}>
@@ -1120,10 +1152,14 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Season">
+            <Field label="Season" tip={EDIT_TOURNAMENT_TIPS.season}>
               <TextInput type="number" min="1900" value={info.season} onChange={(event) => updateInfo('season', event.target.value)} />
             </Field>
-            <Field label="Calendar position" hint="Every slot on the year list. Leave this on the current spot unless you want to move the event.">
+            <Field
+              label="Calendar position"
+              hint="Every slot on the year list. Leave this on the current spot unless you want to move the event."
+              tip={EDIT_TOURNAMENT_TIPS.calendarPosition}
+            >
               <SelectInput
                 value={resolveCalendarPositionValue(
                   info.insert_after_schedule_id,
@@ -1145,14 +1181,14 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                 ))}
               </SelectInput>
             </Field>
-            <Field label="Status">
+            <Field label="Status" tip={EDIT_TOURNAMENT_TIPS.status}>
               <SelectInput value={info.status} onChange={(event) => updateInfo('status', event.target.value)}>
                 <option value="upcoming">Upcoming</option>
                 <option value="active">Active</option>
                 <option value="complete">Complete</option>
               </SelectInput>
             </Field>
-            <Field label="Logo Path">
+            <Field label="Logo Path" tip={EDIT_TOURNAMENT_TIPS.logoPath}>
               <TextInput value={info.logo_path} onChange={(event) => updateInfo('logo_path', event.target.value)} placeholder="Optional asset path" />
             </Field>
           </FieldGrid>
@@ -1160,6 +1196,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
             <ToggleField
               label="Recurring event"
               hint="When on, this tournament returns on a fixed cadence across seasons."
+              tip={EDIT_TOURNAMENT_TIPS.recurring}
               checked={info.is_recurring}
               onChange={(value) => {
                 updateInfo('is_recurring', value)
@@ -1171,6 +1208,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
             <Field
               label="Cadence (years)"
               hint={info.is_recurring ? 'Years between editions (1 = every year)' : 'Turn on Recurring event to edit'}
+              tip={EDIT_TOURNAMENT_TIPS.cadence}
             >
               <TextInput
                 type="number"
@@ -1328,21 +1366,21 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                 <Field label="Name">
                   <TextInput value={stage.name} onChange={(event) => updateStage(stageIndex, 'name', event.target.value)} />
                 </Field>
-                <Field label="Format">
+                <Field label="Format" tip={EDIT_TOURNAMENT_TIPS.stageFormat}>
                   <SelectInput value={stage.format} onChange={(event) => updateStage(stageIndex, 'format', event.target.value)}>
                     {stageFormatOptions.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                   </SelectInput>
                 </Field>
-                <Field label="Status">
+                <Field label="Status" tip={EDIT_TOURNAMENT_TIPS.stageStatus}>
                   <SelectInput value={stage.status} onChange={(event) => updateStage(stageIndex, 'status', event.target.value)}>
                     {stageStatusOptions.map((option) => (
                       <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                   </SelectInput>
                 </Field>
-                <Field label="Current bracket round">
+                <Field label="Current bracket round" tip={EDIT_TOURNAMENT_TIPS.bracketRound}>
                   <TextInput value={stage.current_bracket_round} onChange={(event) => updateStage(stageIndex, 'current_bracket_round', event.target.value)} />
                 </Field>
               </FieldGrid>
@@ -1397,7 +1435,11 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                   stage.advancement_rules.map((rule, ruleIndex) => (
                     <div key={rule.id || ruleIndex} className="mb-3 space-y-3 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3">
                       <FieldGrid>
-                        <Field label="From group" hint="ALL GROUPS or a named pool">
+                        <Field
+                          label="From group"
+                          hint="ALL GROUPS or a named pool"
+                          tip={EDIT_TOURNAMENT_TIPS.fromGroup}
+                        >
                           <SelectInput
                             value={rule.from_group}
                             onChange={(event) => updateAdvancementRule(stageIndex, ruleIndex, 'from_group', event.target.value)}
@@ -1411,20 +1453,20 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                             ))}
                           </SelectInput>
                         </Field>
-                        <Field label="Qualifier type">
+                        <Field label="Qualifier type" tip={EDIT_TOURNAMENT_TIPS.advancementType}>
                           <SelectInput value={rule.qualifier_type} onChange={(event) => updateAdvancementRule(stageIndex, ruleIndex, 'qualifier_type', event.target.value)}>
                             {advancementQualifierTypes.map((type) => (
                               <option key={type} value={type}>{type}</option>
                             ))}
                           </SelectInput>
                         </Field>
-                        <Field label="Spots">
+                        <Field label="Spots" tip={EDIT_TOURNAMENT_TIPS.advancementSpots}>
                           <TextInput value={rule.spots} onChange={(event) => updateAdvancementRule(stageIndex, ruleIndex, 'spots', event.target.value)} />
                         </Field>
-                        <Field label="To stage #">
+                        <Field label="To stage #" tip={EDIT_TOURNAMENT_TIPS.toStage}>
                           <TextInput value={rule.to_stage} onChange={(event) => updateAdvancementRule(stageIndex, ruleIndex, 'to_stage', event.target.value)} />
                         </Field>
-                        <Field label="To group">
+                        <Field label="To group" tip={EDIT_TOURNAMENT_TIPS.toGroup}>
                           <SelectInput
                             value={rule.to_group}
                             onChange={(event) => updateAdvancementRule(stageIndex, ruleIndex, 'to_group', event.target.value)}
@@ -1489,7 +1531,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
               <div key={spot.id || index} className="mb-4 space-y-3 rounded-2xl border border-slate-800/80 bg-slate-950/60 p-4">
                 <p className="text-xs text-cyan-300/90">Feeds into → {berthTargetLabel(spot, targetSeriesOptions)}</p>
                 <FieldGrid>
-                  <Field label="Destination tournament">
+                  <Field label="Destination tournament" tip={EDIT_TOURNAMENT_TIPS.berthDestination}>
                     <SelectInput
                       value={spot.target_series_key || TARGET_TOURNAMENT_SELF}
                       onChange={(event) => updateQualifierSpot(index, 'target_series_key', event.target.value)}
@@ -1501,7 +1543,11 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                       ))}
                     </SelectInput>
                   </Field>
-                  <Field label="Edition" hint="Covers destination editions until this event plays again">
+                  <Field
+                    label="Edition"
+                    hint="Covers destination editions until this event plays again"
+                    tip={EDIT_TOURNAMENT_TIPS.berthEdition}
+                  >
                     <SelectInput
                       value={spot.edition || BERTH_EDITION_THIS}
                       onChange={(event) => updateQualifierSpot(index, 'edition', event.target.value)}
@@ -1510,7 +1556,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                       <option value={BERTH_EDITION_NEXT}>Next edition</option>
                     </SelectInput>
                   </Field>
-                  <Field label="Qualifier type">
+                  <Field label="Qualifier type" tip={EDIT_TOURNAMENT_TIPS.berthType}>
                     <SelectInput value={spot.qualifier_type} onChange={(event) => updateQualifierSpot(index, 'qualifier_type', event.target.value)}>
                       <option value="">Select type</option>
                       {downstreamQualifierTypes.map((type) => (
@@ -1518,7 +1564,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
                       ))}
                     </SelectInput>
                   </Field>
-                  <Field label="Spots">
+                  <Field label="Spots" tip={EDIT_TOURNAMENT_TIPS.berthSpots}>
                     <TextInput value={spot.spots} onChange={(event) => updateQualifierSpot(index, 'spots', event.target.value)} />
                   </Field>
                   <Field label="Notes" className="col-span-full">
@@ -1542,7 +1588,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
           </ActionButton>
         </Panel>
 
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-800/80 pt-4">
+        <div className="edit-tournament-chrome flex flex-wrap items-center justify-end gap-3 border-t border-slate-800/80 pt-4">
           <ActionButton
             type="submit"
             tone="save"
@@ -1552,6 +1598,7 @@ function EditTournamentForm({ tournamentId, tournamentData, leagues, tournaments
           </ActionButton>
         </div>
       </form>
+      {confirmDialog}
     </div>
     </AuthoringDensity>
   )

@@ -930,8 +930,14 @@ def _fill_team_roster(
     counts = Counter(player.position for player in active_players)
     target_counts = Counter(TARGET_ROSTER_SHAPE)
     drafted_names: list[str] = []
-    neighbors_by_id = _nation_neighbor_lookup(db)
-    nations_by_name = {row.name: row for row in db.scalars(select(Nation)).all()}
+    neighbors_by_id = db.info.get("dev_neighbor_lookup")
+    if not isinstance(neighbors_by_id, dict):
+        neighbors_by_id = _nation_neighbor_lookup(db)
+        db.info["dev_neighbor_lookup"] = neighbors_by_id
+    nations_by_name = db.info.get("dev_nations_by_name")
+    if not isinstance(nations_by_name, dict):
+        nations_by_name = {row.name: row for row in db.scalars(select(Nation)).all()}
+        db.info["dev_nations_by_name"] = nations_by_name
 
     league_region = league.region if league else "WORLD"
     # Imported inside the fill so free agency can call this without a cycle

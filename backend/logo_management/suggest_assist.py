@@ -7,6 +7,8 @@ Ports standalone suggest.py heuristics (OCR letter/location, opaque-name
 rename, visual folder ranking) into Full Count category IDs. Optional
 refine (SIM-542) is an in-game CLIP text+vision pass behind a feature
 flag default OFF. Callers pass llm_refine=True. No cloud API key.
+Refine also uses filename tokens and persisted accept/reject history
+as suggestion evidence. CLIP weights are not retrained.
 
 Graceful degrade: missing Tesseract / onnxruntime / embed index → empty
 visual/OCR fields; callers still get heuristic-only proposals. Cloud LLM
@@ -26,6 +28,32 @@ DEFAULT_TOP_K = 8
 DEFAULT_PRECHECK_THRESHOLD = 0.55
 LOW_CONFIDENCE_GAP = 0.08
 LOW_CONFIDENCE_TOP = 0.50
+
+_GENERIC_FILENAME_TOKENS = frozenset(
+    {
+        "logo",
+        "logos",
+        "image",
+        "images",
+        "img",
+        "copy",
+        "untitled",
+        "download",
+        "team",
+        "teams",
+        "file",
+        "final",
+        "new",
+        "png",
+        "jpg",
+        "jpeg",
+        "webp",
+    }
+)
+FILENAME_MATCH_SCORE = 0.86
+HISTORY_ACCEPT_BOOST = 0.10
+HISTORY_REJECT_PENALTY = 0.22
+REFINE_TOP_N = 5
 
 _OPAQUE_STEM_RE = re.compile(
     r"^(?:"
@@ -348,32 +376,222 @@ def suggest_config_from_env(*, llm_refine: bool = False) -> SuggestConfig:
     )
 
 
+def filename_tokens(path_or_name: str | Path) -> list[str]:
+    """Distinctive tokens from a logo filename stem (andover_knights → andover, knights)."""
+    stem = Path(str(path_or_name)).stem
+    tokens: list[str] = []
+    seen: set[str] = set()
+    for raw in re.split(r"[_\-\s.]+", stem):
+        token = re.sub(r"[^A-Za-z0-9]", "", raw).lower()
+        if len(token) < 3 or token.isdigit() or token in _GENERIC_FILENAME_TOKENS:
+            continue
+        if token not in seen:
+            seen.add(token)
+            tokens.append(token)
+    return tokens
+
+
+def folder_name_tokens(folder: str) -> set[str]:
+    cleaned = re.sub(r"^!+", "", folder or "").replace("_", " ")
+    return {
+        token.lower()
+        for token in re.findall(r"[A-Za-z0-9]+", cleaned)
+        if len(token) >= 3 and token.lower() not in _GENERIC_FILENAME_TOKENS
+    }
+
+
+def filename_folder_matches(
+    path_or_name: str | Path,
+    folders: list[str],
+) -> list[tuple[str, float, set[str]]]:
+    """Existing tags whose name shares a filename token (knights → man knights)."""
+    file_toks = set(filename_tokens(path_or_name))
+    if not file_toks:
+        return []
+    matches: list[tuple[str, float, set[str]]] = []
+    for folder in folders:
+        overlap = file_toks & folder_name_tokens(folder)
+        if not overlap:
+            continue
+        score = min(0.95, FILENAME_MATCH_SCORE + 0.04 * (len(overlap) - 1))
+        matches.append((folder, score, overlap))
+    matches.sort(key=lambda item: (item[1], item[0].lower()), reverse=True)
+    return matches
+
+
+def _folder_labels_from_record(record: dict[str, Any], *, applied: bool) -> list[str]:
+    labels: list[str] = []
+    if applied:
+        for item in record.get("applied_folders") or []:
+            name = item.get("folder") if isinstance(item, dict) else item
+            if name:
+                labels.append(str(name))
+    if labels:
+        return labels
+    for item in record.get("folders") or []:
+        if isinstance(item, dict) and item.get("folder"):
+            labels.append(str(item["folder"]))
+        elif isinstance(item, str) and item.strip():
+            labels.append(item.strip())
+    return labels
+
+
+def history_folder_adjustments(
+    path_or_name: str | Path,
+    folders: list[str],
+    *,
+    db_path: str | Path | None = None,
+) -> dict[str, float]:
+    """Boost accepted tags / penalize rejected tags for similar filename tokens."""
+    current = set(filename_tokens(path_or_name))
+    if not current:
+        return {}
+    from backend.logo_management import suggestion_store
+
+    records = suggestion_store.list_learning_records(
+        db_path=Path(db_path) if db_path is not None else None
+    )
+    if not records:
+        return {}
+
+    folder_set = {name.lower(): name for name in folders}
+    adjustments: dict[str, float] = {}
+    for record in records:
+        prior = set(filename_tokens(record.get("filename") or ""))
+        shared = current & prior
+        if not shared:
+            continue
+        status = record.get("status")
+        if status in {suggestion_store.STATUS_APPROVED, suggestion_store.STATUS_EDITED}:
+            for label in _folder_labels_from_record(record, applied=True):
+                key = folder_set.get(label.lower())
+                if not key:
+                    continue
+                adjustments[key] = adjustments.get(key, 0.0) + HISTORY_ACCEPT_BOOST
+        elif status == suggestion_store.STATUS_REJECTED:
+            for label in _folder_labels_from_record(record, applied=False):
+                key = folder_set.get(label.lower())
+                if not key:
+                    continue
+                adjustments[key] = adjustments.get(key, 0.0) - HISTORY_REJECT_PENALTY
+    return adjustments
+
+
+def _refine_candidate_names(
+    candidates: list[FolderSuggestion],
+    all_theme_folders: list[str],
+    filename_matches: list[tuple[str, float, set[str]]],
+) -> list[str]:
+    names: list[str] = []
+    seen: set[str] = set()
+
+    def _add(name: str) -> None:
+        key = name.strip()
+        if not key or key.lower() in seen:
+            return
+        seen.add(key.lower())
+        names.append(key)
+
+    for folder, _score, _overlap in filename_matches:
+        _add(folder)
+    for cand in candidates[:12]:
+        _add(cand.folder)
+    extras = 0
+    for name in all_theme_folders:
+        if name.lower() in seen:
+            continue
+        _add(name)
+        extras += 1
+        if extras >= 40:
+            break
+    return names
+
+
 def refine_with_llm(
     image_path: str | Path,
     candidates: list[FolderSuggestion],
     all_theme_folders: list[str],
     cfg: SuggestConfig,
+    *,
+    db_path: str | Path | None = None,
 ) -> list[FolderSuggestion] | None:
-    """Optional in-game CLIP refine — off unless llm_refine is enabled (SIM-542)."""
+    """Optional in-game CLIP refine — off unless llm_refine is enabled (SIM-542).
+
+    Filename tokens and prior accept/reject history are blended with CLIP
+    scores so a name like andover_knights can surface an existing Knights tag.
+    """
     if not cfg.llm_refine:
         return None
 
-    candidate_names = [c.folder for c in candidates[:12]]
-    theme_sample = candidate_names + [
-        n for n in all_theme_folders if n not in candidate_names
-    ][:40]
-    if not theme_sample:
+    theme_folders = list(dict.fromkeys([*all_theme_folders, *[c.folder for c in candidates]]))
+    filename_matches = filename_folder_matches(image_path, theme_folders)
+    history = history_folder_adjustments(image_path, theme_folders, db_path=db_path)
+    sample = _refine_candidate_names(candidates, all_theme_folders, filename_matches)
+    if not sample and not filename_matches:
         return None
-    scored = clip_text.score_folders_for_image(image_path, theme_sample)
-    if not scored:
+
+    scored = clip_text.score_folders_for_image(image_path, sample) if sample else []
+    clip_map = {name: float(score) for name, score in scored}
+    match_map = {folder: score for folder, score, _overlap in filename_matches}
+
+    combined: dict[str, tuple[float, str]] = {}
+    for name in dict.fromkeys([*match_map, *clip_map, *history]):
+        clip_score = clip_map.get(name)
+        file_score = match_map.get(name)
+        hist = history.get(name, 0.0)
+        if file_score is not None:
+            base = max(file_score, clip_score or 0.0)
+            reason = "filename" if (clip_score is None or file_score >= clip_score) else "clip-local"
+            if hist:
+                reason = "history" if abs(hist) >= HISTORY_ACCEPT_BOOST else reason
+        elif clip_score is not None:
+            base = clip_score
+            reason = "clip-local"
+            if hist:
+                reason = "history"
+        else:
+            continue
+        score = max(0.0, min(1.0, base + hist))
+        combined[name] = (score, reason)
+
+    if match_map:
+        unrelated = [
+            score
+            for name, (score, _reason) in combined.items()
+            if name not in match_map
+        ]
+        floor = (max(unrelated) + 0.03) if unrelated else FILENAME_MATCH_SCORE
+        for name in match_map:
+            if name not in combined:
+                continue
+            score, reason = combined[name]
+            boosted = max(score, min(0.99, floor))
+            if history.get(name, 0.0) > 0:
+                boosted = min(0.99, boosted + HISTORY_ACCEPT_BOOST)
+            combined[name] = (boosted, "history" if history.get(name) else reason)
+
+    if not combined:
         return None
+
+    ranked = sorted(combined.items(), key=lambda item: item[1][0], reverse=True)
+    # Keep filename-matched tags even if CLIP ranked unrelated names higher.
+    keep: list[str] = [name for name, _score, _ov in filename_matches]
+    for name, _pair in ranked:
+        if name not in keep:
+            keep.append(name)
+        if len(keep) >= REFINE_TOP_N:
+            break
+    keep = keep[: max(REFINE_TOP_N, len(filename_matches))]
+    keep.sort(key=lambda name: combined[name][0], reverse=True)
+
     out: list[FolderSuggestion] = []
-    for name, score in scored[:3]:
+    for name in keep:
+        score, reason = combined[name]
         out.append(
             FolderSuggestion(
                 folder=name,
                 score=score,
-                reason="clip-local",
+                reason=reason,
                 precheck=score >= cfg.precheck_threshold,
             )
         )
@@ -491,12 +709,24 @@ def assist_for_image(
                 if embed_index.is_letter_folder(s.folder)
                 or embed_index.is_text_special_folder(s.folder)
             ]
-            folders = _merge_suggestions(
-                [(s.folder, s.score) for s in refined],
-                special_keep,
-                threshold=cfg.precheck_threshold,
-                top_k=cfg.top_k,
-            )
+            # Keep refine reasons (filename / history / clip-local) instead of
+            # collapsing them back to "visual".
+            by_folder: dict[str, FolderSuggestion] = {s.folder: s for s in refined}
+            for spec in special_keep:
+                existing = by_folder.get(spec.folder)
+                if existing is None or spec.score > existing.score:
+                    by_folder[spec.folder] = spec
+                elif existing is not None:
+                    existing.precheck = existing.precheck or spec.precheck
+            folders = sorted(by_folder.values(), key=lambda s: s.score, reverse=True)
+            themes = [s for s in folders if embed_index.is_theme_folder(s.folder)]
+            if themes:
+                top = themes[0]
+                second = themes[1].score if len(themes) > 1 else 0.0
+                gap = top.score - second
+                top.precheck = top.precheck or top.score >= cfg.precheck_threshold or (
+                    top.score >= cfg.precheck_threshold * 0.75 and gap >= 0.08
+                )
             llm_used = True
             low = _is_low_confidence(folders)
         else:

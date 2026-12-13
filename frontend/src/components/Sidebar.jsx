@@ -7,7 +7,6 @@
  */
 import { Link, useLocation } from 'react-router-dom'
 
-import { collapseToggleClass } from './CollapsibleSection.jsx'
 import LogoBadge from './LogoBadge.jsx'
 import { useJson } from '../lib/api.js'
 import { APP_DISPLAY_NAME, APP_MARK_PATH } from '../lib/branding.js'
@@ -88,7 +87,6 @@ function Sidebar({
   open,
   collapsed = false,
   onClose,
-  onToggleCollapse,
   saveName = 'Worldwide Federation',
   saveBusy = false,
   onSaveWorld,
@@ -148,17 +146,6 @@ function Sidebar({
               <span className="block truncate">{saveLabel}</span>
             </h1>
           </div>
-          {onToggleCollapse ? (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? 'Show navigation' : 'Hide navigation'}
-              className={`${collapseToggleClass} hidden xl:inline-flex`}
-            >
-              {collapsed ? 'Show ▸' : 'Hide ◂'}
-            </button>
-          ) : null}
         </div>
 
         <div className="mt-6 min-h-0 flex-1 space-y-6 overflow-y-auto">

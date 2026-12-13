@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react'
 
+import { HelpTip } from './AuthoringKit.jsx'
 import { patchJson, useJson } from '../lib/api.js'
 import {
   commissionerLadderRows,
@@ -248,7 +249,13 @@ export default function BqSpreadSetting() {
           onChange={(event) => toggleFreeze(event.target.checked)}
         />
         <span>
-          Freeze baseball quality
+          <span className="inline-flex items-center gap-1">
+            Freeze baseball quality
+            <HelpTip
+              content="On stops stored nation baseball quality from rising. Max climb 0.25 means a nation can rise at most a quarter-rung this offseason; Freeze sets that climb and neighbor leak to 0. Off restores the slow historic climb."
+              label="About freezing baseball quality"
+            />
+          </span>
           <span className="mt-1 block text-xs font-normal normal-case tracking-normal text-ink-muted">
             Sets Max climb and Neighbor leak to 0 so stored nation BQ cannot rise from milestones or
             contagion. Uncheck to restore a slow historic climb (1.0 / 0.25).
@@ -257,7 +264,13 @@ export default function BqSpreadSetting() {
       </label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-          Max climb / offseason
+          <span className="inline-flex items-center gap-1">
+            Max climb / offseason
+            <HelpTip
+              content="Largest baseball-quality rise a nation can take in one offseason. Example: 0.25 means at most a quarter-rung. 0 stops climbs. Freeze also forces this to 0."
+              label="About max climb"
+            />
+          </span>
           <input
             aria-label="Max climb per offseason"
             type="number"
@@ -272,7 +285,13 @@ export default function BqSpreadSetting() {
           />
         </label>
         <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-          Neighbor leak
+          <span className="inline-flex items-center gap-1">
+            Neighbor leak
+            <HelpTip
+              content="How much a stronger neighbor can pull a nation's baseball quality upward. Example: 0.25 lets a qualifying neighbor add at most a quarter-rung. 0 turns contagion off."
+              label="About neighbor leak"
+            />
+          </span>
           <input
             aria-label="Neighbor leak"
             type="number"
@@ -287,7 +306,13 @@ export default function BqSpreadSetting() {
           />
         </label>
         <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-          Neighbor sources
+          <span className="inline-flex items-center gap-1">
+            Neighbor sources
+            <HelpTip
+              content="Land borders only counts nations that share a border. Land borders and same club league also counts nations whose clubs share a league, even without a border."
+              label="About neighbor sources"
+            />
+          </span>
           <select
             aria-label="Neighbor sources"
             className={fieldClass}
@@ -305,7 +330,13 @@ export default function BqSpreadSetting() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-          Leak trigger
+          <span className="inline-flex items-center gap-1">
+            Leak trigger
+            <HelpTip
+              content="New rung this year, neighbor at least 2 tiers higher: leak starts only after a nation earns a new rung and a neighbor is two or more tiers above it. Eligible above current, any stronger neighbor: any neighbor already above the current rung can leak."
+              label="About leak trigger"
+            />
+          </span>
           <select
             aria-label="Leak trigger"
             className={fieldClass}
@@ -335,7 +366,13 @@ export default function BqSpreadSetting() {
           }
         />
         <span>
-          Leak once per rung
+          <span className="inline-flex items-center gap-1">
+            Leak once per rung
+            <HelpTip
+              content="On: a nation can take neighbor leak only once while it sits on a given rung. Off: leak can apply again on later offseasons. Confirm still gates the write."
+              label="About leak once per rung"
+            />
+          </span>
           <span className="mt-1 block text-xs font-normal normal-case tracking-normal text-ink-muted">
             A rung can take neighbor leak one time. The offseason report still asks you to confirm before
             anything is written.
@@ -361,7 +398,13 @@ export default function BqSpreadSetting() {
         {adding ? (
           <div className="flex flex-wrap items-end gap-2 border border-rule bg-paper-deep px-3 py-2">
             <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-              Recipe
+              <span className="inline-flex items-center gap-1">
+                Recipe
+                <HelpTip
+                  content="The result that earns this milestone. Pick one recipe, then set its knobs. Compound combines at least two existing custom milestones. Example: a clubs recipe can require a nation to place a club in a named event."
+                  label="About milestone recipe"
+                />
+              </span>
               <select
                 aria-label="New milestone kind"
                 className={fieldClass}
@@ -411,7 +454,13 @@ export default function BqSpreadSetting() {
                 )}
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-                    Operator
+                    <span className="inline-flex items-center gap-1">
+                      Operator
+                      <HelpTip
+                        content="Any: the compound is met when at least one selected condition is met. N of M: the compound is met only when the required number of selected conditions are met. Example: N of M with required 2 needs two of the checked conditions."
+                        label="About compound operator"
+                      />
+                    </span>
                     <select
                       aria-label="Compound milestone operator"
                       className={fieldClass}
@@ -424,7 +473,13 @@ export default function BqSpreadSetting() {
                   </label>
                   {compoundOperator === 'n_of' ? (
                     <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-                      Required
+                      <span className="inline-flex items-center gap-1">
+                        Required
+                        <HelpTip
+                          content="How many of the selected conditions must be true for N of M. Example: 2 means two of the checked conditions must be met."
+                          label="About required compound conditions"
+                        />
+                      </span>
                       <input
                         aria-label="Required compound conditions"
                         type="number"
@@ -491,7 +546,13 @@ export default function BqSpreadSetting() {
               </p>
             ) : null}
             <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
-              Rung
+              <span className="inline-flex items-center gap-1">
+                Rung
+                <HelpTip
+                  content="Baseball-quality tier this milestone grants. A nation keeps the highest rung it has earned. Rung 0 grants nothing. Example: rung 4 is higher than rung 2, so a nation that has both stays at 4."
+                  label="About milestone rung"
+                />
+              </span>
               <select
                 aria-label="New milestone rung"
                 className={`w-24 ${fieldClass}`}

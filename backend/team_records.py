@@ -265,19 +265,30 @@ def build_intl_career_record_lookup(
     }
 
 
+def _intl_career_lookup(db: Session) -> dict[int, tuple[int, int, int]]:
+    cached = db.info.get("sim545_intl_career")
+    if isinstance(cached, dict):
+        return cached
+    lookup = build_intl_career_record_lookup(db)
+    db.info["sim545_intl_career"] = lookup
+    return lookup
+
+
 def build_intl_career_record(db: Session, team_id: int) -> tuple[int, int, int]:
     """Career (wins, losses, seasons) across all finalized tournament games for one national team."""
-    return build_intl_career_record_lookup(db, team_ids={team_id}).get(team_id, (0, 0, 0))
+    return _intl_career_lookup(db).get(team_id, (0, 0, 0))
 
 
-def build_intl_season_records_for_team(db: Session, team_id: int) -> dict[int, tuple[int, int]]:
-    """Per-season (wins, losses) from finalized international games for one national team."""
-    wins: dict[int, int] = defaultdict(int)
-    losses: dict[int, int] = defaultdict(int)
+def _intl_season_records_lookup(db: Session) -> dict[int, dict[int, tuple[int, int]]]:
+    """All national-team season W-L, built once so Confirm does not rescan games per nation."""
+    cached = db.info.get("sim545_intl_season_records")
+    if isinstance(cached, dict):
+        return cached
+    wins: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    losses: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
     query = select(Game).where(
         Game.status == "final",
         Game.league_id.is_(None),
-        or_(Game.home_team_id == team_id, Game.away_team_id == team_id),
     )
     for game in db.scalars(query):
         if game.season is None:
@@ -289,12 +300,22 @@ def build_intl_season_records_for_team(db: Session, team_id: int) -> dict[int, t
         home_won = home_score > away_score
         winner_id = game.home_team_id if home_won else game.away_team_id
         loser_id = game.away_team_id if home_won else game.home_team_id
-        if winner_id == team_id:
-            wins[game.season] += 1
-        if loser_id == team_id:
-            losses[game.season] += 1
-    seasons = set(wins) | set(losses)
-    return {season: (wins.get(season, 0), losses.get(season, 0)) for season in seasons}
+        wins[winner_id][int(game.season)] += 1
+        losses[loser_id][int(game.season)] += 1
+    lookup: dict[int, dict[int, tuple[int, int]]] = {}
+    for team_id in set(wins) | set(losses):
+        seasons = set(wins.get(team_id, {})) | set(losses.get(team_id, {}))
+        lookup[team_id] = {
+            season: (wins.get(team_id, {}).get(season, 0), losses.get(team_id, {}).get(season, 0))
+            for season in seasons
+        }
+    db.info["sim545_intl_season_records"] = lookup
+    return lookup
+
+
+def build_intl_season_records_for_team(db: Session, team_id: int) -> dict[int, tuple[int, int]]:
+    """Per-season (wins, losses) from finalized international games for one national team."""
+    return dict(_intl_season_records_lookup(db).get(int(team_id), {}))
 
 
 def apply_team_records(teams: list[Team], lookup: dict[int, tuple[int, int]]) -> None:

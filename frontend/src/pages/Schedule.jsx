@@ -10,10 +10,12 @@ import { Link } from 'react-router-dom'
 
 import { ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
 import MatchupMark from '../components/MatchupMark.jsx'
+import { HelpTip } from '../components/AuthoringKit.jsx'
 import PillBadge from '../components/PillBadge.jsx'
 import SeasonFilter from '../components/SeasonFilter.jsx'
 import { useJson } from '../lib/api.js'
 import { formatSimWhen, statusLabel } from '../lib/format.js'
+import { RESULTS_TIPS } from '../lib/gameplayFieldTips.js'
 import { useSeasonSelection } from '../lib/season.js'
 import {
   buildScheduleUrl,
@@ -58,7 +60,12 @@ function ScheduleGameCard({ game }) {
             <span>{game.competition_name}</span>
           )
         ) : null}
-        {game.series_game_number != null ? <span>G{game.series_game_number}</span> : null}
+        {game.series_game_number != null ? (
+          <span className="inline-flex items-center gap-1">
+            G{game.series_game_number}
+            <HelpTip content={RESULTS_TIPS.seriesGame} label="About series game number" />
+          </span>
+        ) : null}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {game.status !== 'final' ? (

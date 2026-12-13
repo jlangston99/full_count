@@ -1,6 +1,6 @@
 /*
- * Player List filters. Uses the live directory endpoints (pro, amateurs, free agents).
- * Hall of Fame ids come from /api/hof. Retired-number ids come from club profiles.
+ * Player List filters. Directory rows come from GET /api/players/directory.
+ * Stored names are one string: first token is the first name, the rest is last name.
  */
 
 export const PLAYER_POSITIONS = ['C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'SP', 'RP', 'CL']
@@ -12,65 +12,132 @@ export const PLAYER_STATUSES = [
   { value: 'retired', label: 'Retired' },
 ]
 
+export const DIRECTORY_PAGE_SIZE = 250
+
+/** Wait this long after the last search keystroke before writing q/location to the URL. */
+export const PLAYER_SEARCH_DEBOUNCE_MS = 250
+
+/**
+ * Full-page loading only on the first directory fetch. Later query-path changes
+ * keep the Player List filter bar mounted so search inputs keep focus.
+ */
+export function playerListShowsFullPageLoading({ loading, hasData, hasLoadedOnce }) {
+  if (hasLoadedOnce) return false
+  return Boolean(loading && !hasData)
+}
+
 export function emptyPlayerFilters() {
   return {
-    status: 'pro',
+    all: false,
+    roster: true,
+    retired: false,
+    q: '',
+    location: '',
     nationId: '',
+    nationIdB: '',
     position: '',
     minAge: '',
     maxAge: '',
     hof: '',
     retiredNumber: '',
+    page: 1,
   }
 }
 
+function truthyFlag(value, fallback) {
+  if (value == null || value === '') return fallback
+  const text = String(value).toLowerCase()
+  if (text === '1' || text === 'true' || text === 'yes' || text === 'on') return true
+  if (text === '0' || text === 'false' || text === 'no' || text === 'off') return false
+  return fallback
+}
+
 export function filtersFromSearch(params) {
-  const status = params.get('status') || 'pro'
+  const legacy = params.get('status')
+  let all = truthyFlag(params.get('all'), false)
+  let roster = truthyFlag(params.get('roster'), true)
+  let retired = truthyFlag(params.get('retired'), false)
+  if (legacy === 'retired') {
+    roster = false
+    retired = true
+  } else if (legacy === 'free_agent') {
+    roster = false
+    retired = false
+  } else if (legacy === 'amateur') {
+    all = true
+  } else if (legacy === 'pro') {
+    roster = true
+    retired = false
+  }
+  const page = Number(params.get('page') || 1)
   return {
-    status: PLAYER_STATUSES.some((item) => item.value === status) ? status : 'pro',
+    all,
+    roster,
+    retired,
+    q: params.get('q') || '',
+    location: params.get('location') || '',
     nationId: params.get('nation_id') || '',
+    nationIdB: params.get('nation_id_b') || '',
     position: params.get('position') || '',
     minAge: params.get('min_age') || '',
     maxAge: params.get('max_age') || '',
     hof: params.get('hof') || '',
     retiredNumber: params.get('retired_number') || '',
+    page: Number.isFinite(page) && page > 0 ? Math.trunc(page) : 1,
   }
 }
 
 export function searchFromFilters(filters) {
   const params = new URLSearchParams()
-  if (filters.status && filters.status !== 'pro') params.set('status', filters.status)
+  if (filters.all) params.set('all', '1')
+  if (!filters.roster) params.set('roster', '0')
+  if (filters.retired) params.set('retired', '1')
+  if (filters.q) params.set('q', filters.q)
+  if (filters.location) params.set('location', filters.location)
   if (filters.nationId) params.set('nation_id', filters.nationId)
+  if (filters.nationIdB) params.set('nation_id_b', filters.nationIdB)
   if (filters.position) params.set('position', filters.position)
   if (filters.minAge !== '') params.set('min_age', filters.minAge)
   if (filters.maxAge !== '') params.set('max_age', filters.maxAge)
   if (filters.hof) params.set('hof', filters.hof)
   if (filters.retiredNumber) params.set('retired_number', filters.retiredNumber)
+  if (filters.page && filters.page > 1) params.set('page', String(filters.page))
   return params
 }
 
+export function directoryPool(filters) {
+  if (filters?.all) return 'all'
+  if (filters?.roster && filters?.retired) return 'union'
+  if (filters?.roster) return 'roster'
+  if (filters?.retired) return 'retired'
+  return 'free_agent'
+}
+
 /**
- * Directory URL for the selected status. Age range and honor filters stay on the client.
+ * Directory URL for the current Player List filters. The API applies pool,
+ * name, location, nation, position, age, and honor filters.
  */
 export function playerListPath(filters) {
   const params = new URLSearchParams()
-  if (filters.status === 'amateur') {
-    params.set('limit', '500')
-    if (filters.nationId) params.set('nation_id', filters.nationId)
-    if (filters.position) params.set('position', filters.position)
-    if (filters.minAge !== '' && filters.minAge === filters.maxAge) params.set('age', filters.minAge)
-    return `/api/players/amateurs?${params.toString()}`
+  params.set('limit', String(DIRECTORY_PAGE_SIZE))
+  const page = filters.page && filters.page > 0 ? filters.page : 1
+  params.set('offset', String((page - 1) * DIRECTORY_PAGE_SIZE))
+  if (filters.all) {
+    params.set('all', 'true')
+  } else {
+    params.set('on_roster', filters.roster ? 'true' : 'false')
+    params.set('retired', filters.retired ? 'true' : 'false')
   }
-  if (filters.status === 'free_agent') {
-    params.set('limit', '500')
-    if (filters.nationId) params.set('nation_id', filters.nationId)
-    if (filters.position) params.set('position', filters.position)
-    return `/api/players/free-agents?${params.toString()}`
-  }
-  params.set('limit', '500')
-  params.set('stat', 'ops_plus')
+  if (filters.q) params.set('q', filters.q)
+  if (filters.location) params.set('location', filters.location)
+  if (filters.nationId) params.set('nation_id', filters.nationId)
+  if (filters.nationIdB) params.set('nation_id_b', filters.nationIdB)
   if (filters.position) params.set('position', filters.position)
-  return `/api/players?${params.toString()}`
+  if (filters.minAge !== '') params.set('min_age', filters.minAge)
+  if (filters.maxAge !== '') params.set('max_age', filters.maxAge)
+  if (filters.hof) params.set('hof', filters.hof)
+  if (filters.retiredNumber) params.set('retired_number', filters.retiredNumber)
+  return `/api/players/directory?${params.toString()}`
 }
 
 export function rowsFromPlayerPayload(data) {
@@ -79,8 +146,13 @@ export function rowsFromPlayerPayload(data) {
   return []
 }
 
+export function directoryTotal(data, fallback = 0) {
+  if (data && Number.isFinite(Number(data.total))) return Number(data.total)
+  return fallback
+}
+
 export function normalizeDirectoryRow(row) {
-  const nationName = row.nation_name || row.nationality || row.birth_nation || null
+  const nationName = row.nationality || row.nation_name || row.birth_nation || null
   return {
     ...row,
     player_status: row.player_status || 'pro',
@@ -99,24 +171,96 @@ export function hofIdSet(payload) {
   return ids
 }
 
-export function retiredNumberNeedsLoad(filters) {
-  return filters?.retiredNumber === 'yes' || filters?.retiredNumber === 'no'
+export function retiredNumberNeedsLoad() {
+  return false
+}
+
+export function splitPlayerName(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+  return {
+    first: parts[0] || '',
+    last: parts.slice(1).join(' '),
+  }
+}
+
+export function nameMatchesQuery(name, query) {
+  const needle = String(query || '')
+    .trim()
+    .toLowerCase()
+  if (!needle) return true
+  const full = String(name || '')
+    .trim()
+    .toLowerCase()
+  if (needle.includes(' ')) return full.includes(needle)
+  const { first, last } = splitPlayerName(name)
+  return first.toLowerCase().includes(needle) || last.toLowerCase().includes(needle)
+}
+
+function locationHaystack(row) {
+  return [
+    row.birth_city,
+    row.birth_state,
+    row.birthplace,
+    row.city,
+    row.region_name,
+    row.region_abbreviation,
+    row.country,
+    row.nationality,
+    row.nation_name,
+    row.birth_nation,
+    row.secondary_nationality,
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+}
+
+export function locationMatchesQuery(row, query) {
+  const needle = String(query || '')
+    .trim()
+    .toLowerCase()
+  if (!needle) return true
+  return locationHaystack(row).includes(needle)
+}
+
+export function nationMatchesFilters(row, nationId, nationIdB) {
+  const primary = row?.nation_id == null ? '' : String(row.nation_id)
+  const secondary = row?.secondary_nation_id == null ? '' : String(row.secondary_nation_id)
+  if (nationId && nationIdB) {
+    const holds = new Set([primary, secondary].filter(Boolean))
+    return holds.has(String(nationId)) && holds.has(String(nationIdB))
+  }
+  if (nationId) {
+    return primary === String(nationId) || secondary === String(nationId)
+  }
+  return true
+}
+
+export function rowInDirectoryPool(row, filters) {
+  const pool = directoryPool(filters)
+  const status = row.player_status || 'pro'
+  const rostered = row.team_id != null && status === 'pro' && row.is_active !== false
+  const retired = status === 'retired' || (row.is_active === false && status !== 'amateur' && status !== 'free_agent')
+  if (pool === 'all') return true
+  if (pool === 'roster') return rostered
+  if (pool === 'retired') return retired
+  if (pool === 'union') return rostered || retired
+  return status === 'free_agent'
 }
 
 /**
- * Keep rows that match the Player List filters. Honor sets are optional until loaded.
+ * Keep rows that match the Player List filters. Used by tests and as a
+ * defensive client pass; the directory API already applies the same rules.
  */
 export function applyPlayerDirectoryFilters(rows, filters, { hofIds = null, retiredIds = null } = {}) {
   return (rows || []).filter((row) => {
-    if (filters.status === 'retired') {
-      const retired = row.player_status === 'retired' || row.is_active === false || row.retired_season != null
-      if (!retired) return false
-    } else if (filters.status === 'pro') {
-      if (row.player_status && row.player_status !== 'pro') return false
-    } else if (row.player_status && row.player_status !== filters.status) {
-      return false
-    }
-    if (filters.nationId && String(row.nation_id || '') !== String(filters.nationId)) return false
+    if (!rowInDirectoryPool(row, filters)) return false
+    if (!nameMatchesQuery(row.name, filters.q)) return false
+    if (!locationMatchesQuery(row, filters.location)) return false
+    if (!nationMatchesFilters(row, filters.nationId, filters.nationIdB)) return false
     if (filters.position && String(row.position || '') !== filters.position) return false
     const age = Number(row.age)
     if (filters.minAge !== '' && (!Number.isFinite(age) || age < Number(filters.minAge))) return false

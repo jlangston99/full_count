@@ -1908,15 +1908,17 @@ def _nation_csv_and_summaries(db: Session, season: int) -> tuple[list[dict], lis
     nations = list(db.scalars(select(Nation).order_by(Nation.name)).all())
     rows: list[dict] = []
     summaries: list[dict] = []
+    summary_rows = list(
+        db.scalars(select(NationSeasonSummary).where(NationSeasonSummary.season.in_(years))).all()
+    ) if years else []
+    summaries_by_nation_season = {
+        (row.nation_id, row.season): row for row in summary_rows
+    }
     for nation in nations:
         team_id = national_team_id_for_nation(db, nation)
         if team_id is None:
             continue
-        snap = db.scalar(
-            select(NationSeasonSummary).where(
-                and_(NationSeasonSummary.nation_id == nation.id, NationSeasonSummary.season == season)
-            )
-        )
+        snap = summaries_by_nation_season.get((nation.id, season))
         payload = snap.payload if snap and isinstance(snap.payload, dict) else {}
         season_history = []
         from backend.nation_profile import build_nation_history
@@ -1958,11 +1960,7 @@ def _nation_csv_and_summaries(db: Session, season: int) -> tuple[list[dict], lis
         for year in years:
             code = _nation_year_code(by_season_tournaments.get(year, []), bq=None)
             # Attach BQ from that year's nation summary when present
-            year_snap = db.scalar(
-                select(NationSeasonSummary).where(
-                    and_(NationSeasonSummary.nation_id == nation.id, NationSeasonSummary.season == year)
-                )
-            )
+            year_snap = summaries_by_nation_season.get((nation.id, year))
             bq_val = None
             if year_snap and isinstance(year_snap.payload, dict):
                 bq_val = (year_snap.payload.get("ratings") or {}).get("baseball_quality")

@@ -1,11 +1,13 @@
-# Free Agency, Offers, and Utility Ranking (SIM-515 / SIM-516)
+# Free Agency, Offers, and Utility Ranking (SIM-515 / SIM-516 / SIM-557)
 
 Free agency has three cooperating pieces:
 
 - The **signing pass** (`backend/sim/free_agency.py`) fills club roster holes by
-  position. Clubs with more holes sign first (club id breaks ties). For each
-  hole, SIM-516 picks the free agent with the highest **offer utility** for
-  that club — not pure overall.
+  position. Top clubs shop first: league prestige, then Culture, then hole
+  count (club id breaks ties). Elite clubs in the top leagues fill from the
+  best remaining free agents. Lesser leagues, including the MLS analogue,
+  fill from whoever is left. For each hole, SIM-516 picks the free agent
+  with the highest **offer utility** for that club — not pure overall.
 - The **offer model** (`backend/sim/free_agent_offers.py`) records what a club
   is willing to offer a free agent. Missing rows use a deterministic synthetic
   offer derived from league prestige and payroll band.
@@ -47,16 +49,46 @@ For each hole, every free agent at that position is scored:
 
 1. Resolve a **normalized offer** (`resolve_offer_for_signing`): persisted row
    if present, else `build_synthetic_offer`.
-2. Resolve **geography** (`resolve_geography`) for hometown / location signals.
+2. Resolve **geography** (`resolve_geography`) for hometown club / nation /
+   region signals, plus club Culture inputs (overall win% and trophy-case count).
 3. **Hard nos** veto the offer entirely (never signed).
 4. Otherwise utility = weighted components (hometown, prestige/10, years fit,
-   AAV fit, money fit, location) + small preferred-id bonuses − soft-no
+   AAV fit, money fit, Culture) + small preferred-id bonuses − soft-no
    penalties (0.30 geography, 0.20 prestige/years, 0.25 money; cap 0.75).
+   Culture ranks clubs by overall win% and trophy count: higher win% and more
+   trophies rank better. Old saves that stored a `location` ranking share load
+   that share as Culture. The old relocate hard/soft `no_location_change` veto
+   is dropped; hometown / nation / region bonuses stay.
 5. Pick max utility; ties break by overall desc, then player id asc. No RNG.
 
 If every candidate is vetoed: leave the hole when `allow_generate=False`; use
-the existing generated-debut path when True. Weak-club priority is unchanged
-(club order by hole count).
+the existing generated-debut path when True.
+
+## Soccer market (SIM-557)
+
+This is a simple soccer shop, not a hard prestige floor or a special-case
+nation table. SIM-554 Culture mapping stays.
+
+1. **Top clubs shop first.** Signing clubs rank by league prestige, then
+   Culture, then hole count. Club id still breaks ties. Elite clubs in the
+   top leagues take the best remaining free agents. Weaker leagues fill from
+   whoever is left.
+2. **Stars care about top football.** Stars are current-season overall 70+.
+   At scoring time, prestige and Culture weights scale up with that overall.
+   Stored preference profiles stay mixed. Ordinary players keep ordinary
+   mixed weights, so role players still sign in weaker leagues. Money still
+   matters for a star, but it does not outrank prestige or Culture. A club
+   comparing two free agents on the same offer still uses the stored mixed
+   weights, so a star is not skipped just because Culture weight went up.
+3. **Home is the only small-league pull for a star.** Hometown nation means
+   the player is from that country. A star from that nation may stay. A star
+   who is not from that nation does not get that pull. Prior club in a small
+   nation does not count as home.
+4. Use current-season overall, so a player who develops into the 70s is a
+   star that year.
+
+There is no apex player type, no Madagascar exception table, and no hard
+minimum-prestige rewrite on top of the existing preference nos.
 
 Synthetic offer formula: `years = clamp(round(2 + prestige/5), 1, 4)`; AAV is
 the band midpoint nudged by prestige within the band, capped by `max_aav`.
@@ -132,7 +164,7 @@ same `fa_offers` list when the player is a free agent.
 | Surface | What to look for |
 |---------|------------------|
 | `/players/free-agents` | **Name** filter + **Offers** count + **Top offer** (years · AAV) columns |
-| `/players/{id}` (FA) | **Club offers** panel with years / AAV / total / band |
+| `/players/{id}` | Free-agency preferences: **Current contract**, **Club offers** (years / AAV / total / band), ranking-share percentages on one row, and **Exact preferences** in plain terms |
 | `/teams/{id}` (club) | **Advisory payroll band** (prestige, range, max AAV, offered AAV) |
 
 ## Placeholder payroll bands
@@ -170,5 +202,5 @@ snapshot repair, so no separate `parallel_day.py` change is needed.
 - `score_offer_utility(...)` / `resolve_geography(...)` (preferences module)
 - `select_free_agent_for_hole(...)` / `take_free_agent_for_hole(...)`
 
-Focused coverage lives in `tests/test_free_agent_offers.py` and
-`tests/test_free_agency_utility.py`.
+Focused coverage lives in `tests/test_free_agent_offers.py`,
+`tests/test_free_agency_utility.py`, and `tests/test_sim557_star_fa.py`.

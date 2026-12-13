@@ -25,9 +25,11 @@ from sqlalchemy.orm import Session
 from backend.database import SessionLocal, get_active_db_path, init_db, rebind_engine
 from backend.models import CurrentSeasonState, Game, SimulationJob
 from backend.sim.calendar import (
+    CONFIRM_STEP_TOTAL,
     advance_next_event,
     advance_to_season_milestone,
     build_milestone_checkpoint_plan,
+    confirm_offseason,
     finish_checkpointed_milestone,
     is_offseason_confirm_checkpoint,
     large_slate_batch,
@@ -50,9 +52,98 @@ CHECKPOINT_EVERY_N_EVENTS = 8
 _CTX = multiprocessing.get_context("spawn")
 
 
+JOB_PROGRESS_SIDECAR_SUFFIX = ".sim-job-progress.json"
+
+
+def job_progress_sidecar_path(db_path: str | None = None):
+    """JSON sidecar so Confirm can publish steps while SQLite is write-locked."""
+    from pathlib import Path
+
+    resolved = _resolve_worker_db_path(db_path)
+    if not resolved:
+        return None
+    return Path(str(resolved) + JOB_PROGRESS_SIDECAR_SUFFIX)
+
+
+def write_job_progress_sidecar(
+    *,
+    job_id: int,
+    message: str,
+    current: int | None = None,
+    total: int | None = None,
+    db_path: str | None = None,
+) -> None:
+    """Write live Confirm step text without committing the open save."""
+    import json
+    from pathlib import Path
+
+    path = job_progress_sidecar_path(db_path)
+    if path is None:
+        return
+    payload = {
+        "job_id": int(job_id),
+        "progress_message": str(message)[:255],
+        "progress_current": current,
+        "progress_total": total,
+        "heartbeat_at": datetime.now(timezone.utc).isoformat(),
+    }
+    tmp = Path(str(path) + ".tmp")
+    try:
+        tmp.write_text(json.dumps(payload), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+
+
+def read_job_progress_sidecar(db_path: str | None = None) -> dict[str, Any] | None:
+    import json
+
+    path = job_progress_sidecar_path(db_path)
+    if path is None or not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def clear_job_progress_sidecar(db_path: str | None = None) -> None:
+    path = job_progress_sidecar_path(db_path)
+    if path is None:
+        return
+    for candidate in (path, path.with_name(path.name + ".tmp")):
+        try:
+            candidate.unlink()
+        except OSError:
+            pass
+
+
+def overlay_job_progress(payload: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Prefer sidecar Confirm step text while the job is still queued/running."""
+    if not payload or payload.get("status") not in ACTIVE_STATUSES:
+        return payload
+    side = read_job_progress_sidecar()
+    if not side or int(side.get("job_id") or 0) != int(payload.get("id") or 0):
+        return payload
+    merged = dict(payload)
+    if side.get("progress_message"):
+        merged["progress_message"] = side["progress_message"]
+    if side.get("progress_current") is not None:
+        merged["progress_current"] = side["progress_current"]
+    if side.get("progress_total") is not None:
+        merged["progress_total"] = side["progress_total"]
+    if side.get("heartbeat_at"):
+        merged["heartbeat_at"] = side["heartbeat_at"]
+    return merged
+
+
 def job_payload(job: SimulationJob) -> dict[str, Any]:
     """Serialize a SimulationJob for API responses."""
-    return {
+    payload = {
         "id": job.id,
         "job_type": job.job_type,
         "request_payload": job.request_payload or {},
@@ -69,6 +160,31 @@ def job_payload(job: SimulationJob) -> dict[str, Any]:
         "started_at": job.started_at.isoformat() if job.started_at else None,
         "finished_at": job.finished_at.isoformat() if job.finished_at else None,
     }
+    return overlay_job_progress(payload) or payload
+
+
+def _parse_job_division_assignments(request: dict[str, Any]) -> dict[int, int]:
+    raw = request.get("division_assignments") or {}
+    assignments: dict[int, int] = {}
+    if isinstance(raw, list):
+        for row in raw:
+            if not isinstance(row, dict):
+                continue
+            try:
+                team_id = int(row["team_id"])
+                division_id = int(row["division_id"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if team_id > 0 and division_id > 0:
+                assignments[team_id] = division_id
+        return assignments
+    if isinstance(raw, dict):
+        for team_id, division_id in raw.items():
+            try:
+                assignments[int(team_id)] = int(division_id)
+            except (TypeError, ValueError):
+                continue
+    return {team_id: division_id for team_id, division_id in assignments.items() if team_id > 0 and division_id > 0}
 
 
 def get_active_job(db: Session) -> SimulationJob | None:
@@ -172,12 +288,19 @@ def recover_stale_simulation_jobs(db: Session | None = None) -> int:
                 and heartbeat is not None
                 and (now - heartbeat) > claim_grace
             )
+            # Confirm holds the SQLite write lock for the whole apply, so DB
+            # heartbeats can stall. A live Confirm worker is still healthy.
+            confirm_alive = (
+                job.job_type == "offseason_confirm"
+                and job.status == "running"
+                and worker_alive
+            )
             if not (
                 dead_worker
                 or never_started
                 or orphan_queued
                 or queued_never_claimed
-                or (job.status == "running" and stale_by_time)
+                or (job.status == "running" and stale_by_time and not confirm_alive)
             ):
                 continue
             job.status = "failed"
@@ -559,6 +682,43 @@ def run_simulation_job(job_id: int, db_path: str | None = None) -> None:
             # repair_brackets=False: batch loop sets repair only when a step is tournamentish.
             events = _advance_events_with_checkpoints(db, job_id, max_steps=days, repair_brackets=False)
             result = {"steps_advanced": len(events), "last_event": events[-1] if events else None}
+        elif job_type == "offseason_confirm":
+            assignments = _parse_job_division_assignments(request)
+            write_job_progress_sidecar(
+                job_id=job_id,
+                message="Confirm: starting",
+                current=0,
+                total=CONFIRM_STEP_TOTAL,
+            )
+            _update_progress(
+                db,
+                job_id,
+                current=0,
+                total=CONFIRM_STEP_TOTAL,
+                message="Confirm: starting",
+            )
+
+            def on_step(key: str, message: str, current: int, total: int) -> None:
+                write_job_progress_sidecar(
+                    job_id=job_id,
+                    message=message,
+                    current=current,
+                    total=total,
+                )
+
+            result = confirm_offseason(
+                db,
+                division_assignments=assignments or None,
+                on_step=on_step,
+            )
+            commit_simulation(db, repair_brackets=False)
+            _update_progress(
+                db,
+                job_id,
+                current=CONFIRM_STEP_TOTAL,
+                total=CONFIRM_STEP_TOTAL,
+                message="Confirm complete",
+            )
         elif job_type == "to_date":
             target = date.fromisoformat(request["target_date"])
             _update_progress(db, job_id, message=f"Simulating to {target.isoformat()}...")
@@ -612,6 +772,12 @@ def run_simulation_job(job_id: int, db_path: str | None = None) -> None:
         except Exception:  # noqa: BLE001
             db.rollback()
     finally:
+        try:
+            side = read_job_progress_sidecar()
+            if side and int(side.get("job_id") or 0) == int(job_id):
+                clear_job_progress_sidecar()
+        except Exception:  # noqa: BLE001
+            pass
         try:
             from backend.sim.parallel_day import shutdown_day_worker_pool
 

@@ -5,7 +5,8 @@
  * API endpoints: None; parent builds config via buildStageConfig
  */
 import { CollapsibleSection } from './CollapsibleSection.jsx'
-import { ActionButton, Field, FieldGrid, SelectInput, TextInput } from './AuthoringKit.jsx'
+import { ActionButton, Field, FieldGrid, HelpTip, SelectInput, TextInput } from './AuthoringKit.jsx'
+import { STAGE_CONFIG_TIPS } from '../lib/stageConfigTips.js'
 import {
   BEST_OF_GAME_OPTIONS,
   configHintForFormat,
@@ -50,42 +51,10 @@ const SEEDING_INITIAL_LABELS = {
   preserve_entry_seeds: 'Preserve entry seeds',
 }
 
-const SEEDING_INITIAL_TIPS = {
-  last_round:
-    'Legacy behavior: order pool-finish bands, then assign unique bracket seeds. Existing stages retain this behavior; labels show pool and place.',
-  national_ranking: 'Rank every team by national Elo, then use the standard 1-vs-N bracket tree.',
-  club_power: 'Rank every club by its club-power rating, then use the standard 1-vs-N bracket tree.',
-  league_standing: 'Rank every team by league standings, then use the standard 1-vs-N bracket tree.',
-  random: 'Shuffle the field for a random draw. The result is not a true-rank bracket.',
-  interweave:
-    'Legacy pool-finish source. New stages use Pool finish with a placement option; stored stages continue to load.',
-  pool_rank: 'Keep each team’s pool finish and display group-place labels such as A1 and B3.',
-  split_bracket: 'Route finish bands into separate winners, middle, and losers bracket seed ranges.',
-  preserve_entry_seeds: 'Keep the seed each team already has from the previous stage.',
-}
-
 const POOL_PLACEMENT_LABELS = {
   SAME_POOL: 'Same pool',
   POOL_PARTNER: 'Pool partners',
   POOL_AVOID: 'Avoid pools',
-}
-
-const POOL_PLACEMENT_TIPS = {
-  SAME_POOL:
-    'Place each pool in its own bracket region. Pair A1 vs An, A2 vs A(n−1), and give top pool finishers byes so the remaining first-round field is a power of two.',
-  POOL_PARTNER:
-    'Pair pools in twos: A1 vs Bn and B1 vs An, then C1 vs Dn and D1 vs Cn. Supports power-of-two pool counts.',
-  POOL_AVOID:
-    'Use higher-seed bracket positions to delay same-pool matchups, following the 4- and 8-pool top-four layouts. Supports power-of-two pool counts.',
-}
-
-const RESEED_METRIC_TIPS = {
-  entry_seed: 'Use each team’s original bracket seed.',
-  national_ranking: 'Reorder remaining teams by national Elo.',
-  club_power: 'Reorder remaining clubs by club-power rating.',
-  league_standing: 'Reorder remaining teams by league record.',
-  pool_finish: 'Reorder remaining teams by their recorded pool finish.',
-  random: 'Shuffle remaining teams before each round.',
 }
 
 const RESEED_METRIC_LABELS = {
@@ -117,7 +86,7 @@ const PRIMARY_STRIP_CLASS = 'space-y-3 rounded-xl border border-rule bg-paper-ra
 /**
  * Checkbox row used across stage config sections.
  */
-function CheckboxField({ checked, onChange, label, hint }) {
+function CheckboxField({ checked, onChange, label, hint, tip }) {
   return (
     <label className="flex items-start gap-3 text-sm text-ink">
       <input
@@ -127,7 +96,10 @@ function CheckboxField({ checked, onChange, label, hint }) {
         onChange={(event) => onChange(event.target.checked)}
       />
       <span>
-        <span className="font-medium text-ink">{label}</span>
+        <span className="inline-flex items-center gap-1 font-medium text-ink">
+          {label}
+          {tip ? <HelpTip content={tip} label={`About ${label}`} /> : null}
+        </span>
         {hint ? <span className={`block ${HINT_CLASS}`}>{hint}</span> : null}
       </span>
     </label>
@@ -169,7 +141,7 @@ function SeedingDetails({ fields, onChange }) {
         <Field
           label="Initial seeding"
           hint="How teams get seeds when entering this bracket"
-          tip={SEEDING_INITIAL_TIPS[initial] || 'Choose how the bracket field is seeded.'}
+          tip={STAGE_CONFIG_TIPS.seedingInitial}
         >
           <SelectInput
             value={initial}
@@ -186,7 +158,7 @@ function SeedingDetails({ fields, onChange }) {
           <Field
             label="Pool placement"
             hint="How pool finishes are placed in the bracket"
-            tip={POOL_PLACEMENT_TIPS[poolPlacement]}
+            tip={STAGE_CONFIG_TIPS.poolPlacement}
           >
             <SelectInput
               value={poolPlacement}
@@ -203,7 +175,7 @@ function SeedingDetails({ fields, onChange }) {
         <Field
           label="Re-seed metric"
           hint="Ordering criterion when re-pairing between rounds"
-          tip={RESEED_METRIC_TIPS[fields.seeding_reseed_metric || 'entry_seed']}
+          tip={STAGE_CONFIG_TIPS.reseedMetric}
         >
           <SelectInput
             value={fields.seeding_reseed_metric || 'entry_seed'}
@@ -222,12 +194,14 @@ function SeedingDetails({ fields, onChange }) {
         onChange={(value) => onChange('seeding_shuffle_within_band', value)}
         label="Shuffle within band"
         hint="Shuffle teams that share the same pool-finish band before assigning seeds"
+        tip={STAGE_CONFIG_TIPS.shuffleWithinBand}
       />
       <CheckboxField
         checked={Boolean(fields.seeding_order_band_by_stage_record)}
         onChange={(value) => onChange('seeding_order_band_by_stage_record', value)}
         label="Order band by stage record"
         hint="Within a finish band, order by record in the prior stage"
+        tip={STAGE_CONFIG_TIPS.orderBandByStageRecord}
       />
     </div>
   )
@@ -281,7 +255,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
         </SelectInput>
       </Field>
       <div className={`grid gap-4 ${isTripleElim ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
-        <Field label="Play-in byes" hint="Top seeds that bye the play-in round">
+        <Field label="Play-in byes" hint="Top seeds that bye the play-in round" tip={STAGE_CONFIG_TIPS.playInByes}>
           <TextInput
             type="number"
             min="0"
@@ -290,7 +264,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
             placeholder="e.g. 4"
           />
         </Field>
-        <Field label="Winners seeds" hint="Seed band for winners-bracket entrants">
+        <Field label="Winners seeds" hint="Seed band for winners-bracket entrants" tip={STAGE_CONFIG_TIPS.winnersSeeds}>
           <TextInput
             type="number"
             min="1"
@@ -300,7 +274,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
           />
         </Field>
         {isTripleElim ? (
-          <Field label="Middle seeds" hint="Seed band for middle bracket (L1) entrants">
+          <Field label="Middle seeds" hint="Seed band for middle bracket (L1) entrants" tip={STAGE_CONFIG_TIPS.middleSeeds}>
             <TextInput
               type="number"
               min="1"
@@ -310,7 +284,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
             />
           </Field>
         ) : null}
-        <Field label="Pairing" hint="Special first-round pairing mode">
+        <Field label="Pairing" hint="Special first-round pairing mode" tip={STAGE_CONFIG_TIPS.pairing}>
           <SelectInput
             value={fields.pairing || ''}
             onChange={(event) => onChange('pairing', event.target.value)}
@@ -324,6 +298,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
         <Field
           label="Independent bracket count"
           hint="Leave blank for one tree. Example: 16 = sixteen mini-brackets"
+          tip={STAGE_CONFIG_TIPS.independentBracketCount}
         >
           <TextInput
             type="number"
@@ -333,7 +308,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
             placeholder="e.g. 16"
           />
         </Field>
-        <Field label="Teams per bracket" hint="Power of two (2, 4, 8, …)">
+        <Field label="Teams per bracket" hint="Power of two (2, 4, 8, …)" tip={STAGE_CONFIG_TIPS.teamsPerBracket}>
           <SelectInput
             value={fields.teams_per_bracket != null && fields.teams_per_bracket !== '' ? String(fields.teams_per_bracket) : ''}
             onChange={(event) => onChange('teams_per_bracket', event.target.value)}
@@ -353,6 +328,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
           onChange={(value) => onChange('no_grand_finals', value)}
           label="No grand finals"
           hint="Advance winners-bracket and losers-bracket champions from each mini-bracket (sets no_grand_finals / advance_wb_and_lb)."
+          tip={STAGE_CONFIG_TIPS.noGrandFinals}
         />
       ) : null}
       <div className="space-y-2">
@@ -373,7 +349,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
               key={`entry-finish-${index}`}
               className="grid gap-3 rounded-xl border border-rule bg-paper p-3 md:grid-cols-[1fr_1fr_auto]"
             >
-              <Field label="Pool finish">
+              <Field label="Pool finish" tip={STAGE_CONFIG_TIPS.poolFinish}>
                 <TextInput
                   type="number"
                   min="1"
@@ -382,7 +358,7 @@ function WhoStartsWhereSection({ format, fields, onChange }) {
                   placeholder="1"
                 />
               </Field>
-              <Field label="Path">
+              <Field label="Path" tip={STAGE_CONFIG_TIPS.entryPath}>
                 <SelectInput
                   value={row.path || 'winners'}
                   onChange={(event) => updateRow(index, 'path', event.target.value)}
@@ -417,7 +393,7 @@ function HomeSeriesSection({ format, fields, onChange }) {
     <div className={SECTION_CLASS}>
       <p className={SECTION_TITLE}>Home / series</p>
       <FieldGrid>
-        <Field label="Home advantage" hint="Who gets home for series games">
+        <Field label="Home advantage" hint="Who gets home for series games" tip={STAGE_CONFIG_TIPS.homeAdvantage}>
           <SelectInput
             value={fields.home_advantage || ''}
             onChange={(event) => onChange('home_advantage', event.target.value)}
@@ -430,7 +406,7 @@ function HomeSeriesSection({ format, fields, onChange }) {
             ))}
           </SelectInput>
         </Field>
-        <Field label="Series home pattern" hint="Preset H/A layout, or custom string matching series length">
+        <Field label="Series home pattern" hint="Preset H/A layout, or custom string matching series length" tip={STAGE_CONFIG_TIPS.seriesHomePattern}>
           <SelectInput
             value={homePatternSelectValue(fields.series_home_pattern)}
             onChange={(event) => {
@@ -450,7 +426,7 @@ function HomeSeriesSection({ format, fields, onChange }) {
           </SelectInput>
         </Field>
         {homePatternSelectValue(fields.series_home_pattern) === '__custom__' ? (
-          <Field label="Custom home pattern" hint="Letters H and A only (e.g. HHAAHAH)">
+          <Field label="Custom home pattern" hint="Letters H and A only (e.g. HHAAHAH)" tip={STAGE_CONFIG_TIPS.customHomePattern}>
             <TextInput
               value={fields.series_home_pattern ?? ''}
               onChange={(event) => onChange('series_home_pattern', event.target.value)}
@@ -459,7 +435,7 @@ function HomeSeriesSection({ format, fields, onChange }) {
           </Field>
         ) : null}
         {format === 'double_elim' ? (
-          <Field label="Grand final games" hint="Best-of length for grand finals (blank = default games)">
+          <Field label="Grand final games" hint="Best-of length for grand finals (blank = default games)" tip={STAGE_CONFIG_TIPS.grandFinalGames}>
             <SelectInput
               value={fields.grand_final_games != null && fields.grand_final_games !== '' ? String(fields.grand_final_games) : ''}
               onChange={(event) => onChange('grand_final_games', event.target.value)}
@@ -476,6 +452,7 @@ function HomeSeriesSection({ format, fields, onChange }) {
         <Field
           label="Advance after round"
           hint="Stop after this bracket round and advance winners (play-in stages)"
+          tip={STAGE_CONFIG_TIPS.advanceAfterRound}
         >
           <TextInput
             type="number"
@@ -489,6 +466,7 @@ function HomeSeriesSection({ format, fields, onChange }) {
       <Field
         label="Divisional matchups"
         hint="Each higher seed picks from remaining bottom-half opponents. If none match the preference, they get the lowest remaining seed."
+        tip={STAGE_CONFIG_TIPS.divisionalMatchups}
       >
         <SelectInput
           value={fields.divisional_matchups || 'off'}
@@ -595,6 +573,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
           <Field
             label="Games per poolmate"
             hint="1 = once; 2 = home-and-home. Multiplies the full round-robin."
+            tip={STAGE_CONFIG_TIPS.gamesPerPair}
           >
             <SelectInput
               value={String(fields.games_per_pair ?? '1')}
@@ -627,7 +606,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
           <p className={SECTION_TITLE}>Swiss race</p>
           <p className={HINT_CLASS}>{hint}</p>
           <FieldGrid>
-            <Field label="Wins to advance" hint="Default 4 (World Cup Stage 1)">
+            <Field label="Wins to advance" hint="Default 4 (World Cup Stage 1)" tip={STAGE_CONFIG_TIPS.winsToAdvance}>
               <TextInput
                 type="number"
                 min="1"
@@ -635,7 +614,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
                 onChange={(event) => onChange('wins_to_advance', event.target.value)}
               />
             </Field>
-            <Field label="Losses to eliminate" hint="Default 4 (World Cup Stage 1)">
+            <Field label="Losses to eliminate" hint="Default 4 (World Cup Stage 1)" tip={STAGE_CONFIG_TIPS.lossesToEliminate}>
               <TextInput
                 type="number"
                 min="1"
@@ -665,7 +644,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
             Secondary variant: fixed round count with same-record pairing. Prefer Swiss race when you want
             wins-to-advance / losses-to-eliminate thresholds.
           </p>
-          <Field label="Rounds" hint="One game per pairing each round">
+          <Field label="Rounds" hint="One game per pairing each round" tip={STAGE_CONFIG_TIPS.swissRounds}>
             <TextInput
               type="number"
               min="1"
@@ -691,7 +670,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
             Elim depth is the Format above. Here: field size, series length, and whether survivors re-pair or stay on fixed paths.
           </p>
           <div className="grid gap-4 md:grid-cols-3">
-            <Field label="Team count" hint="Optional bracket size hint">
+            <Field label="Team count" hint="Optional bracket size hint" tip={STAGE_CONFIG_TIPS.teamCount}>
               <TextInput
                 type="number"
                 min="2"
@@ -703,6 +682,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
             <Field
               label="Seeded bracket"
               hint="Yes = place by seed; No = random placement (separate from re-pair each round)"
+              tip={STAGE_CONFIG_TIPS.seeded}
             >
               <SelectInput
                 value={fields.seeded === false ? 'false' : 'true'}
@@ -712,7 +692,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
                 <option value="false">No</option>
               </SelectInput>
             </Field>
-            <Field label="Series length" hint="7 = first to 4 wins (league playoff default); 1 = single game">
+            <Field label="Series length" hint="7 = first to 4 wins (league playoff default); 1 = single game" tip={STAGE_CONFIG_TIPS.seriesLength}>
               <SelectInput
                 value={String(fields.default_games ?? '7')}
                 onChange={(event) => onChange('default_games', event.target.value)}
@@ -728,6 +708,7 @@ function StageConfigFields({ format, fields, onChange, onAddRoundBestOf, onUpdat
           <Field
             label="Bracket pairing mode"
             hint="Fixed paths keep slot geometry; NCAA-style locked halves when reseed is off land in SIM-464 (engine)."
+            tip={STAGE_CONFIG_TIPS.pairingMode}
           >
             <SelectInput
               value={fields.seeding_reseed_each_round === false ? 'locked' : 'reseed'}

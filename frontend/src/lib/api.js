@@ -11,10 +11,17 @@ import { useCallback, useEffect, useState } from 'react'
 // --- Section: Constants ---
 const CACHE_PREFIX = 'ootp-json-cache:'
 const SAVE_ID_STORAGE_KEY = 'ootp-json-cache-save-id'
-const CACHE_TTL_MS = 10 * 60 * 1000
 const CACHE_KEY_SEP = '|'
+const SAVE_CACHE_HEADER = 'X-Full-Count-Save'
 
-/** In-flight GET promises keyed by path — dedupe concurrent identical requests. */
+/** Live reads (standings, in-progress cups, rosters) expire quickly or on sim invalidation. */
+export const CACHE_TTL_LIVE_MS = 45 * 1000
+/** Ordinary catalog pages keep the previous 10-minute default. */
+export const CACHE_TTL_DEFAULT_MS = 10 * 60 * 1000
+/** Archived almanac/history snapshots and completed-game logs stay longer, still save-scoped. */
+export const CACHE_TTL_STABLE_MS = 24 * 60 * 60 * 1000
+
+/** In-flight GET promises keyed by save+path — dedupe concurrent identical requests. */
 const inflightGets = new Map()
 
 let globalRefreshGeneration = 0
@@ -84,7 +91,7 @@ export function getJsonCacheSaveId() {
  * Combine VITE_API_BASE_URL with a relative API path.
  */
 function buildApiUrl(path) {
-  const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''
+  const base = import.meta.env?.VITE_API_BASE_URL?.replace(/\/$/, '') ?? ''
   return `${base}${path}`
 }
 
@@ -108,6 +115,93 @@ function apiPathFromStorageKey(key) {
   return rest.slice(sep + 1)
 }
 
+function apiPathname(path) {
+  if (!path || typeof path !== 'string') {
+    return ''
+  }
+  return path.split('?')[0]
+}
+
+/**
+ * Archived snapshots that may stay cached longer than live league/cup reads.
+ */
+export function isStableCachePath(path) {
+  const bare = apiPathname(path)
+  if (bare.startsWith('/api/almanac')) {
+    return true
+  }
+  if (bare.startsWith('/api/history/')) {
+    return true
+  }
+  return /^\/api\/games\/\d+\/log$/.test(bare)
+}
+
+/**
+ * Live or in-progress reads that must not linger as long as catalog pages.
+ */
+export function isLiveCachePath(path) {
+  const bare = apiPathname(path)
+  if (isStableCachePath(bare)) {
+    return false
+  }
+  if (
+    bare === '/api/standings' ||
+    bare.startsWith('/api/standings/') ||
+    bare === '/api/results' ||
+    bare.startsWith('/api/results/') ||
+    bare === '/api/news' ||
+    bare.startsWith('/api/news/') ||
+    bare === '/api/season/state' ||
+    bare === '/api/season/years' ||
+    bare === '/api/tournaments' ||
+    bare.startsWith('/api/tournaments/') ||
+    bare === '/api/sim/offseason-report' ||
+    bare === '/api/club-rankings' ||
+    bare.startsWith('/api/club-rankings/') ||
+    bare === '/api/hof' ||
+    bare.startsWith('/api/hof/')
+  ) {
+    return true
+  }
+  return /^\/api\/teams\/\d+\/(roster|stats)$/.test(bare)
+}
+
+/** TTL class for a GET path: live, stable, or default. */
+export function cacheTtlClassForPath(path) {
+  if (isStableCachePath(path)) {
+    return 'stable'
+  }
+  if (isLiveCachePath(path)) {
+    return 'live'
+  }
+  return 'default'
+}
+
+/** Milliseconds a cached GET stays fresh for this path. */
+export function cacheTtlMsForPath(path) {
+  const ttlClass = cacheTtlClassForPath(path)
+  if (ttlClass === 'stable') {
+    return CACHE_TTL_STABLE_MS
+  }
+  if (ttlClass === 'live') {
+    return CACHE_TTL_LIVE_MS
+  }
+  return CACHE_TTL_DEFAULT_MS
+}
+
+/**
+ * Proven frozen almanac snapshots that may use the browser HTTP cache.
+ * Year catalogs and live/mutable JSON stay uncached at the HTTP layer.
+ */
+export function isHttpCacheableAlmanacPath(path) {
+  const bare = apiPathname(path)
+  return (
+    /^\/api\/almanac\/year\/\d+$/.test(bare) ||
+    /^\/api\/almanac\/league\/\d+\/season\/\d+$/.test(bare) ||
+    /^\/api\/almanac\/tournament\/\d+$/.test(bare)
+  )
+}
+
 /**
  * Read a cached API response from sessionStorage if still fresh.
  */
@@ -119,7 +213,7 @@ export function readCachedJson(path) {
       return null
     }
     const parsed = JSON.parse(raw)
-    if (!parsed || Date.now() - parsed.ts > CACHE_TTL_MS) {
+    if (!parsed || Date.now() - parsed.ts > cacheTtlMsForPath(path)) {
       sessionStorage.removeItem(storageKey)
       return null
     }
@@ -228,13 +322,20 @@ export async function apiFetch(path, options = {}) {
     signal = controller.signal
   }
 
+  const method = String(rest.method || 'GET').toUpperCase()
+  const cacheMode =
+    rest.cache ||
+    (method === 'GET' && isHttpCacheableAlmanacPath(path) ? 'default' : 'no-store')
+
   let response
   try {
     response = await fetch(buildApiUrl(path), {
       ...rest,
       signal,
+      cache: cacheMode,
       headers: {
         Accept: 'application/json',
+        [SAVE_CACHE_HEADER]: activeSaveId,
         ...(body !== undefined && !isFormData ? { 'Content-Type': 'application/json' } : {}),
         ...headers,
       },
@@ -298,13 +399,14 @@ export async function apiFetch(path, options = {}) {
  * GET request expecting a JSON response body. Deduplicates in-flight identical paths.
  */
 export function getJson(path) {
-  if (inflightGets.has(path)) {
-    return inflightGets.get(path)
+  const inflightKey = `${activeSaveId}|${path}`
+  if (inflightGets.has(inflightKey)) {
+    return inflightGets.get(inflightKey)
   }
   const promise = apiFetch(path).finally(() => {
-    inflightGets.delete(path)
+    inflightGets.delete(inflightKey)
   })
-  inflightGets.set(path, promise)
+  inflightGets.set(inflightKey, promise)
   return promise
 }
 
@@ -321,6 +423,9 @@ export function checkApiHealth() {
 export async function postJson(path, body, options = {}) {
   const payload = await apiFetch(path, { method: 'POST', body: body ?? {}, ...options })
   invalidateAfterMutation(path)
+  if (typeof path === 'string' && path.startsWith('/api/sim')) {
+    refreshAfterSim()
+  }
   return payload
 }
 
@@ -356,8 +461,9 @@ export async function deleteJson(path, body) {
 /**
  * Paths that almost always change after any simulation step.
  */
-const SIM_INVALIDATION_PREFIXES = [
+export const SIM_INVALIDATION_PREFIXES = [
   '/api/season/state',
+  '/api/season/years',
   '/api/standings',
   '/api/results',
   '/api/news',
@@ -373,6 +479,12 @@ const SIM_INVALIDATION_PREFIXES = [
   '/api/nations',
   '/api/stats',
   '/api/leaderboards',
+  '/api/almanac',
+  '/api/hof',
+  '/api/club-rankings',
+  '/api/sim/offseason-report',
+  '/api/parks',
+  '/api/commissioner',
 ]
 
 /**

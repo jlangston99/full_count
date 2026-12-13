@@ -156,6 +156,18 @@ textarea {
   font: inherit;
 }
 
+/*
+ * SIM-559: Edit Tournament header actions and footer Save share one type scale
+ * while keeping semantic colors (Create/Clone/Restart/Delete/Save/View).
+ * Unlayered so header links and buttons keep the same 12px type scale.
+ */
+.edit-tournament-chrome a,
+.edit-tournament-chrome button {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.2em;
+}
+
 .font-display {
   font-family: var(--font-serif);
 }
@@ -214,6 +226,7 @@ tr.brand-row a:hover .text-city {
   nav,
   .print\:hidden,
   [data-sidebar],
+  [data-sidebar-collapse],
   [data-sim-chrome] {
     display: none !important;
   }

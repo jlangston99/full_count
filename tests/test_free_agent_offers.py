@@ -236,7 +236,7 @@ def test_offer_api_and_free_agent_rows_expose_fa_offers() -> None:
         free_agent = _free_agent(db, f"API {token}", 88)
         _park(db, {team.id}, {free_agent.id})
         db.commit()
-        team_id, player_id = team.id, free_agent.id
+        team_id, player_id, team_name = team.id, free_agent.id, team.name
     finally:
         db.close()
 
@@ -286,7 +286,15 @@ def test_offer_api_and_free_agent_rows_expose_fa_offers() -> None:
 
     detail = client.get(f"/api/players/{player_id}")
     assert detail.status_code == 200
-    assert detail.json()["fa_offers"] == [payload]
+    detail_offers = detail.json()["fa_offers"]
+    assert len(detail_offers) == 1
+    assert {key: detail_offers[0][key] for key in payload} == payload
+    assert detail_offers[0]["team_name"] == team_name
+    current = detail.json()["current_contract"]
+    assert current["status"] == "unsigned"
+    assert current["years"] is None
+    assert current["aav"] is None
+    assert current["source"] == "none"
 
     bad = client.post(
         "/api/free-agency/offers",
@@ -328,7 +336,7 @@ def test_saved_offer_can_beat_higher_overall_and_is_not_mutated() -> None:
                 years=0.02,
                 aav=0.44,
                 league_prestige=0.02,
-                location=0.02,
+                culture=0.02,
             ),
             hard_nos=PreferenceNos(),
             soft_nos=PreferenceNos(),

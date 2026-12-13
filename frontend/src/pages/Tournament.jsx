@@ -14,7 +14,12 @@ import { EmptyState, ErrorState, LoadingState, PageHeader, Panel, PanelColumns, 
 import AuthoringNextStrip from '../components/AuthoringNextStrip.jsx'
 import BracketView from '../components/BracketView.jsx'
 import { lossesByTeamIdFromEntries } from '../lib/bracketLayout.js'
-import { seedByTeamIdFromEntries, seedLabelByTeamIdFromEntries } from '../lib/seedDisplay.js'
+import {
+  bracketSeedingCaption,
+  seedByTeamIdFromEntries,
+  seedLabelByTeamIdFromEntries,
+} from '../lib/seedDisplay.js'
+import { BRACKET_TIPS } from '../lib/gameplayFieldTips.js'
 import CollapsibleSection from '../components/CollapsibleSection.jsx'
 import DataTable from '../components/DataTable.jsx'
 import EntrantGrid from '../components/EntrantGrid.jsx'
@@ -27,7 +32,7 @@ import TournamentBerthsTable from '../components/TournamentBerthsPanel.jsx'
 import PoolStandings from '../components/PoolStandings.jsx'
 import RaceStandings from '../components/RaceStandings.jsx'
 import SeriesView from '../components/SeriesView.jsx'
-import { SelectInput, StatusBanner } from '../components/AuthoringKit.jsx'
+import { SelectInput, StatusBanner, useConfirmDialog } from '../components/AuthoringKit.jsx'
 import YouthRosterPanel from '../components/YouthRosterPanel.jsx'
 import { deleteJson, useApiAction, useJson } from '../lib/api.js'
 import { readRaceThresholds } from '../lib/raceBoard.js'
@@ -156,14 +161,19 @@ function independentBracketLabels(stage, groups = []) {
  */
 function DeleteTournamentButton({ tournament, onDeleted, compact = false }) {
   const deleteAction = useApiAction((id) => deleteJson(`/api/tournaments/${id}`))
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
 
   async function handleDelete(event) {
     event.preventDefault()
     event.stopPropagation()
 
-    const confirmed = window.confirm(
-      `Delete "${tournament.name}"?\n\nThis removes the tournament, its stages, bracket games, and linked game records. This cannot be undone.`,
-    )
+    const confirmed = await requestConfirm({
+      title: 'Delete tournament?',
+      message:
+        `Delete "${tournament.name}"?\n\nThis removes the tournament, its stages, bracket games, and linked game records. This cannot be undone.`,
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    })
     if (!confirmed) {
       return
     }
@@ -177,18 +187,21 @@ function DeleteTournamentButton({ tournament, onDeleted, compact = false }) {
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleDelete}
-      disabled={deleteAction.loading}
-      className={
-        compact
-          ? 'border border-danger/40 bg-danger-soft px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-danger transition hover:border-danger disabled:opacity-50'
-          : 'inline-flex border border-danger/40 bg-danger-soft px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-danger transition hover:border-danger disabled:opacity-50'
-      }
-    >
-      {deleteAction.loading ? 'Deleting…' : 'Delete'}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={deleteAction.loading}
+        className={
+          compact
+            ? 'border border-danger/40 bg-danger-soft px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-danger transition hover:border-danger disabled:opacity-50'
+            : 'inline-flex border border-danger/40 bg-danger-soft px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-danger transition hover:border-danger disabled:opacity-50'
+        }
+      >
+        {deleteAction.loading ? 'Deleting…' : 'Delete'}
+      </button>
+      {confirmDialog}
+    </>
   )
 }
 
@@ -535,7 +548,7 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
                         header: 'Club',
                         render: (row) => <TeamMark team={row.team} size="xs" showName link />,
                       },
-                      { key: 'seed', header: 'Seed' },
+                      { key: 'seed', header: 'Seed', title: BRACKET_TIPS.seeds, tip: BRACKET_TIPS.seeds },
                       { key: 'status', header: 'Status', render: (row) => <PillBadge value={row.status} /> },
                     ]}
                   />
@@ -588,6 +601,7 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
             seedLabelByTeamId={seedLabelByTeamIdFromEntries(entries)}
             lossesByTeamId={lossesByTeamIdFromEntries(entries)}
             higherSeedOnTop={preferEntrySeed}
+            seedingCaption={bracketSeedingCaption(stageForDisplay.config)}
           />
         </CollapsibleSection>
       ) : null}

@@ -27,10 +27,14 @@ import {
   explainStandingsTiebreakers,
 } from '../lib/standingsTiebreakers.js'
 import { formatRecord, getBrandRowStyle } from '../lib/format.js'
+import { STANDINGS_ABBR_TIPS, STANDINGS_TIPS } from '../lib/gameplayFieldTips.js'
+import AbbreviationTips from './AbbreviationTips.jsx'
 
 const STANDINGS_DIVISION_RECORD_COLUMN = {
   key: 'division_record',
   header: 'DIV',
+  title: STANDINGS_TIPS.divisionRecord,
+  tip: STANDINGS_TIPS.divisionRecord,
   sortAccessor: (row) => {
     const wins = row.division_record?.wins || 0
     const losses = row.division_record?.losses || 0
@@ -159,14 +163,18 @@ function StandingsGroupView({
     [rows],
   )
 
+  const abbreviationItems = STANDINGS_ABBR_TIPS.filter((item) =>
+    resolvedColumns.some((column) => column.header === item.label),
+  )
+
   if (!groups.length) {
-    return wrapInPanels ? (
-      <Panel title="Standings">
+    const empty = (
+      <>
+        <AbbreviationTips items={abbreviationItems} className="mb-2" />
         <DataTable rows={[]} columns={resolvedColumns} emptyText={emptyText} />
-      </Panel>
-    ) : (
-      <DataTable rows={[]} columns={resolvedColumns} emptyText={emptyText} />
+      </>
     )
+    return wrapInPanels ? <Panel title="Standings">{empty}</Panel> : empty
   }
 
   const tableProps = {
@@ -186,6 +194,7 @@ function StandingsGroupView({
       <div className="w-full space-y-3">
         {qualifierZones.length ? <QualifierLegend zones={qualifierZones} /> : null}
         {showSpotLegend ? <SpotMarkerLegend rows={rows} /> : null}
+        <AbbreviationTips items={abbreviationItems} />
         <DataTable rows={groups[0].rows} {...tableProps} />
         <TiebreakerNotes notes={explainGroupTiebreakers(groups[0].rows, groupMode)} />
       </div>
@@ -200,6 +209,7 @@ function StandingsGroupView({
           <div className="w-full space-y-3">
             {qualifierZones.length ? <QualifierLegend zones={qualifierZones} /> : null}
             {showSpotLegend ? <SpotMarkerLegend rows={rows} /> : null}
+            <AbbreviationTips items={abbreviationItems} />
             <DataTable rows={groupRows} {...tableProps} />
             <TiebreakerNotes notes={explainGroupTiebreakers(groupRows, groupMode)} />
           </div>

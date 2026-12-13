@@ -13,7 +13,11 @@ import { Link } from 'react-router-dom'
 import { EmptyState, ErrorState, LoadingState, Panel } from '../components/AppSection.jsx'
 import BracketView from '../components/BracketView.jsx'
 import { lossesByTeamIdFromEntries } from '../lib/bracketLayout.js'
-import { seedByTeamIdFromEntries, seedLabelByTeamIdFromEntries } from '../lib/seedDisplay.js'
+import {
+  bracketSeedingCaption,
+  seedByTeamIdFromEntries,
+  seedLabelByTeamIdFromEntries,
+} from '../lib/seedDisplay.js'
 import DataTable from '../components/DataTable.jsx'
 import LogoBadge from '../components/LogoBadge.jsx'
 import MatchupMark from '../components/MatchupMark.jsx'
@@ -203,6 +207,7 @@ function HomeTournamentStage({ tournamentId, fallbackCard }) {
             seedLabelByTeamId={seedLabelByTeamIdFromEntries(stage?.entries)}
             lossesByTeamId={lossesByTeamIdFromEntries(stage?.entries)}
             higherSeedOnTop={detail.data?.team_source === 'club'}
+            seedingCaption={bracketSeedingCaption(stage?.config)}
           />
         </div>
       ) : null}

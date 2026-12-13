@@ -309,3 +309,74 @@ def test_refine_with_llm_noop_when_flag_path_disabled(logo_mgmt_env):
         suggest_assist.SuggestConfig(llm_refine=False),
     )
     assert out is None
+
+
+def test_filename_knights_prefers_knights_tag_over_clip_guesses(logo_mgmt_env, monkeypatch):
+    env = logo_mgmt_env
+    knights_file = env["new_root"] / "!! LOCATION NICKNAME" / "andover_knights.png"
+    knights_file.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGBA", (96, 96), (30, 30, 90, 255)).save(knights_file)
+    (env["new_root"] / "man knights").mkdir(parents=True, exist_ok=True)
+    (env["new_root"] / "angel").mkdir(parents=True, exist_ok=True)
+    (env["new_root"] / "devil").mkdir(parents=True, exist_ok=True)
+    (env["new_root"] / "anchor").mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setattr(
+        "backend.logo_management.clip_text.score_folders_for_image",
+        lambda path, folders: [
+            ("angel", 0.91),
+            ("devil", 0.88),
+            ("anchor", 0.86),
+            ("man knights", 0.41),
+        ],
+    )
+
+    out = suggest_assist.refine_with_llm(
+        knights_file,
+        [suggest_assist.FolderSuggestion("angel", 0.4)],
+        ["angel", "devil", "anchor", "man knights"],
+        suggest_assist.SuggestConfig(llm_refine=True),
+        db_path=env["db_path"],
+    )
+    assert out is not None
+    names = [row.folder for row in out]
+    assert "man knights" in names
+    assert names[0] == "man knights"
+    assert names.index("man knights") < names.index("angel")
+
+
+def test_prior_knights_accept_boosts_later_knights_filename(logo_mgmt_env, monkeypatch):
+    env = logo_mgmt_env
+    suggestion_store.mark_decision(
+        status=suggestion_store.STATUS_APPROVED,
+        content_hash="knights-prior",
+        asset_id="asset-prior-knights",
+        filename="andover_knights.png",
+        applied_folders=["man knights"],
+        folders=[{"folder": "man knights", "score": 0.9, "reason": "filename"}],
+        db_path=env["db_path"],
+    )
+    later = env["new_root"] / "!A" / "westford_knights.png"
+    Image.new("RGBA", (96, 96), (10, 40, 80, 255)).save(later)
+    (env["new_root"] / "man knights").mkdir(parents=True, exist_ok=True)
+
+    monkeypatch.setattr(
+        "backend.logo_management.clip_text.score_folders_for_image",
+        lambda path, folders: [("angel", 0.9), ("man knights", 0.4)],
+    )
+
+    without_history = suggest_assist.history_folder_adjustments(
+        later, ["angel", "man knights"], db_path=env["db_path"]
+    )
+    assert without_history.get("man knights", 0) > 0
+
+    out = suggest_assist.refine_with_llm(
+        later,
+        [suggest_assist.FolderSuggestion("angel", 0.4)],
+        ["angel", "man knights"],
+        suggest_assist.SuggestConfig(llm_refine=True),
+        db_path=env["db_path"],
+    )
+    assert out is not None
+    assert out[0].folder == "man knights"
+    assert out[0].score >= suggest_assist.FILENAME_MATCH_SCORE

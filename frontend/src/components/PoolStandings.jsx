@@ -12,10 +12,10 @@ import CollapsibleSection from './CollapsibleSection.jsx'
 import { AdvancementMarkerLegend, SpotMarkerLegend } from './AdvancementMarkers.jsx'
 import AdvancementMarkers from './AdvancementMarkers.jsx'
 import { PanelColumns } from './AppSection.jsx'
-import TeamMark from './TeamMark.jsx'
+import TeamMark, { TEAM_NAME_MAX_CHARS } from './TeamMark.jsx'
 import PillBadge from './PillBadge.jsx'
 import TiebreakerNotes from './TiebreakerNotes.jsx'
-import { brandIdentityTextStyle, formatWinPct, getBrandRowStyle } from '../lib/format.js'
+import { brandIdentityTextStyle, compactClubPoolIdentity, formatWinPct, getBrandRowStyle, teamName } from '../lib/format.js'
 import { formatClubNameWithSpot, STANDINGS_TABLE_TEXT_CLASS } from '../lib/standings.js'
 import { entityPath } from '../lib/entityPath.js'
 import {
@@ -24,6 +24,8 @@ import {
   h2hFromPoolGames,
   poolTiebreakerLadder,
 } from '../lib/standingsTiebreakers.js'
+import { POOL_STANDINGS_ABBR_TIPS, STANDINGS_TIPS } from '../lib/gameplayFieldTips.js'
+import AbbreviationTips from './AbbreviationTips.jsx'
 
 /**
  * Pick Canonical Entry.
@@ -169,15 +171,17 @@ function mapServerStandings(group) {
  */
 function PoolClubName({ row }) {
   const team = row.team
+  const identity = compactClubPoolIdentity(team, { maxChars: TEAM_NAME_MAX_CHARS })
   const spotRow = {
-    name: team?.name,
+    name: identity || team?.name,
     qualifications: row.qualifications,
     movement: row.movement,
   }
   const displayName = formatClubNameWithSpot(spotRow)
   const path = entityPath('team', team?.id)
+  const tooltip = team?.is_national ? displayName : teamName(team)
   const label = (
-    <span className="font-bold" title={displayName} style={brandIdentityTextStyle(team)}>
+    <span className="font-bold" title={tooltip} style={brandIdentityTextStyle(team)}>
       {displayName}
     </span>
   )
@@ -280,6 +284,7 @@ function PoolStandings({
         className="border border-rule bg-paper-raised p-4"
         bodyClassName="mt-4"
       >
+        <AbbreviationTips items={POOL_STANDINGS_ABBR_TIPS} className="mb-2" />
         <DataTable
           rows={rows}
           getRowKey={(row) => row.team?.id ?? row.entry?.id}
@@ -312,10 +317,12 @@ function PoolStandings({
             {
               key: 'win_pct',
               header: 'Win%',
+              title: STANDINGS_TIPS.winPct,
+              tip: STANDINGS_TIPS.winPct,
               sortAccessor: (row) => row.win_pct ?? 0,
               render: (row) => formatWinPct(row),
             },
-            { key: 'runDiff', header: 'RD' },
+            { key: 'runDiff', header: 'RD', title: STANDINGS_TIPS.poolRunDiff, tip: STANDINGS_TIPS.poolRunDiff },
             {
               key: 'status',
               header: 'Status',

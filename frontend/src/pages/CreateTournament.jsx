@@ -81,6 +81,7 @@ import {
   validateStageConfigFields,
 } from '../lib/stageConfigForm.js'
 import BerthRecipesEditor from '../components/BerthRecipesEditor.jsx'
+import { CREATE_TOURNAMENT_TIPS } from '../lib/tournamentFieldTips.js'
 import StageConfigFields from '../components/StageConfigFields.jsx'
 import StageListCard from '../components/StageListCard.jsx'
 import StageGraphBuilder, { StageReorderButtons } from '../components/StageGraphBuilder.jsx'
@@ -1563,7 +1564,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Abbreviation"
                   hint="Short code"
-                  tip="Shown in the tournament directory and used for logo autofill (e.g. WC, OLY, WWF)."
+                  tip={CREATE_TOURNAMENT_TIPS.abbreviation}
                 >
                   <TextInput
                     value={info.abbreviation || ''}
@@ -1574,7 +1575,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Prestige"
                   hint="1–10"
-                  tip="How important the event is. Higher prestige scales Elo swings and Legacy placement pots (default 5)."
+                  tip={CREATE_TOURNAMENT_TIPS.prestige}
                 >
                   <SelectInput value={info.prestige ?? '5'} onChange={(event) => updateInfo('prestige', event.target.value)}>
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
@@ -1587,7 +1588,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Tournament Type"
                   hint="Required"
-                  tip="International, postseason, or league cup — drives who can enter and how the sim schedules the event."
+                  tip={CREATE_TOURNAMENT_TIPS.type}
                 >
                   <SelectInput value={info.type} onChange={(event) => updateInfo('type', event.target.value)}>
                     {tournamentTypeOptions.map((option) => (
@@ -1607,7 +1608,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                   tip={
                     isTeamSourceLocked(info.type)
                       ? teamSourceLockHint(info.type)
-                      : 'Club teams come from leagues. National teams come from nations (World Baseball Classic-style or friendlies).'
+                      : CREATE_TOURNAMENT_TIPS.teamSourceUnlocked
                   }
                 >
                   <SelectInput
@@ -1625,7 +1626,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Age band"
                   hint="U18 / U21 or senior"
-                  tip="Youth bands are U18 and U21 only. Leave open for a senior event. There is no U15."
+                  tip={CREATE_TOURNAMENT_TIPS.ageBand}
                 >
                   <SelectInput
                     value={info.age_band || ''}
@@ -1658,7 +1659,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                     ))}
                   </SelectInput>
                 </Field>
-                <Field label="Season" hint="Required" tip="Calendar year this edition runs in.">
+                <Field label="Season" hint="Required" tip={CREATE_TOURNAMENT_TIPS.season}>
                   <TextInput
                     type="number"
                     min="1900"
@@ -1670,7 +1671,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Calendar position"
                   hint="Where it sits on the year list"
-                  tip="Pick the slot on the season calendar. Default places the event immediately before league play."
+                  tip={CREATE_TOURNAMENT_TIPS.calendarPosition}
                 >
                   <SelectInput
                     value={resolveCalendarPositionValue(info.insert_after_schedule_id, calendarRows)}
@@ -1685,7 +1686,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 </Field>
                 <Field
                   label="Tournament Status"
-                  tip="Upcoming = not started (usual for new events). Active = in progress. Complete = finished for this season."
+                  tip={CREATE_TOURNAMENT_TIPS.status}
                 >
                   <SelectInput value={info.status} onChange={(event) => updateInfo('status', event.target.value)}>
                     {tournamentStatusOptions.map((option) => (
@@ -1698,7 +1699,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Logo Path"
                   hint="Optional — auto-resolved if blank"
-                  tip="Leave blank to auto-pick from the tournament name under logos/tournaments. Set a path only to force a specific asset."
+                  tip={CREATE_TOURNAMENT_TIPS.logoPath}
                 >
                   <LogoPathAutofillField
                     folder="tournaments"
@@ -1715,7 +1716,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <ToggleField
                   label="Recurring event"
                   hint="Repeats on a fixed cadence across seasons."
-                  tip="Turn on for events that return every N years (World Baseball Classic every 4, yearly cups every 1)."
+                  tip={CREATE_TOURNAMENT_TIPS.recurring}
                   checked={info.is_recurring}
                   onChange={(value) => {
                     updateInfo('is_recurring', value)
@@ -1727,7 +1728,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                 <Field
                   label="Cadence (years)"
                   hint={info.is_recurring ? 'Required — 1 = every year' : 'Turn on Recurring event to edit'}
-                  tip="Years between editions. 1 = every season; 4 = every four seasons."
+                  tip={CREATE_TOURNAMENT_TIPS.cadence}
                 >
                   <TextInput
                     type="number"
@@ -1937,7 +1938,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       </Field>
                       <Field
                         label="Format"
-                        tip="Pool = full RR in groups. Swiss race = wins to advance / losses to eliminate. Swiss (fixed rounds) = secondary. Elim formats = brackets. Best-of series = standalone series."
+                        tip={CREATE_TOURNAMENT_TIPS.stageFormat}
                       >
                         <SelectInput value={stage.format} onChange={(event) => updateStage(stage.id, 'format', event.target.value)}>
                           {stageFormatOptions.map((option) => (
@@ -1949,7 +1950,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       </Field>
                       <Field
                         label="Status"
-                        tip="Stage lifecycle for this edition: upcoming → active while games sim → complete when the stage finishes."
+                        tip={CREATE_TOURNAMENT_TIPS.stageStatus}
                       >
                         <SelectInput value={stage.status} onChange={(event) => updateStage(stage.id, 'status', event.target.value)}>
                           {stageStatusOptions.map((option) => (
@@ -1962,7 +1963,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       <Field
                         label="Current Bracket Round"
                         hint="Optional for active brackets"
-                        tip="Only needed once a bracket is live — which round is in progress (1 = first round). Leave blank for new upcoming stages."
+                        tip={CREATE_TOURNAMENT_TIPS.bracketRound}
                       >
                         <TextInput
                           type="number"
@@ -2050,7 +2051,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                                 <Field
                                   label="From Group"
                                   hint="Required for top_n — pick a group or ALL GROUPS"
-                                  tip="Which pool this rule reads. ALL GROUPS applies the same rule to every named group (e.g. top 2 from each)."
+                                  tip={CREATE_TOURNAMENT_TIPS.fromGroup}
                                 >
                                   <SelectInput
                                     value={rule.from_group}
@@ -2068,7 +2069,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                                 <Field
                                   label="Advancement Type"
                                   hint="Required — top_n, rank_n, winner, or series_winner"
-                                  tip="top_n / rank_n = standings places from a pool. winner / series_winner = bracket or series victors. Prefer these; unused types like loser are unreliable."
+                                  tip={CREATE_TOURNAMENT_TIPS.advancementType}
                                 >
                                   <SelectInput
                                     value={rule.qualifier_type}
@@ -2088,7 +2089,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                                 <Field
                                   label="Teams Advancing"
                                   hint="How many teams this rule sends forward"
-                                  tip="How many clubs or nations this single rule moves to the destination stage (e.g. 2 = top two from the chosen group)."
+                                  tip={CREATE_TOURNAMENT_TIPS.advancementSpots}
                                 >
                                   <TextInput
                                     type="number"
@@ -2101,7 +2102,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                                 <Field
                                   label="To Stage"
                                   hint="Required — stage number"
-                                  tip="Destination stage number inside this tournament (1 = first stage). Must match an existing stage’s order."
+                                  tip={CREATE_TOURNAMENT_TIPS.toStage}
                                 >
                                   <TextInput
                                     type="number"
@@ -2114,7 +2115,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                                 <Field
                                   label="To Group"
                                   hint="Optional — target group in later stage, or ALL GROUPS"
-                                  tip="Optional pool name in the destination stage. Use when the next stage has groups; leave None for a single bracket field."
+                                  tip={CREATE_TOURNAMENT_TIPS.toGroup}
                                 >
                                   <SelectInput
                                     value={rule.to_group}
@@ -2232,7 +2233,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       <Field
                         label="Destination tournament"
                         hint="Series this result feeds"
-                        tip="Which tournament series earns a slot from this event’s finishers — this series or another."
+                        tip={CREATE_TOURNAMENT_TIPS.berthDestination}
                       >
                         <SelectInput
                           value={spot.target_series_key || TARGET_TOURNAMENT_SELF}
@@ -2248,7 +2249,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       <Field
                         label="Edition"
                         hint="This or next destination edition"
-                        tip="This edition fills the destination happening in the same year. Next edition covers the destination until this event plays again."
+                        tip={CREATE_TOURNAMENT_TIPS.berthEdition}
                       >
                         <SelectInput
                           value={spot.edition || BERTH_EDITION_THIS}
@@ -2261,7 +2262,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       <Field
                         label="Berth Type"
                         hint="Usually tournament_winner"
-                        tip="Which finishers earn the slot. tournament_winner is the usual single champion berth."
+                        tip={CREATE_TOURNAMENT_TIPS.berthType}
                       >
                         <SelectInput
                           value={spot.qualifier_type}
@@ -2281,7 +2282,7 @@ Downstream berth: tournament_winner, 1 spot → target = Global Amateur Champion
                       <Field
                         label="Spots"
                         hint="How many teams placed"
-                        tip="How many clubs or nations this berth places into the destination tournament."
+                        tip={CREATE_TOURNAMENT_TIPS.berthSpots}
                       >
                         <TextInput
                           type="number"

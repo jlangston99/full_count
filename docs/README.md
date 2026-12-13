@@ -22,12 +22,13 @@ Comprehensive reference for developing, authoring, and operating **FULL COUNT**.
 | [tournament-config-json.md](tournament-config-json.md) | **Revised** | Stage `config` JSON per format (pool play, Swiss, brackets, best-of) |
 | [qualifiers-and-berths.md](qualifiers-and-berths.md) | **Revised** | Three concepts: entries vs advancement vs downstream berths |
 | [postseason-invites.md](postseason-invites.md) | **Revised** | `entry_config` for league postseason tournaments |
-| [free-agency.md](free-agency.md) | **Current** | **SIM-515** Offer model, offer/payroll API, read-only FA/Player/Team UI, advisory payroll bands; negotiation UI still out of scope |
+| [free-agency.md](free-agency.md) | **Current** | **SIM-515 / SIM-557** Offer model, soccer-market signing order, star (overall 70+) prestige/Culture weights, offer/payroll API, read-only FA/Player/Team UI |
 | [promotion-relegation.md](promotion-relegation.md) | **Revised** | CSV section 4, rule types, `start_season`, standings suffixes, season-end processing |
 | [logos.md](logos.md) | **Revised** | `static/logos/{teams,nations,leagues,tournaments,trophies}` naming and resolution |
 | [logo-library-audit.md](logo-library-audit.md) | **Revised** | Point-in-time audit of the OneDrive source archive vs the naming spec (snapshot, not a live report) |
 | [logo-dedupe-reviewer.md](logo-dedupe-reviewer.md) | **Current** | Local app for reviewing duplicate logos and queueing renames/moves/deletes |
 | [simulation.md](simulation.md) | **Revised** | Calendar phases, bulk mode, schedule generation, performance, reset behavior |
+| [sim-performance-baseline.md](sim-performance-baseline.md) | **Current** | **SIM-548** Disposable-save sim / postseason / offseason performance gate |
 | [scoring-calibration.md](scoring-calibration.md) | **Revised** | **SIM-469** League scoring layers, acceptance band, and calibration benchmark |
 | [bq-ladder.md](bq-ladder.md) | **Current** | **SIM-488** Custom-only BQ milestone ladder; no built-in/premade pack |
 | [super-test-play-guide.md](super-test-play-guide.md) | **Current** | **SIM-393** Short play-while-test companion (≤5 seasons) for Super Test |

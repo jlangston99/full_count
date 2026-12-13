@@ -75,6 +75,9 @@ export function interactiveAdvanceLabel(label) {
   if (key === 'next-event' || key === 'next_event' || key === 'next-day' || key === 'next_day') {
     return 'Next event'
   }
+  if (key === 'offseason-confirm' || key === 'offseason_confirm') {
+    return 'Confirm offseason'
+  }
   if (!key) {
     return 'Simulation'
   }
@@ -82,10 +85,52 @@ export function interactiveAdvanceLabel(label) {
 }
 
 /**
+ * True when the active job is an offseason Confirm apply.
+ */
+export function isOffseasonConfirmJob(job) {
+  const key = String(job?.job_type || '')
+    .trim()
+    .toLowerCase()
+  return key === 'offseason_confirm' || key === 'offseason-confirm'
+}
+
+/**
+ * Elapsed milliseconds since a job started (or was created if not claimed yet).
+ */
+export function jobElapsedMs(job, nowMs = Date.now()) {
+  const stamp = job?.started_at || job?.created_at
+  if (!stamp) {
+    return null
+  }
+  const started = Date.parse(stamp)
+  if (!Number.isFinite(started)) {
+    return null
+  }
+  return Math.max(0, Number(nowMs) - started)
+}
+
+/**
+ * Calendar/header copy for a running Confirm job: current step + elapsed time.
+ */
+export function formatConfirmJobProgress(job, nowMs = Date.now()) {
+  if (!isOffseasonConfirmJob(job)) {
+    return null
+  }
+  const step = job.progress_message || 'Confirm offseason'
+  const elapsed = formatSimElapsed(jobElapsedMs(job, nowMs))
+  const counts =
+    job.progress_total != null ? ` (${job.progress_current ?? 0}/${job.progress_total})` : ''
+  return elapsed ? `${step}${counts} · ${elapsed}` : `${step}${counts}`
+}
+
+/**
  * One-line status for header / banner when a sim is running.
  */
 export function formatSimInProgressMessage({ interactive = null, job = null, clientLoading = false } = {}) {
   if (job && (job.status === 'queued' || job.status === 'running')) {
+    if (isOffseasonConfirmJob(job)) {
+      return formatConfirmJobProgress(job)
+    }
     const progress = job.progress_message || job.status
     const counts =
       job.progress_total != null

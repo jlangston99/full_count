@@ -95,7 +95,7 @@ export function RelegationRulesEditor({
             <FieldGrid>
               <Field
                 label="Rule type"
-                tip="Automatic top/bottom moves use the standings table. Playoff means a tournament decides who moves."
+                tip="Bottom N: those last clubs drop automatically. Top N: those first clubs promote automatically. Playoff: a tournament decides who moves. Example: Bottom N with spots 2 relegates the last two clubs."
               >
                 <SelectInput
                   value={rule.rule_type}

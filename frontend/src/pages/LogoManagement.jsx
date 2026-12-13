@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
-import { ActionButton, HelpTip, StatusBanner } from '../components/AuthoringKit.jsx'
+import { ActionButton, HelpTip, StatusBanner, useConfirmDialog } from '../components/AuthoringKit.jsx'
 import PillBadge from '../components/PillBadge.jsx'
 import { deleteJson, getJson, patchJson, postJson, putJson } from '../lib/api.js'
 
@@ -1083,6 +1083,7 @@ function OrganizePanel() {
   const [error, setError] = useState(null)
   const [notice, setNotice] = useState(null)
   const [showShortcutLegend, setShowShortcutLegend] = useState(true)
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
   const limit = 40
 
   const queryPath = useMemo(() => {
@@ -1376,10 +1377,12 @@ function OrganizePanel() {
       const largeNote = preview.requires_large_confirm
         ? ` Large batch (≥${preview.large_batch_threshold}) — confirm to proceed.`
         : ''
-      const ok = window.confirm(
-        `Apply ${preview.applyable} ready proposal(s)?${collisionNote}${largeNote}\n\n` +
+      const ok = await requestConfirm({
+        title: 'Apply proposals?',
+        message:
+          `Apply ${preview.applyable} ready proposal(s)?${collisionNote}${largeNote}\n\n` +
           'This renames/moves files on disk and updates metadata. Active/Historical stay protected.',
-      )
+      })
       if (!ok) {
         setNotice({ tone: 'default', title: 'Cancelled', message: 'Apply not started.' })
         return
@@ -1867,6 +1870,7 @@ function OrganizePanel() {
           )}
         </Panel>
       </div>
+      {confirmDialog}
     </div>
   )
 }
@@ -3200,6 +3204,7 @@ function OperationsPanel() {
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
   const [rollbackPreview, setRollbackPreview] = useState(null)
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
 
   const loadList = useCallback(async () => {
     setLoading(true)
@@ -3468,12 +3473,15 @@ function OperationsPanel() {
                     type="button"
                     tone="danger"
                     disabled={busy || rollbackPreview?.safe === false}
-                    onClick={() => {
-                      if (
-                        !window.confirm(
+                    onClick={async () => {
+                      const ok = await requestConfirm({
+                        title: 'Roll back operation?',
+                        message:
                           `Roll back ${rollbackPreview?.items_to_reverse || detail.applied_count} item(s)? Aborts if FS/metadata no longer match after-state.`,
-                        )
-                      ) {
+                        confirmLabel: 'Rollback',
+                        tone: 'danger',
+                      })
+                      if (!ok) {
                         return
                       }
                       runAction('Rollback', () =>
@@ -3561,6 +3569,7 @@ function OperationsPanel() {
           )}
         </Panel>
       </div>
+      {confirmDialog}
     </div>
   )
 }

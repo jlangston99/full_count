@@ -6,6 +6,7 @@ API area: Player directory, career pages, and admin edits to bio/skills.
 
 Example URLs:
   GET   /api/players?season=2026&stat=ops_plus&limit=500
+  GET   /api/players/directory
   POST  /api/players
   GET   /api/players/{id}
   PATCH /api/players/{id}
@@ -59,6 +60,12 @@ from backend.updates import update_player_from_payload, update_player_skills_fro
 
 
 router = APIRouter(prefix="/api/players", tags=["players"])
+
+
+def _current_contract_payload(db: Session, player: Player, team: Team | None) -> dict:
+    from backend.sim.free_agent_offers import current_contract_for_player
+
+    return current_contract_for_player(db, player, team)
 
 
 def _nation_for_player(db: Session, player: Player) -> Nation | None:
@@ -193,6 +200,54 @@ def list_players(
             row.update({"league_id": None, "league_name": None, "league_abbreviation": None})
         payload_rows.append(row)
     return payload_rows
+
+
+@router.get("/directory")
+def list_directory(
+    season: int | None = None,
+    all_players: bool = Query(default=False, alias="all"),
+    on_roster: bool = Query(default=True),
+    retired: bool = Query(default=False),
+    q: str | None = None,
+    location: str | None = None,
+    nation_id: int | None = None,
+    nation_id_b: int | None = None,
+    position: str | None = None,
+    min_age: int | None = Query(default=None, ge=0, le=80),
+    max_age: int | None = Query(default=None, ge=0, le=80),
+    hof: str | None = Query(default=None, pattern="^(yes|no)$"),
+    retired_number: str | None = Query(default=None, pattern="^(yes|no)$"),
+    limit: int = Query(default=250, ge=1, le=200000),
+    offset: int = Query(default=0, ge=0),
+    db: Session = Depends(get_db),
+) -> dict:
+    """
+    Player List directory. Queries the player table, not only current-season stats.
+
+    ``all=true`` lists every status. Otherwise On club roster / Retired select
+    the pool; both off is free agents. ``total`` is the full match count even
+    when the page is limited.
+    """
+    from backend.player_directory import list_player_directory
+
+    return list_player_directory(
+        db,
+        season=season,
+        all_players=all_players,
+        on_roster=on_roster,
+        retired=retired,
+        q=q,
+        location=location,
+        nation_id=nation_id,
+        nation_id_b=nation_id_b,
+        position=position,
+        min_age=min_age,
+        max_age=max_age,
+        hof=hof,
+        retired_number=retired_number,
+        limit=limit,
+        offset=offset,
+    )
 
 
 @router.get("/amateurs")
@@ -394,9 +449,12 @@ def get_player(player_id: int, db: Session = Depends(get_db)) -> dict:
     if (getattr(player, "player_status", None) or "pro") == "free_agent":
         from backend.sim.free_agent_offers import list_offers_for_player, offer_to_dict
 
-        fa_offers = [
-            offer_to_dict(offer) for offer in list_offers_for_player(db, player_id)
-        ]
+        fa_offers = []
+        for offer in list_offers_for_player(db, player_id):
+            row = offer_to_dict(offer)
+            club = db.get(Team, offer.team_id)
+            row["team_name"] = club.name if club is not None else None
+            fa_offers.append(row)
 
     return {
         **player_payload(
@@ -409,6 +467,7 @@ def get_player(player_id: int, db: Session = Depends(get_db)) -> dict:
             **_nt_payload_context(db),
         ),
         "fa_offers": fa_offers,
+        "current_contract": _current_contract_payload(db, player, team),
         "team": team_payload(team) if team else None,
         "current_overall": latest_skills.overall if latest_skills else None,
         "last_season_pt": last_season_pt,

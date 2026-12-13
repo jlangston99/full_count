@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { ErrorState, LoadingState, PageHeader, Panel } from '../components/AppSection.jsx'
-import { ActionButton, Field, SelectInput, TextInput } from '../components/AuthoringKit.jsx'
+import { ActionButton, Field, SelectInput, TextInput, useConfirmDialog } from '../components/AuthoringKit.jsx'
 import { clearJsonCache, deleteJson, patchJson, postJson, useJson } from '../lib/api.js'
 import {
   REGION_LIST_SORT_AZ,
@@ -36,6 +36,7 @@ function CreateRegions() {
   const [message, setMessage] = useState(null)
   const [error, setError] = useState(null)
   const [listSort, setListSort] = useState(REGION_LIST_SORT_AZ)
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
 
   const regions = customsQuery.data || []
   const sortedRegions = useMemo(() => sortRegionsList(regions, listSort), [regions, listSort])
@@ -170,7 +171,13 @@ function CreateRegions() {
   }
 
   async function removeRegion(region) {
-    if (!window.confirm(`Delete region “${region.name}”? Leagues that reference it keep the name string.`)) {
+    const confirmed = await requestConfirm({
+      title: 'Delete region?',
+      message: `Delete region “${region.name}”? Leagues that reference it keep the name string.`,
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    })
+    if (!confirmed) {
       return
     }
     setBusy(true)
@@ -445,6 +452,7 @@ function CreateRegions() {
           {editingId != null ? 'Save changes' : 'Create region'}
         </ActionButton>
       </div>
+      {confirmDialog}
     </div>
   )
 }

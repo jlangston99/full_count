@@ -795,11 +795,22 @@ def preview_offseason_report(db: Session, state: CurrentSeasonState | None = Non
     }
 
 
+CONFIRM_STEP_TOTAL = 7
+
+
+def _notify_confirm_step(on_step, key: str, message: str, current: int) -> None:
+    """Progress-only hook. Never changes offseason writes or order."""
+    if on_step is None:
+        return
+    on_step(key, message, current, CONFIRM_STEP_TOTAL)
+
+
 def confirm_offseason(
     db: Session,
     rng: random.Random | None = None,
     *,
     division_assignments: dict[int, int] | None = None,
+    on_step=None,
 ) -> dict:
     """Apply the pending offseason report, run player development, advance to intl_phase_i."""
     rng = rng or random.Random()
@@ -807,11 +818,16 @@ def confirm_offseason(
     if _normalize_phase(state.current_phase) != "offseason":
         raise ValueError("Offseason confirm is only available during the offseason phase.")
     return _apply_offseason_and_advance(
-        db, state, rng, bulk=False, division_assignments=division_assignments
+        db,
+        state,
+        rng,
+        bulk=False,
+        division_assignments=division_assignments,
+        on_step=on_step,
     )
 
 
-def _run_offseason_trade_window(db: Session, season: int, rng: random.Random) -> dict:
+def _run_offseason_trade_window(db: Session, season: int, rng: random.Random, *, on_step=None) -> dict:
     """Trade window, then free agency (SIM-225).
 
     Retirements and rare position changes have already run, so clubs carry
@@ -821,6 +837,8 @@ def _run_offseason_trade_window(db: Session, season: int, rng: random.Random) ->
     (reproduced on Universe Game). Trades match surplus vs need; FA then
     fills whatever remains. There is no draft and no in-season FA window.
     """
+    from time import perf_counter
+
     from backend.sim.trades import run_trade_window
 
     try:
@@ -834,12 +852,16 @@ def _run_offseason_trade_window(db: Session, season: int, rng: random.Random) ->
         normalize_free_agent_pool = None
         run_free_agency = None
 
+    timing_ms: dict[str, float] = {}
     if enter_amateurs_into_free_agency is not None:
         enter_amateurs_into_free_agency(db)
     if normalize_free_agent_pool is not None:
         normalize_free_agent_pool(db)
 
+    _notify_confirm_step(on_step, "trades", "Confirm: trades", 5)
+    step = perf_counter()
     trade_summary = run_trade_window(db, season, rng)
+    timing_ms["trades"] = round((perf_counter() - step) * 1000, 1)
 
     fa_summary: dict = {
         "season": int(season),
@@ -851,9 +873,13 @@ def _run_offseason_trade_window(db: Session, season: int, rng: random.Random) ->
         "remaining_free_agents": 0,
     }
     if run_free_agency is not None:
+        _notify_confirm_step(on_step, "free_agency", "Confirm: free agency", 6)
+        step = perf_counter()
         fa_summary = run_free_agency(db, season, rng)
+        timing_ms["free_agency"] = round((perf_counter() - step) * 1000, 1)
 
     trade_summary["free_agency"] = fa_summary
+    trade_summary["timing_ms"] = timing_ms
     return trade_summary
 
 
@@ -864,6 +890,7 @@ def _apply_offseason_and_advance(
     *,
     bulk: bool = False,
     division_assignments: dict[int, int] | None = None,
+    on_step=None,
 ) -> dict:
     """Write promo/rel + BQ, auto-run PD and the trade window, then leave offseason."""
     from backend.bq_auto_adjust import run_bq_auto_adjust
@@ -894,9 +921,11 @@ def _apply_offseason_and_advance(
         development_summary = {"retired_players": [], "new_players": [], "already_applied": True}
     else:
         bq_as_of = prior_season if prior_season is not None else int(state.season)
+        _notify_confirm_step(on_step, "bq", "Confirm: baseball quality", 1)
         step = perf_counter()
         bq_summary = run_bq_auto_adjust(db, as_of_season=bq_as_of)
         timing_ms["bq"] = round((perf_counter() - step) * 1000, 1)
+        _notify_confirm_step(on_step, "promo", "Confirm: promotion and relegation", 2)
         step = perf_counter()
         movement_summary = (
             process_season_end(prior_season, db, division_overrides=overrides)
@@ -933,6 +962,7 @@ def _apply_offseason_and_advance(
             development_from = prior_season
         elif db.scalar(select(PlayerSkills.id).where(PlayerSkills.season == int(state.season)).limit(1)):
             development_from = int(state.season)
+        _notify_confirm_step(on_step, "development", "Confirm: player development", 3)
         step = perf_counter()
         development_summary = (
             run_offseason_development(db, development_from, rng=rng)
@@ -943,14 +973,23 @@ def _apply_offseason_and_advance(
         # SIM-240: HOF class after retirement processing (wait years use retired_season).
         from backend.hall_of_fame import run_hall_of_fame_induction
 
+        _notify_confirm_step(on_step, "hof", "Confirm: Hall of Fame", 4)
         step = perf_counter()
         hof_summary = run_hall_of_fame_induction(db, class_season=int(state.season))
         timing_ms["hall_of_fame"] = round((perf_counter() - step) * 1000, 1)
         # SIM-225 / SIM-224: trade window on post-retirement holes, then FA
         # fills remaining spots (amateurs enter the pool in that pass; no draft).
         step = perf_counter()
-        trade_summary = _run_offseason_trade_window(db, int(state.season), rng)
+        trade_summary = _run_offseason_trade_window(db, int(state.season), rng, on_step=on_step)
         timing_ms["trades_fa"] = round((perf_counter() - step) * 1000, 1)
+        nested = trade_summary.get("timing_ms") if isinstance(trade_summary, dict) else None
+        if isinstance(nested, dict):
+            for key, value in nested.items():
+                timing_ms[f"trades_fa.{key}"] = value
+        season_nested = movement_summary.get("timing_ms") if isinstance(movement_summary, dict) else None
+        if isinstance(season_nested, dict):
+            for key, value in season_nested.items():
+                timing_ms[f"season_end.{key}"] = value
         fa_names = list((trade_summary.get("free_agency") or {}).get("new_players") or [])
         if fa_names:
             development_summary["new_players"] = [
@@ -959,6 +998,7 @@ def _apply_offseason_and_advance(
             ]
         state.offseason_applied_season = int(state.season)
 
+    _notify_confirm_step(on_step, "leave", "Confirm: leaving offseason", 7)
     _mark_phase_complete(db, state.season, "offseason")
     payload = _finish_schedule_row(db, state, f"Offseason for {state.season} completed.", bulk=bulk)
     payload["movement"] = movement_summary

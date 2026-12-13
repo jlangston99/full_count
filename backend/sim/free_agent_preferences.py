@@ -38,9 +38,46 @@ WEIGHT_KEYS: tuple[str, ...] = (
     "years",
     "aav",
     "league_prestige",
-    "location",
+    "culture",
 )
+# Old saves stored this ranking share as ``location``. Readers map it onto
+# Culture so existing preference profiles still load.
+_LEGACY_LOCATION_WEIGHT = "location"
+CULTURE_TROPHY_HALF = 4.0
+# SIM-557: current-season overall at or above this band is a star.
+STAR_OVERALL = 70
 _EQUAL_WEIGHT = 1.0 / len(WEIGHT_KEYS)
+
+
+def is_star_overall(overall: Any) -> bool:
+    """True when current-season overall is in the star band (70+)."""
+    value = _as_int(overall)
+    return value is not None and value >= STAR_OVERALL
+
+
+def scoring_weights_for_overall(
+    weights: PreferenceWeights,
+    overall: Any = None,
+) -> PreferenceWeights:
+    """Scale prestige and Culture at scoring time. Stored profiles stay unchanged.
+
+    Ordinary players keep their mixed weights. Stars care most about top
+    leagues and trophy clubs: prestige and Culture rise with overall, and
+    money / AAV cannot outrank those two shares.
+    """
+    normalized = weights.normalized()
+    if not is_star_overall(overall):
+        return normalized
+    ov = min(99, max(STAR_OVERALL, int(_as_int(overall) or STAR_OVERALL)))
+    scale = 1.75 + (ov - STAR_OVERALL) / 20.0
+    raw = normalized.to_dict()
+    raw["league_prestige"] *= scale
+    raw["culture"] *= scale
+    cap = min(raw["league_prestige"], raw["culture"])
+    # Keep money in the mix, but strictly behind prestige and Culture.
+    raw["money"] = min(raw["money"], cap * 0.92)
+    raw["aav"] = min(raw["aav"], cap * 0.92)
+    return PreferenceWeights.from_mapping(raw)
 
 
 def _as_float(value: Any, default: float = 0.0) -> float:
@@ -94,7 +131,7 @@ class PreferenceWeights:
     years: float = _EQUAL_WEIGHT
     aav: float = _EQUAL_WEIGHT
     league_prestige: float = _EQUAL_WEIGHT
-    location: float = _EQUAL_WEIGHT
+    culture: float = _EQUAL_WEIGHT
 
     def normalized(self) -> "PreferenceWeights":
         raw = {key: max(0.0, _as_float(getattr(self, key))) for key in WEIGHT_KEYS}
@@ -111,9 +148,15 @@ class PreferenceWeights:
     def from_mapping(cls, raw: Mapping[str, Any] | None) -> "PreferenceWeights":
         if not isinstance(raw, Mapping):
             return cls()
-        values = {
-            key: max(0.0, _as_float(raw.get(key), _EQUAL_WEIGHT)) for key in WEIGHT_KEYS
-        }
+        values = {}
+        for key in WEIGHT_KEYS:
+            if key == "culture":
+                raw_value = raw.get("culture")
+                if raw_value is None:
+                    raw_value = raw.get(_LEGACY_LOCATION_WEIGHT)
+                values[key] = max(0.0, _as_float(raw_value, _EQUAL_WEIGHT))
+            else:
+                values[key] = max(0.0, _as_float(raw.get(key), _EQUAL_WEIGHT))
         return cls(**values).normalized()
 
 
@@ -318,9 +361,9 @@ def generate_preferences(
 
     raw_weights = {key: rng.uniform(0.08, 1.0) for key in WEIGHT_KEYS}
     if location_care:
-        raw_weights["location"] *= 1.8
+        raw_weights["culture"] *= 1.8
     else:
-        raw_weights["location"] *= 0.55
+        raw_weights["culture"] *= 0.55
     weights = PreferenceWeights.from_mapping(raw_weights)
 
     team_ids = tuple(sorted({int(value) for value in team_ids}))
@@ -436,10 +479,30 @@ def _stored_profile(raw: Any) -> PlayerPreferences | None:
             "preferred_nation_ids",
             "preferred_regions",
             *WEIGHT_KEYS,
+            _LEGACY_LOCATION_WEIGHT,
         )
     ):
         return None
     return PlayerPreferences.from_mapping(raw)
+
+
+def map_legacy_fa_preferences(raw: Any) -> Any:
+    """Return preference JSON with a stored location weight shown as Culture.
+
+    Other preference fields are left intact. This is a read-time mapping so
+    old saves still load; it does not rewrite the save by itself.
+    """
+    if not isinstance(raw, Mapping):
+        return raw
+    mapped = dict(raw)
+    weights = mapped.get("weights")
+    if isinstance(weights, Mapping):
+        next_weights = dict(weights)
+        if next_weights.get("culture") is None and _LEGACY_LOCATION_WEIGHT in next_weights:
+            next_weights["culture"] = next_weights[_LEGACY_LOCATION_WEIGHT]
+        next_weights.pop(_LEGACY_LOCATION_WEIGHT, None)
+        mapped["weights"] = next_weights
+    return mapped
 
 
 def _identity_material(player: Any) -> str:
@@ -571,6 +634,8 @@ class GeographyContext:
     is_hometown_nation: bool
     is_home_region: bool
     location_changed: bool
+    club_win_pct: float = 0.0
+    trophy_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -657,13 +722,55 @@ def _nation_by_country(db: Session, country: str | None) -> Any | None:
     return db.scalar(select(Nation).where(func.lower(Nation.name) == name.casefold()))
 
 
+def culture_score(win_pct: float, trophy_count: int) -> float:
+    """Rank a club by overall win% and trophy-case count.
+
+    Win% is already 0–1. Trophies use diminishing returns so more trophies
+    always rank at least as well, without inventing a second trophy total.
+    """
+    win_component = _clamp01(float(win_pct or 0.0))
+    trophies = max(0, int(trophy_count or 0))
+    trophy_component = trophies / (trophies + CULTURE_TROPHY_HALF)
+    return _clamp01(0.5 * win_component + 0.5 * trophy_component)
+
+
+def club_culture_inputs(db: Session, team_id: int) -> tuple[float, int]:
+    """Overall win% and trophy-case count from the existing team profile."""
+    cache = db.info.get("fa_culture")
+    if not isinstance(cache, dict):
+        cache = {}
+        db.info["fa_culture"] = cache
+    cached = cache.get(int(team_id))
+    if isinstance(cached, tuple) and len(cached) == 2:
+        return float(cached[0]), int(cached[1])
+
+    from backend.team_profile import build_team_profile
+
+    profile = build_team_profile(db, int(team_id)) or {}
+    stat_boxes = profile.get("stat_boxes") if isinstance(profile.get("stat_boxes"), dict) else {}
+    record = None
+    for key in ("all_time_record", "career_record", "current_record"):
+        candidate = stat_boxes.get(key)
+        if isinstance(candidate, dict) and candidate.get("win_pct") is not None:
+            record = candidate
+            break
+    win_pct = _clamp01(_as_float(record.get("win_pct") if record else 0.0))
+    trophies = profile.get("trophy_case")
+    trophy_count = len(trophies) if isinstance(trophies, list) else 0
+    total = stat_boxes.get("total_trophies")
+    if isinstance(total, dict) and total.get("count") is not None:
+        trophy_count = max(0, int(_as_int(total.get("count")) or 0))
+    cache[int(team_id)] = (win_pct, trophy_count)
+    return win_pct, trophy_count
+
+
 def resolve_geography(
     db: Session,
     player: Any,
     team: Any,
     league: Any | None = None,
 ) -> GeographyContext:
-    """One shared resolver for hometown/location hard/soft signals."""
+    """One shared resolver for hometown signals and club culture inputs."""
     from backend.models import Nation, PlayerSeasonStats
 
     geo_cache = db.info.get("fa_geo") if isinstance(db.info.get("fa_geo"), dict) else None
@@ -727,8 +834,10 @@ def resolve_geography(
             or _norm_text(player_region) == _norm_text(league_region)
         )
     )
-    # Location changed when the club is outside the player's nation and region.
+    # Kept on the geography payload for old stored flags; Culture scoring
+    # does not use the relocate check.
     location_changed = not (is_hometown_nation or is_home_region)
+    club_win_pct, trophy_count = club_culture_inputs(db, team_id)
 
     return GeographyContext(
         player_nation_id=player_nation_id,
@@ -746,6 +855,8 @@ def resolve_geography(
         is_hometown_nation=is_hometown_nation,
         is_home_region=is_home_region,
         location_changed=location_changed,
+        club_win_pct=club_win_pct,
+        trophy_count=trophy_count,
     )
 
 
@@ -773,8 +884,6 @@ def hard_no_vetoes(
         reasons.append("hard_hometown_nation")
     if nos.home_region and geo.is_home_region:
         reasons.append("hard_home_region")
-    if nos.no_location_change and geo.location_changed:
-        reasons.append("hard_location_change")
     if nos.min_prestige is not None and geo.league_prestige < nos.min_prestige:
         reasons.append("hard_min_prestige")
     years = int(offer.years)
@@ -829,9 +938,6 @@ def soft_no_penalty(
     if nos.home_region and geo.is_home_region:
         geography_hit = True
         reasons.append("soft_home_region")
-    if nos.no_location_change and geo.location_changed:
-        geography_hit = True
-        reasons.append("soft_location_change")
 
     years = int(offer.years)
     aav = int(offer.aav)
@@ -872,10 +978,19 @@ def score_components(
     prefs: PlayerPreferences,
     offer: Any,
     geo: GeographyContext,
+    *,
+    overall: Any = None,
 ) -> dict[str, float]:
-    """Per-weight-key component scores in [0, 1]."""
+    """Per-weight-key component scores in [0, 1].
+
+    Stars (overall 70+) only get a hometown pull for their hometown nation.
+    Prior club, birth city, and home region do not count as home when the
+    player is not from that nation.
+    """
     soft = prefs.soft_nos
-    if geo.is_hometown_team:
+    if is_star_overall(overall) and not geo.is_hometown_nation:
+        hometown = 0.0
+    elif geo.is_hometown_team:
         hometown = 1.0
     elif geo.is_hometown_nation:
         hometown = 0.7
@@ -901,22 +1016,7 @@ def score_components(
     if soft.min_total is None and soft.max_total is None:
         money_fit = _clamp01(math.log10(max(total, 1)) / math.log10(160_000_000))
 
-    if prefs.location_care:
-        if not geo.location_changed:
-            location = 1.0
-        elif geo.is_home_region:
-            location = 0.55
-        else:
-            location = 0.15
-    else:
-        location = 0.5 if not geo.location_changed else 0.35
-
-    preferred_regions = {_norm_text(region) for region in prefs.preferred_regions}
-    if preferred_regions and (
-        _norm_text(geo.league_region) in preferred_regions
-        or _norm_text(geo.player_region) in preferred_regions
-    ):
-        location = max(location, 0.85)
+    culture = culture_score(geo.club_win_pct, geo.trophy_count)
 
     return {
         "hometown": hometown,
@@ -924,7 +1024,7 @@ def score_components(
         "years": years_fit,
         "aav": aav_fit,
         "league_prestige": prestige,
-        "location": location,
+        "culture": culture,
     }
 
 
@@ -947,8 +1047,18 @@ def score_offer_utility(
     prefs: PlayerPreferences,
     offer: Any,
     geo: GeographyContext,
+    *,
+    overall: Any = None,
+    scale_star_weights: bool = True,
 ) -> UtilityBreakdown:
-    """Score one offer. Hard nos veto (utility -inf); soft nos only penalize."""
+    """Score one offer. Hard nos veto (utility -inf); soft nos only penalize.
+
+    ``overall`` is current-season overall. Stars rescale prestige and Culture
+    weights for this score only; the stored preference profile is unchanged.
+    Hole fill compares free agents with ``scale_star_weights=False`` so a
+    star is not punished for Culture weight when two players share a club
+    offer. Club-vs-club preference still uses the star scale.
+    """
     veto_reasons = hard_no_vetoes(prefs, offer, geo)
     if veto_reasons:
         return UtilityBreakdown(
@@ -962,8 +1072,12 @@ def score_offer_utility(
             offer=offer,
         )
 
-    components = score_components(prefs, offer, geo)
-    weights = prefs.weights.normalized()
+    components = score_components(prefs, offer, geo, overall=overall)
+    weights = (
+        scoring_weights_for_overall(prefs.weights, overall)
+        if scale_star_weights
+        else prefs.weights.normalized()
+    )
     base = sum(float(getattr(weights, key)) * float(components[key]) for key in WEIGHT_KEYS)
     soft_penalty, soft_reasons = soft_no_penalty(prefs, offer, geo)
     bonuses = _preferred_bonuses(prefs, geo)

@@ -2,11 +2,14 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import {
+  formatConfirmJobProgress,
   formatSimElapsed,
   formatSimInProgressMessage,
   hydrateSimBusyFromActivePayload,
   interactiveAdvanceLabel,
+  isOffseasonConfirmJob,
   isServerSimBusy,
+  jobElapsedMs,
 } from './simBusyStatus.js'
 
 describe('isServerSimBusy', () => {
@@ -101,6 +104,27 @@ describe('formatSimInProgressMessage', () => {
 
   it('labels interactive advances', () => {
     assert.equal(interactiveAdvanceLabel('next-event'), 'Next event')
+    assert.equal(interactiveAdvanceLabel('offseason-confirm'), 'Confirm offseason')
     assert.equal(interactiveAdvanceLabel('full_season'), 'Full Season')
+  })
+
+  it('shows Confirm job step and elapsed time', () => {
+    const started = '2026-12-12T21:00:00.000Z'
+    const nowMs = Date.parse(started) + 12_500
+    const job = {
+      job_type: 'offseason_confirm',
+      status: 'running',
+      progress_message: 'Confirm: free agency',
+      progress_current: 6,
+      progress_total: 7,
+      started_at: started,
+    }
+    assert.equal(isOffseasonConfirmJob(job), true)
+    assert.equal(jobElapsedMs(job, nowMs), 12_500)
+    assert.equal(formatConfirmJobProgress(job, nowMs), 'Confirm: free agency (6/7) · 12s')
+    assert.equal(
+      formatSimInProgressMessage({ job }),
+      formatConfirmJobProgress(job),
+    )
   })
 })

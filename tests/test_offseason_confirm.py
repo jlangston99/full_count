@@ -150,10 +150,38 @@ def test_offseason_report_and_confirm_endpoints() -> None:
     body = confirm.json()
     assert isinstance(body.get("timing_ms"), dict)
     assert "total" in body["timing_ms"]
+    assert "checkpoint" in body["timing_ms"]
+    assert "apply" in body["timing_ms"]
+    assert "commit" in body["timing_ms"]
+    assert "season_end" in body["timing_ms"]
+    assert "trades_fa" in body["timing_ms"]
     state = client.get("/api/season/state").json()
     assert state["current_phase"] != "offseason"
     assert state["offseason_pending"] is False
     assert state.get("current_schedule_id") is not None
+
+
+def test_sim545_primed_fa_pool_matches_unprimed_selection() -> None:
+    from backend.sim.free_agency import prime_free_agency_lookups, select_free_agent_for_hole
+
+    reset_database()
+    db = SessionLocal()
+    try:
+        state = db.get(CurrentSeasonState, 1)
+        assert state is not None
+        team = db.scalar(select(Team).where(Team.league_id.is_not(None)).order_by(Team.id))
+        assert team is not None
+        first = select_free_agent_for_hole(db, team, "SP", int(state.season))
+        prime_free_agency_lookups(db, int(state.season))
+        second = select_free_agent_for_hole(db, team, "SP", int(state.season))
+        if first is None:
+            assert second is None
+        else:
+            assert second is not None
+            assert first[0].id == second[0].id
+            assert first[1].utility == second[1].utility
+    finally:
+        db.close()
 
 
 def test_preview_states_when_no_teams_move() -> None:

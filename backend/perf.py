@@ -11,12 +11,16 @@ Who calls it:
 
 from __future__ import annotations
 
+import os
+import platform
+import sqlite3
+import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from time import perf_counter
-from typing import Iterator
+from typing import Any, Iterator
 
-from sqlalchemy import event
+from sqlalchemy import event, text
 from sqlalchemy.engine import Engine
 
 
@@ -85,3 +89,25 @@ def time_call(fn, *, engine: Engine | None = None) -> TimedResult:
         fn()
         elapsed_ms = round((perf_counter() - start) * 1000, 2)
     return TimedResult(elapsed_ms=elapsed_ms, statements=counter.statements)
+
+
+def collect_runtime_metadata(engine: Engine | None = None) -> dict[str, Any]:
+    """Capture OS, CPU, Python, SQLite, and WAL settings for a published report."""
+    journal_mode = None
+    synchronous = None
+    wal_autocheckpoint = None
+    if engine is not None:
+        with engine.connect() as conn:
+            journal_mode = conn.execute(text("PRAGMA journal_mode")).scalar()
+            synchronous = conn.execute(text("PRAGMA synchronous")).scalar()
+            wal_autocheckpoint = conn.execute(text("PRAGMA wal_autocheckpoint")).scalar()
+    return {
+        "os": platform.platform(),
+        "python": sys.version.split()[0],
+        "cpu_count": os.cpu_count(),
+        "sqlite": sqlite3.sqlite_version,
+        "journal_mode": journal_mode,
+        "synchronous": synchronous,
+        "wal_autocheckpoint": wal_autocheckpoint,
+        "day_workers_env": os.environ.get("OOTP_SIM_DAY_WORKERS"),
+    }

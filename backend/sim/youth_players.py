@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from backend.models import Nation, Player, PlayerSkills
 from backend.names_parser import get_name_generator
 from backend.nation_quality import max_pot_for_nation
-from backend.birthplaces import assign_player_birthplace
+from backend.birthplaces import assign_player_birthplace, format_birthplace
 from backend.second_nations import assign_birth_city_secondary_nation, assign_nationalities
 from backend.sim.career_curve import (
     MAX_PLAYER_AGE,
@@ -449,6 +449,12 @@ def amateur_directory_rows(
                 "nationality_abbreviation": nation.abbreviation if nation else None,
                 "secondary_nation_id": player.secondary_nation_id,
                 "secondary_nationality": secondary.name if secondary else None,
+                "birth_city": getattr(player, "birth_city", None),
+                "birth_state": getattr(player, "birth_state", None),
+                "birthplace": format_birthplace(
+                    getattr(player, "birth_city", None),
+                    getattr(player, "birth_state", None),
+                ),
                 "overall": skills.overall if skills is not None else None,
                 "potential": player.max_pot,
                 "peak_age": player.peak_age,

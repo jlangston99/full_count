@@ -24,7 +24,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from backend.models import FreeAgentOffer, League, Player, Team
+from backend.models import FreeAgentOffer, League, Player, Team, TransactionLog
 from backend.sql_chunks import iter_id_chunks
 
 MIN_YEARS = 1
@@ -155,6 +155,86 @@ def payroll_band_for_team(team: Team) -> PayrollBand:
     """Map a club's league prestige to a band; league-less clubs use default."""
     league = getattr(team, "league", None)
     return payroll_band_for_prestige(getattr(league, "prestige", DEFAULT_PRESTIGE))
+
+
+def _offer_terms_from_payload(payload: Any) -> dict[str, int] | None:
+    if not isinstance(payload, dict):
+        return None
+    offer = payload.get("offer")
+    if not isinstance(offer, dict):
+        return None
+    try:
+        years = int(offer.get("years"))
+        aav = int(offer.get("aav"))
+    except (TypeError, ValueError):
+        return None
+    total_raw = offer.get("total", offer.get("total_value"))
+    try:
+        total = int(total_raw) if total_raw is not None else years * aav
+    except (TypeError, ValueError):
+        total = years * aav
+    return {"years": years, "aav": aav, "total": total}
+
+
+def current_contract_for_player(
+    db: Session,
+    player: Player,
+    team: Team | None = None,
+) -> dict[str, Any]:
+    """Read-only current deal for the player page.
+
+    Free agents have no current contract. Signed players keep club identity.
+    Years / AAV / total appear only when the latest matching sign row stored
+    offer terms; otherwise the club is shown without inventing money.
+    """
+    status = str(getattr(player, "player_status", None) or "pro")
+    unsigned = status == "free_agent" or player.team_id is None
+    if unsigned:
+        return {
+            "status": "unsigned",
+            "team_id": None,
+            "team_name": None,
+            "years": None,
+            "aav": None,
+            "total": None,
+            "season": None,
+            "source": "none",
+        }
+
+    club = team if team is not None else (db.get(Team, player.team_id) if player.team_id else None)
+    sign_row = db.scalars(
+        select(TransactionLog)
+        .where(
+            TransactionLog.player_id == player.id,
+            TransactionLog.event_type == "sign",
+        )
+        .order_by(TransactionLog.id.desc())
+    ).first()
+    terms = _offer_terms_from_payload(getattr(sign_row, "payload", None) if sign_row else None)
+    same_club = sign_row is not None and (
+        sign_row.team_id is None or int(sign_row.team_id) == int(player.team_id)
+    )
+    if terms and same_club:
+        return {
+            "status": "signed",
+            "team_id": player.team_id,
+            "team_name": club.name if club is not None else None,
+            "years": terms["years"],
+            "aav": terms["aav"],
+            "total": terms["total"],
+            "season": sign_row.season if sign_row is not None else None,
+            "source": "sign_transaction",
+        }
+    return {
+        "status": "signed",
+        "team_id": player.team_id,
+        "team_name": club.name if club is not None else None,
+        "years": None,
+        "aav": None,
+        "total": None,
+        "season": sign_row.season if sign_row is not None and same_club else None,
+        "source": "club_only",
+    }
 
 
 def offer_to_dict(offer: FreeAgentOffer) -> dict[str, Any]:

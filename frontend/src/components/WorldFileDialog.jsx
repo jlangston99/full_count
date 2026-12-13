@@ -6,7 +6,14 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { ActionButton, AuthoringDialog, Field, TextInput } from './AuthoringKit.jsx'
+import {
+  ActionButton,
+  AuthoringDialog,
+  Field,
+  TextInput,
+  useConfirmDialog,
+  usePromptDialog,
+} from './AuthoringKit.jsx'
 import {
   deleteWorld,
   downloadWorld,
@@ -41,6 +48,8 @@ export default function WorldFileDialog({
   const [importFile, setImportFile] = useState(null)
   const [loadAfterImport, setLoadAfterImport] = useState(true)
   const fileInputRef = useRef(null)
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
+  const { requestPrompt, promptDialog } = usePromptDialog()
 
   async function reloadLists() {
     setLoadingLists(true)
@@ -136,7 +145,12 @@ export default function WorldFileDialog({
 
   async function handleRename() {
     if (!selectedPath || selectedBuiltin) return
-    const next = window.prompt('Rename to:', selectedItem?.name || '')
+    const next = await requestPrompt({
+      title: 'Rename',
+      message: 'Rename to:',
+      defaultValue: selectedItem?.name || '',
+      confirmLabel: 'Rename',
+    })
     if (!next || !next.trim()) return
     setManageBusy(true)
     setManageError(null)
@@ -153,7 +167,13 @@ export default function WorldFileDialog({
 
   async function handleDelete() {
     if (!selectedPath || selectedBuiltin) return
-    if (!window.confirm(`Delete “${selectedItem?.name || selectedPath}”? This cannot be undone.`)) {
+    const confirmed = await requestConfirm({
+      title: 'Delete file?',
+      message: `Delete “${selectedItem?.name || selectedPath}”? This cannot be undone.`,
+      confirmLabel: 'Delete',
+      tone: 'danger',
+    })
+    if (!confirmed) {
       return
     }
     setManageBusy(true)
@@ -184,6 +204,7 @@ export default function WorldFileDialog({
   const showManage = mode === 'load' && Boolean(selectedPath)
 
   return (
+    <>
     <AuthoringDialog
       open={open}
       title={title}
@@ -347,5 +368,8 @@ export default function WorldFileDialog({
         </div>
       </div>
     </AuthoringDialog>
+    {confirmDialog}
+    {promptDialog}
+    </>
   )
 }

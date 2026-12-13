@@ -306,11 +306,24 @@ def test_pool_avoid_four_pool_top_eight_pairs_best_with_worst() -> None:
         + [frozenset((3, 6))] * 4
         + [frozenset((4, 5))] * 4
     )
+    # Pool avoid splits the partner halves. The first four games are
+    # A1-D8, B4-C5, D2-A7, C3-B6, not four games from one pool pair.
+    assert [(label_by_id[home.id], label_by_id[away.id]) for home, away in first_round] == [
+        ("A1", "D8"), ("B4", "C5"), ("D2", "A7"), ("C3", "B6"),
+        ("D1", "A8"), ("C4", "B5"), ("A2", "D7"), ("B3", "C6"),
+        ("B1", "C8"), ("A4", "D5"), ("C2", "B7"), ("D3", "A6"),
+        ("C1", "B8"), ("D4", "A5"), ("B2", "C7"), ("A3", "D6"),
+    ]
 
     winners = [
         min((home.name, away.name), key=lambda label: int(label[1:]))
         for home, away in first_round
     ]
+    second_round = [
+        frozenset((int(left[1:]), int(right[1:])))
+        for left, right in zip(winners[::2], winners[1::2])
+    ]
+    assert second_round == [frozenset((1, 4)), frozenset((2, 3))] * 4
     round_number = 2
     while len(winners) > 1 and round_number < 4:
         next_winners = []

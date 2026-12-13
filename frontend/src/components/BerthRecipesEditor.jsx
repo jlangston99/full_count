@@ -53,7 +53,7 @@ export default function BerthRecipesEditor({
               <Field
                 label="Recipe"
                 hint="Copied to the next edition as a rule, not as clubs"
-                tip="How finishers are chosen: champion, finalists, top N from a stage, group winners, league playoff field, or league table (no playoffs). The rule clones forward — not the clubs themselves."
+                tip="Stage champion: the winner of a chosen stage. Finalists: winner and runner-up. Top N from stage: the best N places. League playoff berths: a playoff-shaped field from a league. League table berths: top N from the table when there are no playoffs. The rule clones forward — not the clubs themselves."
               >
                 <SelectInput value={recipe.kind} onChange={(event) => update(index, 'kind', event.target.value)}>
                   {berthRecipeKindOptions.map((option) => (

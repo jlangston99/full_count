@@ -221,7 +221,11 @@ def _places_from_penultimate_stage(
 
 def _edition_stages(db: Session, tournament_id: int) -> list[TournamentStage]:
     """Non-zero stages for an edition, ascending by stage_number."""
-    return [
+    cache = db.info.setdefault("sim545_edition_stages", {})
+    cached = cache.get(tournament_id)
+    if cached is not None:
+        return cached
+    stages = [
         stage
         for stage in db.scalars(
             select(TournamentStage)
@@ -230,6 +234,8 @@ def _edition_stages(db: Session, tournament_id: int) -> list[TournamentStage]:
         )
         if stage.stage_number != 0
     ]
+    cache[tournament_id] = stages
+    return stages
 
 
 def _pool_final_stage_ready(db: Session, stage: TournamentStage | None) -> bool:
@@ -401,6 +407,52 @@ def tournament_finishing_places(db: Session, tournament_id: int) -> dict[int, in
     return places
 
 
+def _final_stage_places(
+    db: Session,
+    tournament_id: int,
+) -> dict[int, tuple[int, bool]]:
+    """Final-stage place map for one edition, built once per session (SIM-545)."""
+    cache = db.info.setdefault("sim545_final_places", {})
+    cached = cache.get(tournament_id)
+    if cached is not None:
+        return cached
+
+    places: dict[int, tuple[int, bool]] = {}
+    stages = _edition_stages(db, tournament_id)
+    if stages and _pool_final_stage_ready(db, stages[-1]):
+        for place, team, tied in _places_from_pool_standings(db, stages[-1]):
+            places[team.id] = (place, tied)
+        cache[tournament_id] = places
+        return places
+
+    for place, team, tied in tournament_top_four(db, tournament_id):
+        places[team.id] = (place, tied)
+
+    champion = _tournament_champion_team(db, tournament_id)
+    if champion is None or not stages:
+        cache[tournament_id] = places
+        return places
+
+    taken = {champion.id}
+    runner_up = _tournament_runner_up_team(db, tournament_id)
+    if runner_up is not None and runner_up.id != champion.id:
+        taken.add(runner_up.id)
+
+    final_stage = stages[-1]
+    from backend.tournament_champions import is_pool_like_stage
+
+    if is_pool_like_stage(final_stage):
+        cache[tournament_id] = places
+        return places
+
+    for place, team, tied in _places_from_elim_losses(
+        db, final_stage, excluded=taken, start_place=3, max_place=None
+    ):
+        places.setdefault(team.id, (place, tied))
+    cache[tournament_id] = places
+    return places
+
+
 def _final_stage_place_for_team(
     db: Session,
     tournament_id: int,
@@ -412,41 +464,7 @@ def _final_stage_place_for_team(
     Pool finals use table standings only; brackets use champion / runner-up /
     loss-depth ranking.
     """
-    stages = _edition_stages(db, tournament_id)
-    if stages and _pool_final_stage_ready(db, stages[-1]):
-        for place, team, tied in _places_from_pool_standings(db, stages[-1]):
-            if team.id == team_id:
-                return place, tied
-        return None
-
-    for place, team, tied in tournament_top_four(db, tournament_id):
-        if team.id == team_id:
-            return place, tied
-
-    champion = _tournament_champion_team(db, tournament_id)
-    if champion is None:
-        return None
-
-    taken = {champion.id}
-    runner_up = _tournament_runner_up_team(db, tournament_id)
-    if runner_up is not None and runner_up.id != champion.id:
-        taken.add(runner_up.id)
-
-    if not stages:
-        return None
-
-    final_stage = stages[-1]
-    from backend.tournament_champions import is_pool_like_stage
-
-    if is_pool_like_stage(final_stage):
-        return None
-
-    for place, team, tied in _places_from_elim_losses(
-        db, final_stage, excluded=taken, start_place=3, max_place=None
-    ):
-        if team.id == team_id:
-            return place, tied
-    return None
+    return _final_stage_places(db, tournament_id).get(team_id)
 
 
 def _finisher_payload(team: Team, *, place: int, tied: bool = False, championships: int | None = None) -> dict:

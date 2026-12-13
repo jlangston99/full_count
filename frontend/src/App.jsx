@@ -31,7 +31,8 @@ import SimMenu from './components/SimMenu.jsx'
 import SimNotice from './components/SimNotice.jsx'
 import StallBanner from './components/StallBanner.jsx'
 import WorldFileDialog from './components/WorldFileDialog.jsx'
-import { ActionButton, AuthoringDialog } from './components/AuthoringKit.jsx'
+import { ActionButton, AuthoringDialog, useConfirmDialog } from './components/AuthoringKit.jsx'
+import { collapseToggleClass } from './components/CollapsibleSection.jsx'
 import {
   clearJsonCache,
   getJson,
@@ -189,6 +190,7 @@ function ShellLayout() {
   const [resumeAfterSave, setResumeAfterSave] = useState(null)
   /** In-app milestone warning — native confirm exits Fullscreen API. */
   const [milestoneWarning, setMilestoneWarning] = useState(null)
+  const { requestConfirm, confirmDialog } = useConfirmDialog()
 
   useEffect(() => {
     try {
@@ -204,7 +206,11 @@ function ShellLayout() {
 
   useEffect(() => {
     function onFullscreenChange() {
-      setIsFullscreen(isDocumentFullscreen())
+      const active = isDocumentFullscreen()
+      setIsFullscreen(active)
+      if (!active) {
+        setPreferFullscreen(false)
+      }
     }
     document.addEventListener('fullscreenchange', onFullscreenChange)
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
@@ -288,9 +294,12 @@ function ShellLayout() {
                 finishedJob.result_payload?.result
               setFailedSimOption(null)
               setSimNotice({
-                message: checkpoint?.needs_confirm
-                  ? 'Offseason is open. Work the checklist on Calendar, then confirm to leave.'
-                  : finishedJob.progress_message || 'Bulk simulation complete.',
+                message:
+                  finishedJob.job_type === 'offseason_confirm'
+                    ? 'Offseason confirm complete.'
+                    : checkpoint?.needs_confirm
+                      ? 'Offseason is open. Work the checklist on Calendar, then confirm to leave.'
+                      : finishedJob.progress_message || 'Bulk simulation complete.',
                 highlights: [],
                 gameId: null,
                 failed: false,
@@ -302,9 +311,11 @@ function ShellLayout() {
               }
               setSimNotice({
                 message:
-                  finishedJob.status === 'cancelled'
-                    ? finishedJob.error_message || 'Bulk simulation was cancelled.'
-                    : finishedJob.error_message || 'Bulk simulation failed. Re-run the last sim action.',
+                  finishedJob.job_type === 'offseason_confirm'
+                    ? finishedJob.error_message || 'Offseason confirm failed. The season was not advanced.'
+                    : finishedJob.status === 'cancelled'
+                      ? finishedJob.error_message || 'Bulk simulation was cancelled.'
+                      : finishedJob.error_message || 'Bulk simulation failed. Re-run the last sim action.',
                 highlights: [],
                 gameId: null,
                 failed: true,
@@ -762,7 +773,10 @@ function ShellLayout() {
       setSimNotice({ message: 'World loaded.', gameId: null })
     } catch (err) {
       if (err.code === 'exists' || err.payload?.detail?.code === 'exists') {
-        const ok = window.confirm('That save already exists. Overwrite it?')
+        const ok = await requestConfirm({
+          title: 'Overwrite save?',
+          message: 'That save already exists. Overwrite it?',
+        })
         if (ok) {
           try {
             const status = await loadWorld({
@@ -819,7 +833,10 @@ function ShellLayout() {
       }
     } catch (err) {
       if (err.code === 'exists' || err.payload?.detail?.code === 'exists') {
-        const ok = window.confirm('That save already exists. Overwrite it?')
+        const ok = await requestConfirm({
+          title: 'Overwrite save?',
+          message: 'That save already exists. Overwrite it?',
+        })
         if (ok) {
           try {
             const result = await importWorld({
@@ -895,7 +912,6 @@ function ShellLayout() {
             open={sidebarOpen}
             collapsed={sidebarCollapsed}
             onClose={() => setSidebarOpen(false)}
-            onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
             saveName={saveName}
             onSaveWorld={() => {
               if (worldBusy) {
@@ -917,10 +933,31 @@ function ShellLayout() {
             tournaments={tournaments.data}
             tournamentsLoaded={Boolean(tournaments.data) || (!tournaments.loading && !tournaments.data)}
           />
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed((value) => !value)}
+            aria-expanded={!sidebarCollapsed}
+            aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+            title={sidebarCollapsed ? 'Expand nav' : 'Collapse nav'}
+            data-sidebar-collapse
+            className={[
+              collapseToggleClass,
+              'fixed top-2 z-50 hidden h-8 w-8 items-center justify-center p-0 text-base leading-none print:hidden xl:inline-flex',
+              'transition-[left,transform,border-color,color] duration-200',
+              sidebarCollapsed ? 'left-0 translate-x-0' : 'left-[300px] -translate-x-1/2',
+            ].join(' ')}
+          >
+            {sidebarCollapsed ? '▸' : '◂'}
+          </button>
           </div>
           <main className="relative flex min-w-0 flex-col">
             <header className="sticky top-0 z-30 border-b border-rule bg-paper-raised print:hidden">
-              <div className="flex flex-col gap-2 px-4 py-2 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+              <div
+                className={[
+                  'flex flex-col gap-2 px-4 py-2 lg:flex-row lg:items-center lg:justify-between lg:px-6',
+                  sidebarCollapsed ? '' : 'xl:pl-11',
+                ].join(' ')}
+              >
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <BackNav
                       className="inline-flex h-9 items-center border border-rule bg-paper-raised px-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink transition hover:border-rule-strong hover:bg-paper-deep"
@@ -932,16 +969,6 @@ function ShellLayout() {
                       className="inline-flex h-9 items-center border border-rule bg-paper-raised px-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted xl:hidden"
                     >
                       Menu
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSidebarCollapsed((value) => !value)}
-                      aria-expanded={!sidebarCollapsed}
-                      aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
-                      title={sidebarCollapsed ? 'Expand nav' : 'Collapse nav'}
-                      className="hidden h-9 w-9 items-center justify-center border border-rule bg-paper-raised text-base font-semibold text-ink-muted transition hover:border-rule-strong hover:text-ink xl:inline-flex"
-                    >
-                      {sidebarCollapsed ? '→' : '←'}
                     </button>
                     <button
                       type="button"
@@ -1153,7 +1180,7 @@ function ShellLayout() {
                   <LogoMissingBanner />
                   <PageErrorBoundary>
                     <Suspense fallback={<LoadingState label="Loading page..." />}>
-                      <Outlet />
+                      <Outlet context={{ simBusy, interactiveAdvance, simInProgressMessage, activeJob }} />
                     </Suspense>
                   </PageErrorBoundary>
                 </div>
@@ -1227,6 +1254,7 @@ function ShellLayout() {
           </ActionButton>
         </div>
       </AuthoringDialog>
+      {confirmDialog}
     </div>
   )
 }

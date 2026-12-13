@@ -7,6 +7,8 @@
 // --- Section: Imports ---
 import { useMemo, useRef, useState } from 'react'
 
+import { HelpTip } from './AuthoringKit.jsx'
+
 const ROW_HEIGHT_PX = 46
 const VIRTUALIZE_THRESHOLD = 120
 const VIRTUAL_OVERSCAN = 8
@@ -210,29 +212,36 @@ function DataTable({
           <table className={`w-full min-w-full divide-y divide-rule text-left ${tableClassName}`}>
             <thead className={`bg-paper-deep ${shouldScrollBody || shouldVirtualize ? 'sticky top-0 z-10' : ''}`}>
               <tr>
-                {columns.map((column) => (
-                  <th
-                    key={column.key}
-                    title={column.title || undefined}
-                    className={`px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint ${column.headerClassName || ''}`}
-                  >
-                    {sortable && column.sortable !== false ? (
-                      <button
-                        type="button"
-                        title={column.title || undefined}
-                        onClick={() => toggleSort(column)}
-                        className="inline-flex items-center gap-1 text-left transition hover:text-ink"
-                      >
-                        {column.header}
-                        <span className="text-[10px] tracking-normal text-ink-faint">
-                          {sortState?.key === column.key ? (sortState.direction === 'asc' ? '▲' : '▼') : '↕'}
-                        </span>
-                      </button>
-                    ) : (
-                      column.header
-                    )}
-                  </th>
-                ))}
+                {columns.map((column) => {
+                  const headerLabel =
+                    typeof column.header === 'string' && column.header ? column.header : column.key
+                  return (
+                    <th
+                      key={column.key}
+                      title={column.title || undefined}
+                      className={`px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-faint ${column.headerClassName || ''}`}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        {sortable && column.sortable !== false ? (
+                          <button
+                            type="button"
+                            title={column.title || undefined}
+                            onClick={() => toggleSort(column)}
+                            className="inline-flex items-center gap-1 text-left transition hover:text-ink"
+                          >
+                            {column.header}
+                            <span className="text-[10px] tracking-normal text-ink-faint">
+                              {sortState?.key === column.key ? (sortState.direction === 'asc' ? '▲' : '▼') : '↕'}
+                            </span>
+                          </button>
+                        ) : (
+                          column.header
+                        )}
+                        {column.tip ? <HelpTip content={column.tip} label={`About ${headerLabel}`} /> : null}
+                      </span>
+                    </th>
+                  )
+                })}
               </tr>
             </thead>
             <tbody className="divide-y divide-rule bg-paper-raised">

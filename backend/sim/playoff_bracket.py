@@ -302,6 +302,23 @@ def cross_pool_interweave_seed_map(
             by_group[group_ids[group_index]][rank].team_id: start_seed - 1 + slot_order[slot]
             for slot, (group_index, rank) in enumerate(opening)
         }
+    # Four pools, top eight: keep 1v8 / 4v5 / 2v7 / 3v6, and split the
+    # partner halves so the first round is not A/D then B/C.
+    if len(group_ids) == 4 and pool_size == 8:
+        opening = [
+            (0, 1), (3, 8), (1, 4), (2, 5),
+            (3, 2), (0, 7), (2, 3), (1, 6),
+            (3, 1), (0, 8), (2, 4), (1, 5),
+            (0, 2), (3, 7), (1, 3), (2, 6),
+            (1, 1), (2, 8), (0, 4), (3, 5),
+            (2, 2), (1, 7), (3, 3), (0, 6),
+            (2, 1), (1, 8), (3, 4), (0, 5),
+            (1, 2), (2, 7), (0, 3), (3, 6),
+        ]
+        return {
+            by_group[group_ids[group_index]][rank].team_id: start_seed - 1 + slot_order[slot]
+            for slot, (group_index, rank) in enumerate(opening)
+        }
     if len(group_ids) == 8 and pool_size == 4:
         opening = [
             (0, 1), (6, 4), (4, 2), (7, 3),
@@ -410,38 +427,120 @@ def _better_pool_finish(left: tuple[int, int], right: tuple[int, int]) -> bool:
     return left[0] <= right[0]
 
 
+def _pool_avoid_seed_orders(group_count: int, pool_size: int) -> list[tuple[int, ...]]:
+    """Candidate pool orders for each finish band, strongest seed first."""
+    identity = tuple(range(group_count))
+    if group_count <= 4:
+        return list(itertools.permutations(range(group_count)))
+    rotations = [tuple((index + shift) % group_count for index in range(group_count)) for shift in range(group_count)]
+    if identity not in rotations:
+        rotations.insert(0, identity)
+    return rotations
+
+
+def _pool_avoid_opening_from_orders(
+    group_count: int,
+    pool_size: int,
+    orders: list[tuple[int, ...]],
+) -> list[tuple[int, int]] | None:
+    """Place each finish band on its NCAA seed line, then walk the locked tree."""
+    team_count = group_count * pool_size
+    seed_team: dict[int, tuple[int, int]] = {}
+    for rank, pools in enumerate(orders, start=1):
+        if len(pools) != group_count or len(set(pools)) != group_count:
+            return None
+        for index, pool in enumerate(pools):
+            seed_team[(rank - 1) * group_count + index + 1] = (pool, rank)
+    if len(seed_team) != team_count:
+        return None
+    opening = [seed_team[seed] for seed in ncaa_bracket_seed_order(team_count)]
+    if len(opening) != team_count or len(set(opening)) != team_count:
+        return None
+    return opening
+
+
 def _pool_avoid_opening(group_count: int, pool_size: int) -> list[tuple[int, int]]:
-    """Build a high-vs-low first round that delays same-pool meetings."""
+    """Spread high-vs-low first-round games through the bracket and delay same-pool meetings."""
     if group_count == 1:
-        opening: list[tuple[int, int]] = []
-        for better_rank, worse_rank in _pool_avoid_bands(pool_size):
-            opening.append((0, better_rank))
-            opening.append((0, worse_rank))
+        orders = [(0,)] * pool_size
+        opening = _pool_avoid_opening_from_orders(group_count, pool_size, orders)
+        if opening is None:
+            raise ValueError("POOL_AVOID could not place every pool finisher")
         return opening
 
-    bands = _pool_avoid_bands(pool_size)
-    rotation_choices = range(1, group_count)
-    search_space = (group_count - 1) ** len(bands)
-    if search_space > 20000:
-        offset_sets = [tuple(1 for _ in bands)]
-    else:
-        offset_sets = list(itertools.product(rotation_choices, repeat=len(bands)))
-
+    candidates = _pool_avoid_seed_orders(group_count, pool_size)
     best_opening: list[tuple[int, int]] | None = None
     best_score = -1
-    best_offsets: tuple[int, ...] | None = None
-    for offsets in offset_sets:
-        opening = _pool_avoid_opening_for_offsets(group_count, pool_size, offsets)
+    best_orders: tuple[tuple[int, ...], ...] | None = None
+
+    def consider(orders: list[tuple[int, ...]]) -> None:
+        nonlocal best_opening, best_score, best_orders
+        opening = _pool_avoid_opening_from_orders(group_count, pool_size, orders)
         if opening is None:
-            continue
+            return
         score = _predicted_same_pool_round(opening)
-        if score > best_score or (score == best_score and (best_offsets is None or offsets < best_offsets)):
+        order_key = tuple(orders)
+        if score > best_score or (score == best_score and (best_orders is None or order_key < best_orders)):
             best_opening = opening
             best_score = score
-            best_offsets = offsets
+            best_orders = order_key
+
+    if group_count <= 4:
+        def search(rank: int, orders: list[tuple[int, ...]]) -> None:
+            if rank > pool_size:
+                consider(orders)
+                return
+            for pools in candidates:
+                orders.append(pools)
+                opening = _pool_avoid_opening_from_orders(
+                    group_count,
+                    pool_size,
+                    orders + [tuple(range(group_count))] * (pool_size - rank),
+                )
+                # Reject a finished first-round pair that already shares a pool.
+                clash = False
+                if opening is not None:
+                    seed_team = {}
+                    for filled_rank, filled in enumerate(orders, start=1):
+                        for index, pool in enumerate(filled):
+                            seed_team[(filled_rank - 1) * group_count + index + 1] = pool
+                    for index in range(0, len(opening), 2):
+                        left_seed = ncaa_bracket_seed_order(group_count * pool_size)[index]
+                        right_seed = ncaa_bracket_seed_order(group_count * pool_size)[index + 1]
+                        if left_seed in seed_team and right_seed in seed_team and seed_team[left_seed] == seed_team[right_seed]:
+                            clash = True
+                            break
+                if not clash:
+                    search(rank + 1, orders)
+                orders.pop()
+                if best_score >= _predicted_round_count(group_count * pool_size) + 1:
+                    return
+
+        search(1, [])
+    else:
+        # Large fields: keep the search to one shared pool order per finish band.
+        for pools in candidates:
+            consider([pools] * pool_size)
+        if best_opening is None:
+            for shift in range(group_count):
+                orders = [
+                    tuple((index + shift + rank) % group_count for index in range(group_count))
+                    for rank in range(pool_size)
+                ]
+                consider(orders)
+
     if best_opening is None:
         raise ValueError("POOL_AVOID could not place every pool finisher")
     return best_opening
+
+
+def _predicted_round_count(team_count: int) -> int:
+    rounds = 0
+    remaining = team_count
+    while remaining > 1:
+        remaining //= 2
+        rounds += 1
+    return rounds
 
 
 def _same_pool_seed_map(

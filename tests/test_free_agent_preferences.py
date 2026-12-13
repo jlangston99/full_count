@@ -15,6 +15,7 @@ from backend.sim.free_agent_preferences import (
     backfill_player_preferences,
     ensure_player_preferences,
     generate_preferences,
+    map_legacy_fa_preferences,
     preferences_from_dict,
 )
 from backend.sim.free_agency import (
@@ -34,6 +35,39 @@ def test_seeded_generation_is_deterministic_and_weights_are_normalized() -> None
     assert first.to_dict() != other.to_dict()
     assert set(first.to_dict()["weights"]) == set(WEIGHT_KEYS)
     assert abs(sum(first.weights.to_dict().values()) - 1.0) < 1e-9
+
+
+def test_legacy_location_weight_maps_onto_culture_without_wiping_other_fields() -> None:
+    stored = {
+        "version": 1,
+        "weights": {
+            "hometown": 0.30,
+            "money": 0.10,
+            "years": 0.10,
+            "aav": 0.10,
+            "league_prestige": 0.20,
+            "location": 0.20,
+        },
+        "hard_nos": {"min_total": 13_000_000, "no_location_change": True},
+        "soft_nos": {"hometown_nation": True},
+        "location_care": False,
+        "preferred_team_ids": [4],
+        "preferred_nation_ids": [7],
+        "preferred_regions": ["East"],
+    }
+    profile = preferences_from_dict(stored)
+    mapped = map_legacy_fa_preferences(stored)
+
+    assert abs(profile.weights.culture - 0.20) < 1e-9
+    assert abs(profile.weights.hometown - 0.30) < 1e-9
+    assert profile.hard_nos.min_total == 13_000_000
+    assert profile.hard_nos.no_location_change is True
+    assert profile.soft_nos.hometown_nation is True
+    assert profile.preferred_team_ids == (4,)
+    assert mapped["weights"]["culture"] == 0.20
+    assert "location" not in mapped["weights"]
+    assert mapped["hard_nos"]["min_total"] == 13_000_000
+    assert mapped["preferred_nation_ids"] == [7]
 
 
 def test_hard_and_soft_nos_are_distinct_and_round_trip() -> None:

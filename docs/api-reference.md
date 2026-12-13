@@ -219,6 +219,7 @@ Prefix: `/api/sim`
 | POST | `/api/sim/to-season-milestone` | `{ "milestone": "midseason" }` | Bulk to milestone — async by default |
 | POST | `/api/sim/to-date` | `{ "target_date": "2000-06-15" }` | Bulk to date — async by default |
 | POST | `/api/sim/full-season` | — | Remainder of league phase — async by default |
+| POST | `/api/sim/offseason-confirm` | optional `{ "division_assignments": [...] }` | Offseason Confirm — **async job** by default; `{ "sync": true }` for tests |
 | POST | `/api/sim/jobs` | `{ "job_type": "milestone", ... }` | Explicit background job enqueue |
 | GET | `/api/sim/jobs/active` | — | Active queued/running job or null |
 | GET | `/api/sim/jobs/{id}` | — | Job status / progress |

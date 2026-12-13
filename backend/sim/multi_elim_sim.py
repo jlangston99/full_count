@@ -1878,10 +1878,16 @@ def _maybe_pair_full_split_later_rounds(
             )
             if drops is None:
                 continue
+            # A bye-only drop round produces no clubs. Consolidate the
+            # survivors instead of waiting for a drop that will never arrive.
+            # Gold Cup Winner Finals can be a compact W-R5 bye, which used to
+            # leave Middle Round 8 as a one-club seat and stall the stage.
+            if not drops:
+                drop_round = None
             # A drop round is complete only when every survivor has a drop
             # partner. Unequal counts must consolidate first, not seat an extra
             # mixed series.
-            if len(entrants) != len(drops):
+            elif len(entrants) != len(drops):
                 continue
         slot_keys = _sorted_tree_round_slots(blueprint, tree, round_number)
         seated = False

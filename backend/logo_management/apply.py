@@ -833,6 +833,19 @@ def run_apply_job(
             )
             db.set_meta(conn, "last_apply_at", utc_now())
             db.set_meta(conn, "last_apply_status", final_status)
+            try:
+                from backend.logo_management import learned_examples
+
+                applied_ids = [
+                    plan["proposal_id"]
+                    for plan in plans
+                    if plan.get("disposition") == "applyable"
+                ]
+                learned_examples.attach_operation(
+                    operation_id, applied_ids, conn=conn
+                )
+            except Exception:  # noqa: BLE001
+                pass
             conn.commit()
         finally:
             conn.close()

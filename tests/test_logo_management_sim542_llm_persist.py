@@ -372,7 +372,7 @@ def test_prior_knights_accept_boosts_later_knights_filename(logo_mgmt_env, monke
     without_history = suggest_assist.history_folder_adjustments(
         later, ["angel", "man knights"], db_path=env["db_path"]
     )
-    assert without_history.get("man knights", 0) > 0
+    assert without_history.get("man knights", 0) == 0
 
     out = suggest_assist.refine_with_llm(
         later,

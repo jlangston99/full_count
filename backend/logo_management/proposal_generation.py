@@ -296,7 +296,10 @@ def build_draft_for_asset(
                     cat_ids = _merge_category_ids(assist.category_ids, cat_ids)
                     assist_notes.extend(assist.category_notes)
                     assist_applied = True
-                    if any(f.reason.startswith("ocr") for f in assist.folders):
+                    if any(
+                        f.reason.startswith("ocr") or f.reason == "image_text"
+                        for f in assist.folders
+                    ):
                         source = SOURCE_OCR
                     elif any(f.reason == "visual" for f in assist.folders):
                         source = SOURCE_VISUAL

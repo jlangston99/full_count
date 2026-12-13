@@ -536,6 +536,9 @@ def list_proposals(
             "counts": proposal_counts(db_path),
             "writes_disk": False,
             "grouped": bool(grouped),
+            "learned_session_count": __import__(
+                "backend.logo_management.learned_examples", fromlist=["session_count"]
+            ).session_count(db_path=db_path),
             "messages": {
                 "protection": (
                     "Active and Historical logos stay protected. Organize never assigns a "
@@ -658,14 +661,18 @@ def update_proposal(
             asset = conn.execute(
                 "SELECT * FROM assets WHERE asset_id = ?", (row["asset_id"],)
             ).fetchone()
-            learned_examples.learn_from_proposal(
-                action="approve",
-                proposal=payload,
-                asset=dict(asset) if asset else None,
-                edited=True,
-                conn=conn,
-            )
-            conn.commit()
+            old_cats = [str(x) for x in _parse_json_list(row["proposed_category_ids"])]
+            new_cats = [str(x) for x in (payload.get("proposed_category_ids") or [])]
+            if new_cats and new_cats != old_cats:
+                learned_examples.learn_from_proposal(
+                    action="approve",
+                    proposal=payload,
+                    asset=dict(asset) if asset else None,
+                    edited=True,
+                    conn=conn,
+                )
+                conn.commit()
+                learned_examples.rescore_pending_proposals(db_path=db_path)
         except Exception:  # noqa: BLE001
             pass
         return payload
@@ -909,6 +916,12 @@ def batch_decide(
                 deferred += 1
 
         conn.commit()
+        try:
+            from backend.logo_management import learned_examples
+
+            learned_examples.rescore_pending_proposals(db_path=db_path)
+        except Exception:  # noqa: BLE001
+            pass
         fully_applied = blocked == 0 and missing == 0
         return {
             "ok": fully_applied,

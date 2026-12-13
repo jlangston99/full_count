@@ -1406,6 +1406,12 @@ def rollback_operation(operation_id: str, *, db_path: Path | None = None) -> dic
             message=f"Rollback of {operation_id} completed ({reversed_count} item(s)).",
         )
         conn.commit()
+        try:
+            from backend.logo_management import learned_examples
+
+            learned_examples.remove_for_operation(operation_id, db_path=db_path)
+        except Exception:  # noqa: BLE001
+            pass
 
         verify_failures: list[dict[str, Any]] = []
         for item in items:

@@ -1598,6 +1598,7 @@ def _multi_elim_bracket_games_payload(
         "slot_winners": slot_winners,
         "play_in_reseed_applied": me_state.get("play_in_reseed_applied"),
         "full_split_wr2_paired": me_state.get("full_split_wr2_paired"),
+        "full_split_l1_r1_paired": me_state.get("full_split_l1_r1_paired"),
         "full_split_l1_r2_paired": me_state.get("full_split_l1_r2_paired"),
         "full_split_l2_r2_paired": me_state.get("full_split_l2_r2_paired"),
         "full_split_l2_r3_paired": me_state.get("full_split_l2_r3_paired"),
@@ -1632,6 +1633,8 @@ def _multi_elim_bracket_games_payload(
 
         if _full_split_compact_active(blueprint, config):
             if team_a_id is None or team_b_id is None:
+                continue
+            if str(slot_key).startswith("L1-R1-") and not display_state.get("full_split_l1_r1_paired"):
                 continue
             if str(slot_key).startswith("L1-R2-") and not display_state.get("full_split_l1_r2_paired"):
                 continue

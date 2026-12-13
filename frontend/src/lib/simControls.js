@@ -12,6 +12,88 @@ export const nextEventOption = {
 
 export const nextEventShortcutHint = 'Press N for next event'
 
+const TOURNAMENT_PHASES = new Set([
+  'intl_phase_i',
+  'intl_phase_ii',
+  'intl_phase_iii',
+  'preseason_phase_i',
+  'preseason_phase_ii',
+  'preseason_phase_iii',
+  'postseason_i',
+  'postseason_ii',
+  'gac',
+  'playoffs',
+])
+
+const LEAGUE_PHASES = new Set(['league'])
+
+const simDayOption = { id: 'sim-day', label: 'Sim day', path: '/api/sim/next-day' }
+
+export const tournamentBulkOptions = [
+  simDayOption,
+  {
+    id: 'next-round',
+    label: 'Sim to next round',
+    path: '/api/sim/to-season-milestone',
+    body: { milestone: 'next_round' },
+  },
+  {
+    id: 'end-stage',
+    label: 'Sim to end of stage',
+    path: '/api/sim/to-season-milestone',
+    body: { milestone: 'end_stage' },
+  },
+  {
+    id: 'end-tournament',
+    label: 'Sim to end of tournament',
+    path: '/api/sim/to-season-milestone',
+    body: { milestone: 'end_tournament' },
+  },
+  {
+    id: 'end-phase',
+    label: 'Sim to end of event',
+    path: '/api/sim/to-season-milestone',
+    body: { milestone: 'end_phase' },
+  },
+]
+
+const leagueBulkOptions = [
+  simDayOption,
+  {
+    id: 'midseason',
+    label: 'Sim to midseason',
+    path: '/api/sim/to-season-milestone',
+    body: { milestone: 'midseason' },
+  },
+  {
+    id: 'end-season',
+    label: 'Sim to end of season',
+    path: '/api/sim/to-season-milestone',
+    body: { milestone: 'end_season' },
+  },
+]
+
+const fallbackBulkOptions = [simDayOption]
+
+/**
+ * Return bulk sim menu options appropriate for the current season phase.
+ */
+export function bulkOptionsForPhase(phase, scheduleKind, calendarRows = []) {
+  let phaseOptions
+  if (scheduleKind === 'league' || (!scheduleKind && phase && LEAGUE_PHASES.has(phase))) {
+    phaseOptions = leagueBulkOptions
+  } else if (
+    (scheduleKind && scheduleKind !== 'offseason' && scheduleKind !== 'league')
+    || (phase && TOURNAMENT_PHASES.has(phase))
+  ) {
+    phaseOptions = tournamentBulkOptions
+  } else {
+    phaseOptions = fallbackBulkOptions
+  }
+  const futureOptions = buildFutureCalendarSimOptions({ calendarRows })
+  return [...phaseOptions, ...futureOptions]
+}
+
 export function buildFutureCalendarSimOptions({
   calendarRows = [],
 } = {}) {

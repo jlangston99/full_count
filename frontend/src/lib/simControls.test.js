@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import {
+  bulkOptionsForPhase,
   buildFutureCalendarSimOptions,
   canUndoLastSim,
   createNextEventKeydownHandler,
@@ -11,6 +12,14 @@ import {
 } from './simControls.js'
 
 describe('simControls', () => {
+  it('keeps Sim to next round on tournament bulk options', () => {
+    const options = bulkOptionsForPhase('event', 'tournament')
+    const nextRound = options.find((option) => option.label === 'Sim to next round')
+    assert.ok(nextRound)
+    assert.equal(nextRound.path, '/api/sim/to-season-milestone')
+    assert.equal(nextRound.body.milestone, 'next_round')
+  })
+
   it('offers only future calendar events plus end of the year', () => {
     const options = buildFutureCalendarSimOptions({
       calendarRows: [

@@ -3146,6 +3146,87 @@ def _earliest_incomplete_pool_round(db: Session, stage: TournamentStage) -> int 
     )
 
 
+def _round_games(db: Session, stage: TournamentStage, round_number: int) -> list[TournamentGame]:
+    """Tournament games already scheduled for one pool/swiss/classic bracket round."""
+    return list(
+        db.scalars(
+            select(TournamentGame).where(
+                and_(TournamentGame.stage_id == stage.id, TournamentGame.round_number == round_number)
+            )
+        ).all()
+    )
+
+
+def _wave_pending_games(db: Session, stage: TournamentStage, wave_slots: list[str]) -> list[TournamentGame]:
+    """Unplayed games still sitting on the given multi-elim wave slots."""
+    if not wave_slots:
+        return []
+    rows = list(
+        db.scalars(
+            select(TournamentGame).where(
+                and_(
+                    TournamentGame.stage_id == stage.id,
+                    TournamentGame.bracket_slot.in_(wave_slots),
+                )
+            )
+        ).all()
+    )
+    return _pending_round_games(db, rows)
+
+
+def multi_elim_wave_is_complete(db: Session, stage: TournamentStage, wave_index: int) -> bool:
+    """True when a named multi-elim wave has no remaining playable series games."""
+    from backend.sim.multi_elim_sim import _wave_complete, ensure_multi_elim_config
+
+    if stage.status == "complete":
+        return True
+    config = stage.config or {}
+    blueprint = ensure_multi_elim_config(db, stage)
+    waves = config.get("me_waves") or blueprint.waves
+    if wave_index >= len(waves):
+        return stage.status == "complete"
+    wave_slots = list(waves[wave_index])
+    if not wave_slots:
+        return stage.status == "complete"
+    if _wave_pending_games(db, stage, wave_slots):
+        return False
+    return _wave_complete(blueprint, config, wave_slots)
+
+
+def starting_tournament_round_complete(
+    db: Session,
+    stage: TournamentStage,
+    *,
+    start_bracket_round: int | None = None,
+    start_wave_index: int | None = None,
+) -> bool:
+    """True when the round/wave that was active at milestone start has no remaining games."""
+    if stage.status == "complete":
+        return True
+    if stage.status == "pending":
+        return False
+    if _is_multi_elim_format(stage.format, stage.config):
+        wave_index = 0 if start_wave_index is None else int(start_wave_index)
+        current_wave = int((stage.config or {}).get("me_state", {}).get("current_wave_index", 0))
+        # A premature wave-index bump is not done while the starting wave still has series games.
+        if not multi_elim_wave_is_complete(db, stage, wave_index):
+            return False
+        for prior in range(0, min(current_wave, wave_index) + 1):
+            if not multi_elim_wave_is_complete(db, stage, prior):
+                return False
+        return True
+
+    start_round = start_bracket_round if start_bracket_round is not None else (stage.current_bracket_round or 1)
+    start_games = _round_games(db, stage, start_round)
+    if stage.format in _GROUP_STAGE_FORMATS:
+        if not start_games:
+            return False
+        return len(_pending_round_games(db, start_games)) == 0
+    if not _bracket_round_complete(db, stage, start_round):
+        return False
+    return len(_pending_round_games(db, start_games)) == 0
+
+
 def is_stage_round_complete(db: Session, stage: TournamentStage) -> bool:
     """True when the active round/wave for this stage has no remaining games to sim."""
     if stage.status == "complete":
@@ -3153,33 +3234,12 @@ def is_stage_round_complete(db: Session, stage: TournamentStage) -> bool:
     if stage.status == "pending":
         return False
 
-    round_num = stage.current_bracket_round or 1
-    if stage.format in _GROUP_STAGE_FORMATS:
-        current_games = db.scalars(
-            select(TournamentGame).where(
-                and_(TournamentGame.stage_id == stage.id, TournamentGame.round_number == round_num)
-            )
-        ).all()
-        if not current_games:
-            return False
-        return len(_pending_round_games(db, current_games)) == 0
-
     if _is_multi_elim_format(stage.format, stage.config):
-        from backend.sim.multi_elim_sim import (
-            _current_wave_slots,
-            _me_state,
-            _wave_complete,
-            ensure_multi_elim_config,
-        )
+        current_wave = int((stage.config or {}).get("me_state", {}).get("current_wave_index", 0))
+        return starting_tournament_round_complete(db, stage, start_wave_index=current_wave)
 
-        config = stage.config or {}
-        blueprint = ensure_multi_elim_config(db, stage)
-        wave_slots = _current_wave_slots(blueprint, config)
-        if not wave_slots:
-            return stage.status == "complete"
-        return _wave_complete(blueprint, config, wave_slots)
-
-    return _bracket_round_complete(db, stage, round_num)
+    round_num = stage.current_bracket_round or 1
+    return starting_tournament_round_complete(db, stage, start_bracket_round=round_num)
 
 
 def _play_all_pending_pool_games(db: Session, stage: TournamentStage, *, write_logs: bool = True) -> int:

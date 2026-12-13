@@ -108,6 +108,7 @@ from backend.sim.tournament_engine import (
     _is_multi_elim_format,
     _pool_max_rounds,
     is_stage_round_complete,
+    starting_tournament_round_complete,
     repair_orphaned_pool_games,
     repair_unfinished_swiss_pool_race,
     simulate_bracket_round,
@@ -2123,7 +2124,15 @@ def _is_at_next_round_complete(
     _, active_stage = _active_tournament_and_stage(db, state)
     if active_stage is None or active_stage.id != stage_id:
         return True
-    # Plain: Multi-elim tracks waves; standard brackets track current_bracket_round.
+    # Wave/round counters can jump before remaining series games finish. The
+    # starting round is done only when that wave/round has no playable games left.
+    if not starting_tournament_round_complete(
+        db,
+        stage,
+        start_bracket_round=start_bracket_round,
+        start_wave_index=start_wave_index,
+    ):
+        return False
     if _is_multi_elim_format(stage.format, stage.config):
         current_wave = int((stage.config or {}).get("me_state", {}).get("current_wave_index", 0))
         if start_wave_index is not None and current_wave > start_wave_index:
@@ -2283,7 +2292,8 @@ def estimate_milestone_bulk_work(db: Session, milestone: str) -> dict[str, Any]:
             estimated_events, estimated_games = _estimate_stage_remaining_work(db, stage)
             estimated_events = max(estimated_events, MAX_ADVANCE_STEPS // 20)
     elif milestone == "next_round":
-        estimated_events, estimated_games = 1, 0
+        # Best-of-N waves need one Next Event slate per remaining series game.
+        estimated_events, estimated_games = 8, 0
     elif milestone in {"midseason", "end_season", "end_phase", "end"}:
         estimated_events = MAX_ADVANCE_STEPS // 4
     elif milestone == "end_year" or milestone.startswith("schedule:"):
@@ -2537,6 +2547,13 @@ def finish_checkpointed_milestone(
         if not events
         else _milestone_complete_message(milestone, state)
     )
+    # Job callers only finish next_round after should_stop. The current wave is
+    # the *next* round once the starting wave is done, so do not require the
+    # new wave to be complete before using the success headline.
+    if milestone == "next_round" and events:
+        last_details = ((events[-1] or {}).get("details") or {})
+        if last_details.get("stuck"):
+            message = "Bracket could not advance further; entries or bracket state may need repair."
     response = _batch_advance_response(
         state,
         steps_advanced=len(events),
@@ -2588,7 +2605,11 @@ def _advance_until_milestone(
         # Plain: Stop if we leave the starting phase/season, hit the milestone, or bracket is stuck.
         while steps_advanced < MAX_ADVANCE_STEPS:
             state = _get_state(db)
-            if state.season != start_season or state.current_phase != start_phase:
+            if state.season != start_season:
+                break
+            # next_round stays on the starting schedule row. Cup phase tokens can
+            # normalize from intl_phase_i to event without the round being done.
+            if milestone != "next_round" and state.current_phase != start_phase:
                 break
             if state.current_schedule_id != start_schedule_id:
                 break
@@ -2608,9 +2629,12 @@ def _advance_until_milestone(
 
         state = _get_state(db)
         stuck = bool(((last_payload or {}).get("details") or {}).get("stuck"))
+        reached = bool(is_complete(db, state))
         message = _milestone_complete_message(milestone, state)
         if stuck:
             message = "Bracket could not advance further; entries or bracket state may need repair."
+        elif milestone == "next_round" and not reached:
+            message = "Tournament round is still in progress."
         response = _batch_advance_response(
             state,
             steps_advanced=steps_advanced,

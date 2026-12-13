@@ -3395,12 +3395,36 @@ def _current_wave_slots(blueprint: BracketBlueprint, config: dict[str, Any]) -> 
     return list(waves[wave_index])
 
 
+def _live_two_team_slot(slot_teams: dict[str, Any], slot_key: str) -> bool:
+    """True when this slot currently seats two clubs that can play a series."""
+    teams = slot_teams.get(slot_key)
+    return bool(teams) and teams[0] is not None and teams[1] is not None
+
+
 def _wave_complete(blueprint: BracketBlueprint, config: dict[str, Any], wave_slots: list[str]) -> bool:
-    """Return True when every match in the wave has a decided winner (or is vacated)."""
+    """Return True when every match in the wave has a decided winner (or is vacated).
+
+    Compact-unused / vacated skip flags must not hide a live two-team series that
+    still has remaining best-of-N games. Those series keep the wave open.
+    """
     me_state = _me_state(config)
     slot_winners = me_state.get("slot_winners", {})
     slot_teams = me_state.get("slot_teams", {})
+    series_wins = config.get("series_wins", {})
     for slot_key in wave_slots:
+        slot = blueprint.slots.get(slot_key)
+        if _live_two_team_slot(slot_teams, slot_key):
+            if slot is None:
+                return False
+            series_length = _slot_series_length(config, slot)
+            wins = series_wins.get(slot_key, {})
+            if slot_key in slot_winners and (not wins or _series_decided(wins, series_length)):
+                continue
+            if not _series_decided(wins, series_length):
+                return False
+            if slot_key not in slot_winners:
+                return False
+            continue
         if is_vacated_loser_slot(slot_key, blueprint, config, slot_teams=slot_teams):
             continue
         if _compact_full_split_unused_slot(me_state, slot_key):
@@ -3413,14 +3437,13 @@ def _wave_complete(blueprint: BracketBlueprint, config: dict[str, Any], wave_slo
             continue
         if slot_key in slot_winners:
             continue
-        slot = blueprint.slots.get(slot_key)
         if slot is None:
             continue
-        teams = me_state.get("slot_teams", {}).get(slot_key)
+        teams = slot_teams.get(slot_key)
         if not teams or teams[0] is None or teams[1] is None:
             return False
         series_length = _slot_series_length(config, slot)
-        wins = config.get("series_wins", {}).get(slot_key, {})
+        wins = series_wins.get(slot_key, {})
         if not _series_decided(wins, series_length):
             return False
         if slot_key not in slot_winners:
@@ -4116,6 +4139,9 @@ def simulate_multi_elim_wave(db: Session, stage: TournamentStage, *, write_logs:
         state = _me_state(config)
 
     _prepare_grand_final_reset(config, blueprint)
+    rewind_multi_elim_wave_for_incomplete_slots(stage, blueprint, config)
+    config = stage.config or {}
+    state = _me_state(config)
 
     wave_slots = _current_wave_slots(blueprint, config)
     seed_map = _entry_seed_map(db, stage)

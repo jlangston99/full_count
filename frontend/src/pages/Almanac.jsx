@@ -27,6 +27,7 @@ import SeriesView from '../components/SeriesView.jsx'
 import TeamMark from '../components/TeamMark.jsx'
 import { useJson } from '../lib/api.js'
 import { formatDecimal, formatRecord, statusLabel } from '../lib/format.js'
+import { qualifyingStageTitle } from '../lib/qualifyingTiebreakers.js'
 import { readRaceThresholds } from '../lib/raceBoard.js'
 import { STANDINGS_WIN_PCT_COLUMN } from '../lib/standingsColumns.jsx'
 import { formatEntrantCount } from '../lib/tournamentAuthoring.js'
@@ -107,18 +108,6 @@ function independentBracketLabels(stage, groups = []) {
     return groups.slice(0, independentCount).map((group, index) => group.name || `Bracket ${index + 1}`)
   }
   return null
-}
-
-function qualifyingStageTitle(stage, tournament) {
-  if (Number(stage.stage_number) !== 0) {
-    return `Stage ${stage.stage_number}: ${stage.name}`
-  }
-  const abbr =
-    tournament?.type === 'gac' ? 'GAC' : tournament?.abbreviation || String(stage.name || '').split(' ')[0] || 'Tournament'
-  if (String(stage.name || '').includes('Qualifying Tiebreaker')) {
-    return `Stage 0: ${abbr} Qualifying Tiebreaker`
-  }
-  return `Stage ${stage.stage_number}: ${stage.name}`
 }
 
 /**

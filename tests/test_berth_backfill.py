@@ -560,3 +560,336 @@ def test_mini_table_games_loads_league_regular_season_without_select_all() -> No
         assert isinstance(games, list)
     finally:
         db.close()
+# ---------------------------------------------------------------------------
+# SIM-568: a club tied in two deferred ties plays them one after another
+# ---------------------------------------------------------------------------
+
+
+def _add_four_team_bracket(db, tournament: Tournament, teams: list[Team]) -> None:
+    """1st, 2nd, T-3 (2) via SF / final games."""
+    champ, runner, sf_a, sf_b = teams
+    stage = _add_entries(db, tournament, teams, champion=champ)
+    _elim_game(db, tournament, stage, champ, sf_a, round_number=1, slot="R1-M1")
+    _elim_game(db, tournament, stage, runner, sf_b, round_number=1, slot="R1-M2")
+    _final_game(db, tournament, stage, champ, runner, round_number=2)
+
+
+def _tiebreaker_stages(db, tournament: Tournament) -> list[TournamentStage]:
+    from backend.sim.berth_backfill import is_qualifying_tiebreaker_stage
+
+    return [
+        stage
+        for stage in db.scalars(
+            select(TournamentStage)
+            .where(TournamentStage.tournament_id == tournament.id)
+            .order_by(TournamentStage.stage_number.asc())
+        ).all()
+        if is_qualifying_tiebreaker_stage(stage)
+    ]
+
+
+def _main_stage(db, tournament: Tournament) -> TournamentStage:
+    stage = db.scalar(
+        select(TournamentStage).where(
+            TournamentStage.tournament_id == tournament.id,
+            TournamentStage.stage_number == 1,
+        )
+    )
+    assert stage is not None
+    return stage
+
+
+def _stage_team_ids(db, stage: TournamentStage) -> list[int]:
+    return [
+        entry.team_id
+        for entry in db.scalars(select(TournamentEntry).where(TournamentEntry.stage_id == stage.id)).all()
+    ]
+
+
+def _group_team_ids(db, stage: TournamentStage) -> dict[str, set[int]]:
+    groups = {
+        group.id: group.name
+        for group in db.scalars(select(TournamentGroup).where(TournamentGroup.stage_id == stage.id)).all()
+    }
+    by_name: dict[str, set[int]] = {name: set() for name in groups.values()}
+    for entry in db.scalars(select(TournamentEntry).where(TournamentEntry.stage_id == stage.id)).all():
+        by_name[groups[entry.group_id]].add(entry.team_id)
+    return by_name
+
+
+def _finish_tiebreaker_stage(db, tournament: Tournament, stage: TournamentStage, ranking: dict[str, list[int]]) -> None:
+    """Play every group as a round robin where earlier clubs in ranking beat later ones."""
+    from backend.sim.tournament_engine import _advance_stage_entries
+
+    groups = {
+        group.name: group
+        for group in db.scalars(select(TournamentGroup).where(TournamentGroup.stage_id == stage.id)).all()
+    }
+    assert set(groups) == set(ranking)
+    for name, order in ranking.items():
+        group = groups[name]
+        for i, winner_id in enumerate(order):
+            for loser_id in order[i + 1 :]:
+                game = Game(
+                    league_id=None,
+                    tournament_id=tournament.id,
+                    home_team_id=winner_id,
+                    away_team_id=loser_id,
+                    date=date(tournament.season, 10, 1),
+                    season=tournament.season,
+                    home_score=6,
+                    away_score=2,
+                    status="final",
+                    game_type="tournament",
+                )
+                db.add(game)
+                db.flush()
+                db.add(
+                    TournamentGame(
+                        stage_id=stage.id,
+                        group_id=group.id,
+                        bracket_slot=None,
+                        game_id=game.id,
+                        round_number=1,
+                        home_team_id=winner_id,
+                        away_team_id=loser_id,
+                    )
+                )
+    db.flush()
+    stage.status = "complete"
+    _advance_stage_entries(db, stage)
+    db.flush()
+
+
+def _two_overlapping_cups(db, season: int, *, later_four_team: bool = False):
+    """Early 8-club cup (tie for 5th: x, a5, a6, a7) and a later cup whose tie also holds x.
+
+    Later cup is an 8-club bracket (tie for 5th: x, b5, b6, b7) or, with
+    later_four_team, a 4-club bracket (tie for 3rd: x, b3).
+    """
+    pool = _club_teams(db, 20)
+    early_teams = pool[0:8]
+    x = early_teams[4]
+    if later_four_team:
+        later_teams = [pool[8], pool[9], x, pool[10]]
+    else:
+        later_teams = pool[8:12] + [x] + pool[12:15]
+    unrelated = pool[15:19]
+    return pool, early_teams, later_teams, unrelated, x
+
+
+def test_sim568_plan_waves_keeps_unrelated_ties_together_and_chains_in_calendar_order() -> None:
+    from types import SimpleNamespace
+
+    from backend.sim.berth_backfill import plan_tiebreaker_waves
+
+    def tie(*ids):
+        return SimpleNamespace(teams=[SimpleNamespace(id=team_id) for team_id in ids])
+
+    # 2005 GAC shape: American Cup (no overlap), Asian Club Cup, WorldWide Fight (shares Majuro).
+    assert plan_tiebreaker_waves([tie(267, 270), tie(333, 336), tie(265, 294, 316, 323, 336)]) == [0, 0, 1]
+    # Chain A-B (shares 2), B-C (shares 4): strictly one after another.
+    assert plan_tiebreaker_waves([tie(1, 2), tie(2, 3, 4), tie(4, 5)]) == [0, 1, 2]
+    # No overlap at all: one wave, exactly as before SIM-568.
+    assert plan_tiebreaker_waves([tie(1, 2), tie(3, 4), tie(5, 6)]) == [0, 0, 0]
+
+
+def test_sim568_team_in_two_ties_wins_first_and_is_dropped_from_later_tie() -> None:
+    seed_database()
+    db = SessionLocal()
+    try:
+        season = 2230
+        pool, early_teams, later_teams, unrelated, x = _two_overlapping_cups(db, season)
+        gac = create_tournament_from_payload(db, _gac_payload(season, team_count=14))
+        early = create_tournament_from_payload(db, _cup_payload(season, "Asian Club Cup", "ACC", "preseason_phase_i"))
+        later = create_tournament_from_payload(db, _cup_payload(season, "WorldWide Fight", "WWF", "preseason_phase_iii"))
+        other = create_tournament_from_payload(db, _cup_payload(season, "American Cup", "AMRC", "preseason_phase_ii"))
+        db.flush()
+        _add_eight_team_bracket(db, early, early_teams)
+        _add_eight_team_bracket(db, later, later_teams)
+        _add_four_team_bracket(db, other, unrelated)
+        _berth(db, source=early, target=gac, qualifier_type="tournament_top_n", spots=5)
+        _berth(db, source=other, target=gac, qualifier_type="tournament_top_n", spots=3)
+        _berth(db, source=later, target=gac, qualifier_type="tournament_top_n", spots=6)
+        db.flush()
+
+        assemble_tournament_from_qualifiers(db, gac)
+        db.flush()
+
+        stages = _tiebreaker_stages(db, gac)
+        assert [stage.stage_number for stage in stages] == [-1, 0]
+        first, second = stages
+        assert first.name == second.name == "GAC Qualifying Tiebreaker"
+        assert (first.config or {}).get("tiebreaker_wave") == 1
+        assert (second.config or {}).get("tiebreaker_wave_count") == 2
+        # Wave 1: the early tie plus the unrelated tie, at the same time.
+        assert _group_team_ids(db, first) == {
+            "Asian Club Cup": {team.id for team in early_teams[4:8]},
+            "American Cup": {unrelated[2].id, unrelated[3].id},
+        }
+        # Wave 2 waits: no groups, no entries yet, so x is never entered twice.
+        assert _stage_team_ids(db, second) == []
+        waiting = (second.config or {}).get("waiting_groups") or []
+        assert [row["name"] for row in waiting] == ["WorldWide Fight"]
+        assert waiting[0]["waiting_on"] == ["Asian Club Cup"]
+        assert set(waiting[0]["candidate_team_ids"]) == {team.id for team in later_teams[4:8]}
+
+        _finish_tiebreaker_stage(
+            db,
+            gac,
+            first,
+            {
+                "Asian Club Cup": [x.id] + [team.id for team in early_teams[5:8]],
+                "American Cup": [unrelated[2].id, unrelated[3].id],
+            },
+        )
+        db.refresh(second)
+        later_tie = {team.id for team in later_teams[5:8]}
+        assert _group_team_ids(db, second) == {"WorldWide Fight": later_tie}
+        assert "waiting_groups" not in (second.config or {})
+        rules = list(
+            db.scalars(
+                select(TournamentAdvancementRule).where(TournamentAdvancementRule.from_stage_id == second.id)
+            ).all()
+        )
+        assert [rule.spots for rule in rules] == [2]
+
+        _finish_tiebreaker_stage(
+            db, gac, second, {"WorldWide Fight": [team.id for team in later_teams[5:8]]}
+        )
+        main_ids = _stage_team_ids(db, _main_stage(db, gac))
+        assert len(main_ids) == len(set(main_ids)) == 14
+        assert x.id in main_ids
+        assert later_teams[7].id not in main_ids
+        for stage in stages:
+            ids = _stage_team_ids(db, stage)
+            assert len(ids) == len(set(ids))
+    finally:
+        db.close()
+
+
+def test_sim568_team_in_two_ties_loses_first_and_still_plays_later_tie() -> None:
+    seed_database()
+    db = SessionLocal()
+    try:
+        season = 2231
+        pool, early_teams, later_teams, _unrelated, x = _two_overlapping_cups(db, season)
+        gac = create_tournament_from_payload(db, _gac_payload(season, team_count=12))
+        early = create_tournament_from_payload(db, _cup_payload(season, "Asian Club Cup", "ACC", "preseason_phase_i"))
+        later = create_tournament_from_payload(db, _cup_payload(season, "WorldWide Fight", "WWF", "preseason_phase_iii"))
+        db.flush()
+        _add_eight_team_bracket(db, early, early_teams)
+        _add_eight_team_bracket(db, later, later_teams)
+        _berth(db, source=early, target=gac, qualifier_type="tournament_top_n", spots=5)
+        _berth(db, source=later, target=gac, qualifier_type="tournament_top_n", spots=7)
+        db.flush()
+
+        assemble_tournament_from_qualifiers(db, gac)
+        db.flush()
+        first, second = _tiebreaker_stages(db, gac)
+
+        winner = early_teams[5]
+        _finish_tiebreaker_stage(
+            db,
+            gac,
+            first,
+            {"Asian Club Cup": [winner.id, x.id, early_teams[6].id, early_teams[7].id]},
+        )
+        db.refresh(second)
+        assert _group_team_ids(db, second) == {"WorldWide Fight": {team.id for team in later_teams[4:8]}}
+
+        _finish_tiebreaker_stage(
+            db,
+            gac,
+            second,
+            {"WorldWide Fight": [x.id, later_teams[5].id, later_teams[6].id, later_teams[7].id]},
+        )
+        main_ids = _stage_team_ids(db, _main_stage(db, gac))
+        assert len(main_ids) == len(set(main_ids)) == 12
+        assert winner.id in main_ids
+        assert x.id in main_ids
+        assert {later_teams[5].id, later_teams[6].id}.issubset(set(main_ids))
+        # x played both ties, but in two different stages: one entry per stage.
+        assert x.id in _stage_team_ids(db, first)
+        assert x.id in _stage_team_ids(db, second)
+    finally:
+        db.close()
+
+
+def test_sim568_later_tie_left_with_no_more_teams_than_spots_is_skipped() -> None:
+    seed_database()
+    db = SessionLocal()
+    try:
+        season = 2232
+        pool, early_teams, later_teams, _unrelated, x = _two_overlapping_cups(db, season, later_four_team=True)
+        gac = create_tournament_from_payload(db, _gac_payload(season, team_count=8))
+        early = create_tournament_from_payload(db, _cup_payload(season, "Asian Club Cup", "ACC", "preseason_phase_i"))
+        later = create_tournament_from_payload(db, _cup_payload(season, "WorldWide Fight", "WWF", "preseason_phase_iii"))
+        db.flush()
+        _add_eight_team_bracket(db, early, early_teams)
+        _add_four_team_bracket(db, later, later_teams)
+        _berth(db, source=early, target=gac, qualifier_type="tournament_top_n", spots=5)
+        _berth(db, source=later, target=gac, qualifier_type="tournament_top_n", spots=3)
+        db.flush()
+
+        assemble_tournament_from_qualifiers(db, gac)
+        db.flush()
+        stages = _tiebreaker_stages(db, gac)
+        assert len(stages) == 2
+        first = stages[0]
+        _finish_tiebreaker_stage(
+            db, gac, first, {"Asian Club Cup": [x.id] + [team.id for team in early_teams[5:8]]}
+        )
+        # The WorldWide Fight tie (x vs later_teams[3]) lost x, so later_teams[3] goes straight in
+        # and the empty wave is removed.
+        assert [stage.stage_number for stage in _tiebreaker_stages(db, gac)] == [-1]
+        main_ids = _stage_team_ids(db, _main_stage(db, gac))
+        assert len(main_ids) == len(set(main_ids)) == 8
+        assert x.id in main_ids
+        assert later_teams[3].id in main_ids
+    finally:
+        db.close()
+
+
+def test_sim568_empty_later_tie_backfills_with_next_finishers() -> None:
+    seed_database()
+    db = SessionLocal()
+    try:
+        season = 2233
+        pool = _club_teams(db, 20)
+        early_teams = pool[0:8]
+        x, y = early_teams[4], early_teams[5]
+        # Later cup: x and y lose the semis (tie for 3rd); 4 more clubs tie for 5th.
+        later_teams = [pool[8], pool[9], x, y] + pool[10:14]
+        gac = create_tournament_from_payload(db, _gac_payload(season, team_count=9))
+        early = create_tournament_from_payload(db, _cup_payload(season, "Asian Club Cup", "ACC", "preseason_phase_i"))
+        later = create_tournament_from_payload(db, _cup_payload(season, "WorldWide Fight", "WWF", "preseason_phase_iii"))
+        db.flush()
+        _add_eight_team_bracket(db, early, early_teams)
+        _add_eight_team_bracket(db, later, later_teams)
+        _berth(db, source=early, target=gac, qualifier_type="tournament_top_n", spots=6)
+        _berth(db, source=later, target=gac, qualifier_type="tournament_top_n", spots=3)
+        db.flush()
+
+        assemble_tournament_from_qualifiers(db, gac)
+        db.flush()
+        first, second = _tiebreaker_stages(db, gac)
+        _finish_tiebreaker_stage(
+            db,
+            gac,
+            first,
+            {"Asian Club Cup": [x.id, y.id, early_teams[6].id, early_teams[7].id]},
+        )
+        db.refresh(second)
+        # Both tied clubs already qualified: the WorldWide Fight spot goes to its next finishers.
+        # They are tied for 5th with no games among them, so they play for it.
+        assert _group_team_ids(db, second) == {"WorldWide Fight": {team.id for team in pool[10:14]}}
+        skipped = (second.config or {}).get("skipped_groups") or []
+        assert skipped and skipped[0]["qualified_team_ids"] == []
+        _finish_tiebreaker_stage(db, gac, second, {"WorldWide Fight": [team.id for team in pool[10:14]]})
+        main_ids = _stage_team_ids(db, _main_stage(db, gac))
+        assert len(main_ids) == len(set(main_ids)) == 9
+        assert pool[10].id in main_ids
+    finally:
+        db.close()
+

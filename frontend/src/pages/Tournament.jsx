@@ -36,6 +36,7 @@ import { SelectInput, StatusBanner, useConfirmDialog } from '../components/Autho
 import YouthRosterPanel from '../components/YouthRosterPanel.jsx'
 import { deleteJson, useApiAction, useJson } from '../lib/api.js'
 import { readRaceThresholds } from '../lib/raceBoard.js'
+import { qualifyingStageTitle, qualifyingTiebreakerNotes } from '../lib/qualifyingTiebreakers.js'
 import { orderDirectoryRows } from '../lib/seasonEvents.js'
 import {
   BIG_XII_FAMILY_PATH_KEY,
@@ -451,6 +452,7 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
   const entries = live.entries || stage.entries || []
   const stageForDisplay = { ...stage, ...live, config: live.config || stage.config }
   const groups = resolveDisplayGroups(stageForDisplay, rawGroups, entries)
+  const tiebreakerNotes = qualifyingTiebreakerNotes(stageForDisplay)
   const bracketLabels = independentBracketLabels(stageForDisplay, groups)
   const bracketGames = live.bracket_games || []
   const gamesLoading = stageDetail.loading && !stageDetail.data
@@ -481,6 +483,16 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
             ))}
           </ul>
         </CollapsibleSection>
+      ) : null}
+
+      {tiebreakerNotes.length ? (
+        <ul className="space-y-2 text-sm leading-6 text-ink-muted">
+          {tiebreakerNotes.map((note) => (
+            <li key={note.key} className="border border-rule bg-paper-deep px-3 py-2">
+              <span className="font-semibold text-ink">{note.name}</span> <PillBadge value={note.status} /> {note.text}
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {groups?.length ? (
@@ -606,7 +618,7 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
         </CollapsibleSection>
       ) : null}
 
-      {!groups?.length && !bracketGames?.length && !entries?.length && !gamesLoading ? (
+      {!groups?.length && !bracketGames?.length && !entries?.length && !tiebreakerNotes.length && !gamesLoading ? (
         <EmptyState
           title="Stage not populated yet"
           description="Teams and games appear when the calendar reaches this event and simulation assembles entries for this stage."
@@ -619,18 +631,6 @@ function TournamentStageBody({ tournamentId, stage, teamSource = 'club', isLastS
 /**
  * React component: one tournament stage panel (header always; body on expand).
  */
-function qualifyingStageTitle(stage, tournament) {
-  if (Number(stage.stage_number) !== 0) {
-    return `Stage ${stage.stage_number}: ${stage.name}`
-  }
-  const abbr =
-    tournament?.type === 'gac' ? 'GAC' : tournament?.abbreviation || String(stage.name || '').split(' ')[0] || 'Tournament'
-  if (String(stage.name || '').includes('Qualifying Tiebreaker')) {
-    return `Stage 0: ${abbr} Qualifying Tiebreaker`
-  }
-  return `Stage ${stage.stage_number}: ${stage.name}`
-}
-
 function TournamentStagePanel({ tournamentId, stage, teamSource = 'club', isLastStage = false, tournament = null }) {
   const title = qualifyingStageTitle(stage, tournament)
   return (

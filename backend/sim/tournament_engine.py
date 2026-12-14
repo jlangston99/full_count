@@ -3720,6 +3720,11 @@ def _advance_stage_entries(db: Session, stage: TournamentStage) -> None:
             pending_target_entries[to_stage.id].append(new_entry)
             existing_target_team_ids.add(entry.team_id)
 
+    # SIM-568: a finished qualifying tiebreaker wave unlocks the ties waiting on it.
+    from backend.sim.berth_backfill import activate_waiting_tiebreakers
+
+    activate_waiting_tiebreakers(db, stage)
+
 
 def _crown_final_pool_champion_if_needed(db: Session, tournament: Tournament) -> None:
     """Persist table-leader champion on a completed pool final stage (SIM-446)."""

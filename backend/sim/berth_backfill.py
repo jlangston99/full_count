@@ -778,73 +778,347 @@ def _league_playoff_finisher_bands(db: Session, spot: QualifierSpot) -> list[tup
     return bands
 
 
+def plan_tiebreaker_waves(deferred: list[DeferredTie]) -> list[int]:
+    """Wave index per deferred tie (SIM-568).
+
+    Ties arrive in calendar order. A tie that shares a club with an earlier tie
+    waits until that tie is decided, so it lands one wave later. Ties with no
+    shared club stay in wave 0 and play at the same time, as before. A chain
+    (A shares with B, B shares with C) plays strictly in calendar order.
+    """
+    waves: list[int] = []
+    team_sets = [{team.id for team in item.teams} for item in deferred]
+    for index, ids in enumerate(team_sets):
+        wave = 0
+        for earlier in range(index):
+            if ids & team_sets[earlier]:
+                wave = max(wave, waves[earlier] + 1)
+        waves.append(wave)
+    return waves
+
+
+def _tiebreaker_stage_config(wave: int, wave_count: int) -> dict:
+    config: dict = {
+        "groups": [],
+        "games_per_pair": 1,
+        "keep_groups": True,
+        "qualifying_tiebreaker": True,
+    }
+    if wave_count > 1:
+        config["tiebreaker_wave"] = wave + 1
+        config["tiebreaker_wave_count"] = wave_count
+    return config
+
+
+def _add_tiebreaker_group(
+    db: Session,
+    tournament: Tournament,
+    stage: TournamentStage,
+    main_stage: TournamentStage,
+    *,
+    name: str,
+    teams: list[Team],
+    spots: int,
+) -> TournamentGroup:
+    """One tie = one pool group, one entry per club, top-N advance to the main stage."""
+    group = TournamentGroup(stage_id=stage.id, name=name)
+    db.add(group)
+    db.flush()
+    for seed, team in enumerate(teams, start=1):
+        db.add(
+            TournamentEntry(
+                tournament_id=tournament.id,
+                stage_id=stage.id,
+                group_id=group.id,
+                team_id=team.id,
+                seed=seed,
+                status="active",
+            )
+        )
+    db.add(
+        TournamentAdvancementRule(
+            from_stage_id=stage.id,
+            to_stage_id=main_stage.id,
+            from_group_id=group.id,
+            to_group_id=None,
+            qualifier_type="top_n",
+            spots=spots,
+        )
+    )
+    return group
+
+
 def _ensure_qualifying_tiebreaker_stage(
     db: Session,
     tournament: Tournament,
     main_stage: TournamentStage,
     deferred: list[DeferredTie],
 ) -> TournamentStage:
-    existing = db.scalar(
-        select(TournamentStage).where(
-            TournamentStage.tournament_id == tournament.id,
-            TournamentStage.stage_number == QUALIFYING_TIEBREAKER_STAGE_NUMBER,
-        )
-    )
-    if existing is not None:
-        return existing
+    """Create the qualifying tiebreaker stage(s) for leftover ties.
 
-    groups_config: list[dict] = []
+    SIM-568: a club can sit in two deferred ties (e.g. Majuro in both the Asian
+    Club Cup and WorldWide Fight ties of the 2005 GAC). One stage can hold only
+    one entry per club, so overlapping ties play one after another: wave 1 is
+    created now with real groups; each later wave is a pending stage whose ties
+    are listed under config.waiting_groups and only become groups once the
+    earlier wave finishes (see activate_waiting_tiebreakers). With no overlap
+    there is exactly one wave: the same single Stage 0 as before.
+    """
+    existing = [
+        stage
+        for stage in db.scalars(
+            select(TournamentStage)
+            .where(
+                TournamentStage.tournament_id == tournament.id,
+                TournamentStage.stage_number <= QUALIFYING_TIEBREAKER_STAGE_NUMBER,
+            )
+            .order_by(TournamentStage.stage_number.asc())
+        ).all()
+        if is_qualifying_tiebreaker_stage(stage)
+    ]
+    if existing:
+        return existing[0]
+
     used_names: set[str] = set()
+    names: list[str] = []
     for item in deferred:
         name = _unique_group_name(item.source_name, used_names)
         used_names.add(name)
-        groups_config.append({"name": name, "team_ids": [team.id for team in item.teams]})
+        names.append(name)
 
-    stage = TournamentStage(
-        tournament_id=tournament.id,
-        stage_number=QUALIFYING_TIEBREAKER_STAGE_NUMBER,
-        name=qualifying_tiebreaker_stage_name(tournament),
-        format="pool_play",
-        config={
-            "groups": groups_config,
-            "games_per_pair": 1,
-            "keep_groups": True,
-            "qualifying_tiebreaker": True,
-        },
-        status="pending",
-    )
-    db.add(stage)
+    waves = plan_tiebreaker_waves(deferred)
+    wave_count = (max(waves) + 1) if waves else 1
+    stages: list[TournamentStage] = []
+    for wave in range(wave_count):
+        # Plain: the last wave is Stage 0; earlier waves count down (-1, -2, ...)
+        # so the calendar (lowest unfinished stage first) plays them in order.
+        stage = TournamentStage(
+            tournament_id=tournament.id,
+            stage_number=QUALIFYING_TIEBREAKER_STAGE_NUMBER - (wave_count - 1 - wave),
+            name=qualifying_tiebreaker_stage_name(tournament),
+            format="pool_play",
+            config=_tiebreaker_stage_config(wave, wave_count),
+            status="pending",
+        )
+        db.add(stage)
+        stages.append(stage)
     db.flush()
 
-    for spec, item in zip(groups_config, deferred):
-        group = TournamentGroup(stage_id=stage.id, name=spec["name"])
-        db.add(group)
-        db.flush()
-        for seed, team in enumerate(item.teams, start=1):
-            db.add(
-                TournamentEntry(
-                    tournament_id=tournament.id,
-                    stage_id=stage.id,
-                    group_id=group.id,
-                    team_id=team.id,
-                    seed=seed,
-                    status="active",
-                )
-            )
-        db.add(
-            TournamentAdvancementRule(
-                from_stage_id=stage.id,
-                to_stage_id=main_stage.id,
-                from_group_id=group.id,
-                to_group_id=None,
-                qualifier_type="top_n",
+    groups_by_wave: dict[int, list[dict]] = defaultdict(list)
+    waiting_by_wave: dict[int, list[dict]] = defaultdict(list)
+    team_sets = [{team.id for team in item.teams} for item in deferred]
+    for index, (item, name, wave) in enumerate(zip(deferred, names, waves)):
+        if wave == 0:
+            groups_by_wave[wave].append({"name": name, "team_ids": [team.id for team in item.teams]})
+            _add_tiebreaker_group(
+                db,
+                tournament,
+                stages[wave],
+                main_stage,
+                name=name,
+                teams=list(item.teams),
                 spots=item.spots_needed,
             )
+            continue
+        waiting_on = [
+            names[earlier]
+            for earlier in range(index)
+            if team_sets[index] & team_sets[earlier]
+        ]
+        waiting_by_wave[wave].append(
+            {
+                "name": name,
+                "spots": int(item.spots_needed),
+                "source_spot_id": item.spot.id,
+                "candidate_team_ids": [team.id for team in item.teams],
+                "candidate_team_names": [team.name for team in item.teams],
+                "waiting_on": waiting_on,
+            }
         )
 
-    tournament.stage_count = (tournament.stage_count or 0) + 1
+    for wave, stage in enumerate(stages):
+        config = dict(stage.config or {})
+        config["groups"] = groups_by_wave.get(wave, [])
+        if waiting_by_wave.get(wave):
+            config["waiting_groups"] = waiting_by_wave[wave]
+        stage.config = config
+
+    tournament.stage_count = (tournament.stage_count or 0) + wave_count
     db.flush()
-    return stage
+    return stages[0]
+
+
+def _main_stage_for(db: Session, tournament_id: int) -> TournamentStage | None:
+    stages = db.scalars(
+        select(TournamentStage)
+        .where(TournamentStage.tournament_id == tournament_id)
+        .order_by(TournamentStage.stage_number.asc())
+    ).all()
+    return next((stage for stage in stages if not is_qualifying_tiebreaker_stage(stage)), None)
+
+
+def _next_finishers_for_spot(
+    db: Session,
+    spot: QualifierSpot,
+    needed: int,
+    excluded: set[int],
+) -> tuple[list[Team], list[Team], int]:
+    """Next clubs in line for spot after the excluded clubs.
+
+    Returns (direct qualifiers, still-tied clubs, spots those tied clubs play for).
+    """
+    qualified: list[Team] = []
+    taken = set(excluded)
+    for place, band, _tied in finisher_bands_for_spot(db, spot):
+        if needed <= 0:
+            break
+        if place < _start_place(spot.qualifier_type):
+            continue
+        available = [team for team in band if team.id not in taken]
+        if not available:
+            continue
+        if len(available) <= needed:
+            qualified.extend(available)
+            taken.update(team.id for team in available)
+            needed -= len(available)
+            continue
+        split = _split_by_mini_table(db, spot, available, needed)
+        if split is not None:
+            winners, leftover = split
+            qualified.extend(winners)
+            taken.update(team.id for team in winners)
+            needed -= len(winners)
+            if leftover and needed > 0:
+                return qualified, list(leftover), needed
+            continue
+        return qualified, available, needed
+    return qualified, [], 0
+
+
+def activate_waiting_tiebreakers(db: Session, finished_stage: TournamentStage) -> TournamentStage | None:
+    """Turn the next wave's waiting ties into real groups once a wave finishes (SIM-568).
+
+    Rules (Jack, SIM-568):
+    * A club that won an earlier tie is already in the main field, so it is
+      dropped from the later tie; a club that lost stays in and still plays.
+    * If dropping clubs leaves a tie with no more clubs than spots, the tie is
+      skipped and those clubs qualify directly. Spots still open are backfilled
+      with the next finishers from that berth's source event.
+    * Waves play strictly in calendar order; a wave left with nothing to play
+      is removed and the next wave is checked.
+    """
+    if finished_stage.status != "complete" or not is_qualifying_tiebreaker_stage(finished_stage):
+        return None
+    if int(finished_stage.stage_number) >= QUALIFYING_TIEBREAKER_STAGE_NUMBER:
+        return None
+    tournament = db.get(Tournament, finished_stage.tournament_id)
+    if tournament is None:
+        return None
+    db.flush()
+    while True:
+        next_stage = db.scalar(
+            select(TournamentStage)
+            .where(
+                TournamentStage.tournament_id == tournament.id,
+                TournamentStage.stage_number > finished_stage.stage_number,
+                TournamentStage.stage_number <= QUALIFYING_TIEBREAKER_STAGE_NUMBER,
+            )
+            .order_by(TournamentStage.stage_number.asc())
+        )
+        if next_stage is None or not is_qualifying_tiebreaker_stage(next_stage):
+            return None
+        config = dict(next_stage.config or {})
+        waiting = list(config.get("waiting_groups") or [])
+        if not waiting:
+            return None
+        main_stage = _main_stage_for(db, tournament.id)
+        if main_stage is None:
+            return None
+
+        main_entries = list(
+            db.scalars(select(TournamentEntry).where(TournamentEntry.stage_id == main_stage.id)).all()
+        )
+        field_ids = {entry.team_id for entry in main_entries}
+        next_seed = max((entry.seed or 0 for entry in main_entries), default=0) + 1
+        in_stage_ids = {
+            entry.team_id
+            for entry in db.scalars(
+                select(TournamentEntry).where(TournamentEntry.stage_id == next_stage.id)
+            ).all()
+        }
+        groups_config = list(config.get("groups") or [])
+        skipped: list[dict] = list(config.get("skipped_groups") or [])
+
+        for spec in waiting:
+            spots = max(1, int(spec.get("spots") or 1))
+            candidate_ids = [int(team_id) for team_id in spec.get("candidate_team_ids") or []]
+            candidates = [
+                team
+                for team in (db.get(Team, team_id) for team_id in candidate_ids)
+                if team is not None and team.id not in field_ids and team.id not in in_stage_ids
+            ]
+            if len(candidates) > spots:
+                groups_config.append({"name": spec["name"], "team_ids": [team.id for team in candidates]})
+                _add_tiebreaker_group(
+                    db, tournament, next_stage, main_stage, name=spec["name"], teams=candidates, spots=spots
+                )
+                in_stage_ids.update(team.id for team in candidates)
+                continue
+
+            # Plain: no more clubs than spots — skip the tie, clubs go straight in,
+            # and any open spot goes to the next finishers from that source event.
+            direct = list(candidates)
+            backfilled: list[Team] = []
+            still_tied: list[Team] = []
+            tied_spots = 0
+            open_spots = spots - len(direct)
+            source_spot_id = spec.get("source_spot_id")
+            spot = db.get(QualifierSpot, source_spot_id) if source_spot_id else None
+            if open_spots > 0 and spot is not None:
+                excluded = field_ids | in_stage_ids | set(candidate_ids)
+                backfilled, still_tied, tied_spots = _next_finishers_for_spot(db, spot, open_spots, excluded)
+            for team in direct + backfilled:
+                db.add(
+                    TournamentEntry(
+                        tournament_id=tournament.id,
+                        stage_id=main_stage.id,
+                        group_id=None,
+                        team_id=team.id,
+                        seed=next_seed,
+                        status="active",
+                    )
+                )
+                next_seed += 1
+                field_ids.add(team.id)
+            if still_tied and tied_spots > 0:
+                groups_config.append({"name": spec["name"], "team_ids": [team.id for team in still_tied]})
+                _add_tiebreaker_group(
+                    db, tournament, next_stage, main_stage, name=spec["name"], teams=still_tied, spots=tied_spots
+                )
+                in_stage_ids.update(team.id for team in still_tied)
+            skipped.append(
+                {
+                    "name": spec["name"],
+                    "qualified_team_ids": [team.id for team in direct],
+                    "qualified_team_names": [team.name for team in direct],
+                    "backfilled_team_ids": [team.id for team in backfilled],
+                    "backfilled_team_names": [team.name for team in backfilled],
+                    "replayed_team_ids": [team.id for team in still_tied],
+                }
+            )
+
+        config.pop("waiting_groups", None)
+        config["groups"] = groups_config
+        if skipped:
+            config["skipped_groups"] = skipped
+        next_stage.config = config
+        db.flush()
+        if groups_config:
+            return next_stage
+        # Plain: nothing left to play in this wave — drop it and check the next one.
+        db.delete(next_stage)
+        tournament.stage_count = max(0, (tournament.stage_count or 0) - 1)
+        db.flush()
 
 
 def _unique_group_name(base: str, used: set[str]) -> str:
